@@ -98,7 +98,7 @@ function pintarFirmado(){
       '<dt>VERSIÓN</dt><dd>T&amp;C '+esc(f.version)+(f.anexo?' · Condiciones promocionales '+esc(f.anexo):'')+'</dd>'+
       '<dt>FOLIO</dt><dd>'+esc(ID.slice(0,8).toUpperCase())+'</dd></dl></div>'+
     (pagado?'<p class="msg"><b>Tu pago ya está registrado.</b><br>Tu membresía quedó activa con este contrato.</p>'
-      :(O.pagar?'<a class="go on" href="'+esc(O.pagar)+'">PAGAR '+clp(O.monto)+' →</a>':'<p class="err">EL LINK DE PAGO YA NO ESTÁ DISPONIBLE. ESCRÍBENOS POR WHATSAPP.</p>'))+
+      :(O.pagar?'<a class="go on" href="'+esc(O.pagar)+'">PAGAR '+clp(O.monto)+' →</a>':(O.estado==='rechazada'?'<p class="err">EL BANCO RECHAZÓ ESTE PAGO. TU FIRMA SIGUE VÁLIDA: ESCRÍBENOS POR WHATSAPP Y TE ENVIAMOS UN LINK NUEVO PARA PAGAR CON OTRA TARJETA O DÉBITO.</p>':'<p class="err">EL LINK DE PAGO YA NO ESTÁ DISPONIBLE. ESCRÍBENOS POR WHATSAPP.</p>')))+
     '<button type="button" class="go go2" id="pdf">GUARDAR COPIA DEL CONTRATO (PDF)</button>'+
     '<p class="legal">Firmaste con firma electrónica simple (Ley 19.799): KOACH registra tu nombre, RUT, fecha, hora, dispositivo y la versión del contrato. Puedes pedirnos una copia cuando quieras por WhatsApp o al correo de KOACH.</p>'+
     '<div class="doc" id="doc" style="margin-top:16px"></div>'
