@@ -7813,6 +7813,8 @@ function plCargaBase(it, e){ try{
 }catch(_){} }
 async function elegirEj(ejId, confirmado){
   const e=(EJCAT||[]).find(function(x){return String(x.id)===String(ejId)}); if(!e)return
+  if (SEL._eligiendo && !confirmado) return; SEL._eligiendo=true; try{ return await elegirEj_(e, confirmado) } finally { SEL._eligiendo=false } }
+async function elegirEj_(e, confirmado){
   // c23 · ejercicio repetido en la semana: se avisa ANTES de insertar; el koach decide
   if (!confirmado && !(SEL.modo==='cambiar' && String(SEL.actual)===String(e.id))){
     const rep_=await dupDetectar(e.id, SEL.modo==='cambiar'?SEL.beId:null)
@@ -12447,7 +12449,10 @@ async function dupEjecutados(){
 }
 async function dupDetectar(ejId, excluirBeId){
   const prog=(dupIndice(excluirBeId).get(String(ejId))||[])
-  let hecho=null; try{ const M=await dupEjecutados(); hecho=M?M.get(String(ejId)):null }catch(_e){}
+  // c368 · nunca bloquear la elección: si la consulta de lo ya realizado no responde en 2,5 s, se elige igual (antes el clic quedaba colgado)
+  let hecho=null; try{ const M=await Promise.race([dupEjecutados(), new Promise(function(r){ setTimeout(function(){ r('lento') },2500) })])
+    if (M==='lento'){ if (P) P._dupEj=null }   // la próxima vez reintenta la consulta
+    else hecho=M?M.get(String(ejId)):null }catch(_e){ if (P) P._dupEj=null }
   return { programado: prog.filter(function(o){ return !(hecho && o.sesId===hecho.sesId) }), realizado: hecho?[hecho]:[] }
 }
 function dupModal(e, r){
