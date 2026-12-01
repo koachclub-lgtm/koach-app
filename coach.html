@@ -9106,7 +9106,7 @@ function adMemVigente(socioId){
   const ms=AD.mem.filter(function(m){return m.socio_id===socioId && m.estado_calc!=='cancelada'})
     .sort(function(a,b){return a.fecha_inicio<b.fecha_inicio?1:-1})
   // la que cubre hoy manda; si no, la más reciente
-  return ms.find(function(m){return ['activa','proxima','congelada'].indexOf(m.estado_calc)>-1})
+  return ms.filter(function(m){return ['activa','proxima','congelada'].indexOf(m.estado_calc)>-1}).sort(function(a,b){return a.fecha_fin<b.fecha_fin?1:-1})[0]
     || ms.filter(function(m){return m.estado_calc==='futura'}).sort(function(a,b){return a.fecha_inicio<b.fecha_inicio?-1:1})[0] || ms[0] || null
 }
 
@@ -9424,7 +9424,8 @@ async function fAdmCargar(){
   AD.fMem=rm.data||[]; AD.fPag=rp.data||[]
   const memIds=new Set(AD.fMem.map(function(m){return m.id}))
   const cong=(rc.data||[]).filter(function(c){return memIds.has(c.membresia_id)})
-  const vig=AD.fMem.find(function(m){return ['activa','proxima','congelada'].indexOf(m.estado_calc)>-1})
+  // c-dic · si hay períodos activos superpuestos, se muestra el que termina más tarde (no un mes suelto de $0)
+  const vig=AD.fMem.filter(function(m){return ['activa','proxima','congelada'].indexOf(m.estado_calc)>-1}).sort(function(a,b){return a.fecha_fin<b.fecha_fin?1:-1})[0]
     || AD.fMem.filter(function(m){return m.estado_calc==='futura'}).sort(function(a,b){return a.fecha_inicio<b.fecha_inicio?-1:1})[0] || AD.fMem[0] || null
   // ═══ c22 · PERFIL: resumen primero, detalle a pedido. Nada se elimina: todo sigue a un toque.
   const edad = F.fecha_nacimiento ? Math.floor((new Date(hoyISO())-new Date(F.fecha_nacimiento+'T12:00:00'))/31557600000) : null
@@ -9440,6 +9441,10 @@ async function fAdmCargar(){
       '<div class="pfBar" role="img" aria-label="'+us+' de '+tot+' días usados"><i style="width:'+Math.round(us/tot*100)+'%"></i></div>'+
       '<div class="pfS">'+us+' DE '+tot+' DÍAS · '+adCLP(vig.valor)+' · '+(vig.pago_pendiente?'<b>PAGO PENDIENTE</b>':'PAGADO '+adCLP(vig.pagado))+(MEM_EST[vig.estado_calc]?' · '+MEM_EST[vig.estado_calc]:'')+'</div>'+
       (vig.observaciones?'<div class="pfS">INTERNO · '+adEsc(vig.observaciones)+'</div>':'')
+    // c-dic · planes ya pagados que parten después (ej. Black Week sumada al final): visibles sin abrir el historial
+    AD.fMem.filter(function(m){return m.id!==vig.id && m.estado_calc==='futura'}).sort(function(a,b){return a.fecha_inicio<b.fecha_inicio?-1:1}).forEach(function(m){
+      h+='<div class="pfS"><b>LUEGO · '+(m.duracion_label||(m.meses+' MESES'))+' · '+(MEM_TIPO[m.tipo_comercial]||'')+'</b> · '+adF(m.fecha_inicio)+' → '+adF(m.fecha_fin)+' · '+adCLP(m.valor)+' · '+(m.pago_pendiente?'<b>PAGO PENDIENTE</b>':'PAGADO '+adCLP(m.pagado))+'</div>'
+    })
   } else h+='<div class="pfS">Sin período vigente. Registra un pago con su vigencia.</div>'
   h+='<div class="pfBtns"><div class="pfMenuW"><button type="button" class="pfB" onclick="pfMenu(this)" aria-haspopup="true">GESTIONAR ▾</button><div class="pfMenu" hidden>'+
       (vig?'<button onclick="admFormMem(\''+vig.id+'\')">EDITAR PERÍODO</button><button onclick="admFormCongelar(\''+vig.id+'\')">CONGELAR</button>':'')+
