@@ -11078,12 +11078,12 @@ async function cargarMembresia(){
   // c38 · CONTROL DE ACCESO: el servidor decide (membresía vigente + pago registrado, o prórroga del staff)
   try{ const ra=await sb.rpc('mi_acceso'); S.acceso=(ra && !ra.error && ra.data) || null }catch(_){ S.acceso=null }
   await flowSuscCargar()
-  const vig=S.mem.find(m=>['activa','proxima','congelada'].includes(m.estado_calc))
+  const vig=S.mem.filter(m=>['activa','proxima','congelada'].includes(m.estado_calc)).sort((a,b)=>a.fecha_fin<b.fecha_fin?1:-1)[0]
     || S.mem.filter(m=>m.estado_calc==='futura').sort((a,b)=>a.fecha_inicio<b.fecha_inicio?-1:1)[0] || null
   S.memVig = vig || S.mem[0] || null
   // Acceso real = períodos encadenados (si pagó por adelantado, el siguiente período continúa sin corte)
   const hoyM=fLocal(new Date()), vivos=S.mem.filter(m=>m.estado!=='cancelada' && m.fecha_fin>hoyM).sort((a,b)=>a.fecha_inicio<b.fecha_inicio?-1:1)
-  let finAcc=vivos.length?vivos[0].fecha_fin:null; vivos.slice(1).forEach(m=>{ if(m.fecha_inicio<=finAcc && m.fecha_fin>finAcc) finAcc=m.fecha_fin })
+  let finAcc=vivos.length?vivos[0].fecha_fin:null; vivos.slice(1).forEach(m=>{ if(Date.parse(m.fecha_inicio)-Date.parse(finAcc)<=864e5 && m.fecha_fin>finAcc) finAcc=m.fecha_fin })
   S.memFinAcceso=finAcc; S.memDiasAcceso=finAcc?Math.round((new Date(finAcc+'T12:00:00')-new Date(hoyM+'T12:00:00'))/86400000):null
   // Política de acceso: sin registro → sin restricción (socios previos); vencida/cancelada y sin otra vigente → no inicia sesiones
   if (!vig && S.mem.length && ['vencida','cancelada','finalizada'].includes(S.mem[0].estado_calc)){

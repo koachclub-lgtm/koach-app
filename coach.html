@@ -9249,7 +9249,7 @@ async function verAdmin(){
 function adFinCadena(ms){
   const hoy=hoyISO(), vivos=(ms||[]).filter(function(m){return m.estado!=='cancelada' && m.estado_calc!=='cancelada' && m.fecha_fin>hoy}).sort(function(a,b){return a.fecha_inicio<b.fecha_inicio?-1:1})
   if (!vivos.length || vivos[0].fecha_inicio>hoy) return null
-  let fin=vivos[0].fecha_fin; vivos.slice(1).forEach(function(m){ if (m.fecha_inicio<=fin && m.fecha_fin>fin) fin=m.fecha_fin })
+  let fin=vivos[0].fecha_fin; vivos.slice(1).forEach(function(m){ if (adDias(m.fecha_inicio)-adDias(fin)<=1 && m.fecha_fin>fin) fin=m.fecha_fin })  // c-dic · un plan que parte al día siguiente también encadena
   return fin
 }
 function adDias(fin){ return fin ? Math.round((new Date(fin+'T12:00:00')-new Date(hoyISO()+'T12:00:00'))/86400000) : null }
