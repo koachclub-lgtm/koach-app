@@ -11537,7 +11537,7 @@ async function scCargar(id){
   SC.sid=id; const el=document.getElementById('scCard'); if(!el) return
   const r=await sb.rpc('koach_sesiones_socio',{p_socio:id}); if (SC.sid!==id || !document.getElementById('scCard')) return
   if (r.error){ el.innerHTML='<div class="scK">CONTROL DE ENTRENAMIENTO</div><div class="gpErr">No se pudo leer: '+plEsc(r.error.message)+'</div>'; return }
-  SC.st=r.data||{}; scPintar()
+  SC.st=r.data||{}; scPintar(); try{ fxPubSync() }catch(_){}
 }
 // c42 · OPERACIÓN DE HOY: lee koach_operacion (mismo resolver que la app del socio). Una acción dominante por estado.
 function scIdx(id){ const ses=(SC.st&&SC.st.sesiones)||[]; const i=ses.findIndex(function(z){return z.id===id}); return i<0?'':'S'+(i+1) }
@@ -11772,8 +11772,29 @@ function fxPubSync(){ const x=document.getElementById('fxPub'); if(!x) return
   x.className='fxPub'+(saving?' is-saving':err?' is-err':on?' is-on':' is-ok')
   x.querySelector('.fxPub__k').textContent = P&&P.ro ? 'CICLO CERRADO' : on ? (sucio?'CAMBIOS SIN PUBLICAR':(act?'PROGRAMA':'PROGRAMA SIN APLICAR')) : 'EL SOCIO VE ESTA VERSIÓN'
   x.querySelector('.fxPub__t').textContent = P&&P.ro ? 'SOLO LECTURA' : (txt.replace(/\s*→\s*$/,'')||'PUBLICADO ✓')+(on&&!saving?' →':'')
-  x.title = on ? 'Publica los cambios para que el socio los vea' : 'El socio ya ve esta versión' }
-function fxPublicar(){ const x=document.getElementById('fxPub'); if(!x||x.disabled) return; s4Son('start',0.7); plAccion() }
+  x.title = on ? 'Publica los cambios para que el socio los vea' : 'El socio ya ve esta versión'
+  // c367 · editas una sesión pero el socio tiene OTRA habilitada o en curso: se avisa aquí mismo (antes 'PUBLICADO ✓' hacía creer que la veía)
+  x._otra=null
+  const o=(!on && !saving && !(P&&P.ro)) ? fxOtraHoy(s) : null
+  if (o){ x._otra=o; x.disabled=false; x.className='fxPub is-err'
+    x.querySelector('.fxPub__k').textContent=(o.enCurso?'ENTRENANDO AHORA: ':'HOY LE TOCA: ')+o.nombre
+    x.querySelector('.fxPub__t').textContent=o.enCurso?'ESTA NO LA VE →':'HABILITAR ESTA →'
+    x.title=o.enCurso?'El socio está entrenando otra sesión':'Habilita esta sesión para que el socio la entrene hoy' } }
+function fxOtraHoy(s){
+  if (!s || !F || !SC.st || SC.sid!==F.id || P.base || P.bib) return null
+  const st=SC.st, ses=st.sesiones||[], hb=st.habilitada, ab=(st.abiertas||[]).filter(function(a){return !a.abandonada})
+  if (!ses.some(function(z){return z.id===s.id})) return null   // otra semana: no aplica
+  const nom=function(id){ const z=ses.find(function(q){return q.id===id})||{}; return String(z.nombre||'').replace(/^S\d+\s*[—-]\s*/,'').toUpperCase() }
+  const viva=ab[0]
+  if (viva && viva.sesion_id && viva.sesion_id!==s.id) return { id:viva.sesion_id, nombre:nom(viva.sesion_id), enCurso:true }
+  if (!viva && hb && !hb.extra && hb.sesion_id && hb.sesion_id!==s.id) return { id:hb.sesion_id, nombre:nom(hb.sesion_id), enCurso:false }
+  return null
+}
+function fxPublicar(){ const x=document.getElementById('fxPub'); if(!x||x.disabled) return
+  if (x._otra){ const s=plSesActual(); if(!s) return
+    if (x._otra.enCurso){ toast('Está entrenando '+x._otra.nombre+'. Anúlala o ciérrala en Control de entrenamiento y luego habilita esta.'); return }
+    scHabilitarConf(s.id); return }
+  s4Son('start',0.7); plAccion() }
 function fxRutStd(){ if (plEsDirty()){ plGuard(function(){ fxRutStd() }); return } const ses=plSesActual(); if(!ses) return
   idlgAbrir('GUARDAR COMO RUTINA ESTÁNDAR','Crea una plantilla nueva en tu biblioteca',String(ses.nombre||'RUTINA').replace(/'/g,''),'CREAR',saveAsStandard) }
 function fxCiclo(){ s4Son('appear',0.6); if (typeof plIr==='function') plIr(PL.nivel==='macro'?'micro':'macro') }
@@ -12000,7 +12021,7 @@ async function scAccion(acc, rid, sesId, hoy){
   if (r.error){ const e=document.getElementById('scErr'); const m=String(r.error.message||'')
     if (e){ e.style.display=''; e.textContent = /HORARIO_PLAN/.test(m)? m.replace(/^.*HORARIO_PLAN:\s*/,'Fuera de horario: ').replace(/^./,function(c){return c.toUpperCase()}) : /CON_EJECUCION/.test(m)?'Esta sesión ya tiene entrenamiento registrado: ciérrala como incompleta.' : /SESION_COMPLETADA/.test(m)?'La sesión ya está completada: es historial y no se modifica.' : 'No se pudo: '+m }
     document.querySelectorAll('#scBody button').forEach(function(b){ b.disabled=false }); if(!e) toast('No se pudo: '+m); return }
-  SC.st=r.data; scCerrar(); scPintar()
+  SC.st=r.data; scCerrar(); scPintar(); try{ fxPubSync() }catch(_){}
   toast({anular:'Inicio anulado ✓', cerrar:'Sesión cerrada como incompleta ✓ — sus registros se conservan', completar:'Sesión marcada completada ✓', habilitar:'Sesión habilitada ✓ — el socio ya la ve', quitar_habilitacion:'Habilitación retirada'}[acc]||'Listo')
   scGuard('ok'); loadSala(true).then(function(){ if (F){ try{ mhPintar(F.id) }catch(_e){} } })   // c51: silencioso, sin pantalla de espera
 }
