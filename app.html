@@ -8171,6 +8171,15 @@ function esCircuito(b){
   const et=(b.etiqueta||'').toUpperCase()
   return rol==='activacion' || /ACTIV|MOVIL|CARDIO/.test(et) || b.bloque==='B1'
 }
+// c369 · segundos de trabajo del timer del bloque al que pertenece el ejercicio (null si el bloque no tiene TABATA/EMOM)
+function beTrabajoTimer(be){ try{
+  if (!be || !window.KTIMER) return null
+  const busca=function(bl){ return (bl||[]).find(function(b){ return b && b.timer && (b.bloque_ejercicios||[]).some(function(x){ return x===be || (x&&x.id===be.id) }) }) }
+  let b=busca(S._bfs) || busca((S.sesionAbierta||{}).bloquesFull)
+  if (!b) ((S.programa&&S.programa.sesiones)||[]).some(function(z){ b=busca(z.bloquesFull); return !!b })
+  if (!b) return null
+  const t=KTIMER.norm(b.timer); return (t.modo==='tabata'||t.modo==='emom') ? t.trabajo : null
+}catch(_){ return null } }
 function seedWk(be, ej){
   if (S.wk[be.id]) return S.wk[be.id]
   const tipo=tipoDe(ej,be)
@@ -8183,7 +8192,8 @@ function seedWk(be, ej){
          : (S.sugeridos[be.id]!=null) ? S.sugeridos[be.id] : null
     w.reps = (be.reps_txt||String(be.reps||'')||'10').replace(/\//g,'·') || '10'
   } else if (tipo==='TIME'){
-    w.seg = parseInt(be.reps_txt) || be.duracion_seg || 30   // c311 · el koach edita el tiempo en reps_txt; duracion_seg es un valor antiguo que quedaba pegado
+    const _tw=beTrabajoTimer(be)   // c369 · bloque con TABATA/EMOM: el tiempo de cada ejercicio es el del timer (antes salía su valor suelto: 30, 40…)
+    w.seg = _tw || parseInt(be.reps_txt) || be.duracion_seg || 30   // c311 · el koach edita el tiempo en reps_txt; duracion_seg es un valor antiguo que quedaba pegado
     if (ej && ej.con_carga===true){
       w.kg = (be.kg_objetivo!=null) ? be.kg_objetivo
            : (ult && ult.peso!=null) ? ult.peso
@@ -10140,7 +10150,8 @@ function verPreview(num){
   document.getElementById('pvTit').textContent = s.nombre
   document.getElementById('pvBody').innerHTML = (s.bloques||[]).map((b,i)=>{
     const ejs=(b.ejercicios||[]).map(e=>{
-      const w = e.duracion_seg!=null ? (e.duracion_seg+' SEG') : ((e.kg!=null?e.kg+' KG · ':'')+(e.reps||'—')+' REPS')
+      const _tt=(b.timer&&window.KTIMER)?KTIMER.norm(b.timer):null
+      const w = (_tt&&(_tt.modo==='tabata'||_tt.modo==='emom')&&e.duracion_seg!=null) ? (_tt.trabajo+' SEG') : e.duracion_seg!=null ? (e.duracion_seg+' SEG') : ((e.kg!=null?e.kg+' KG · ':'')+(e.reps||'—')+' REPS')
       return `<div style="display:flex;justify-content:space-between;font-size:9px;font-weight:800;color:#BEBDB8;padding:2px 0"><span>${e.nombre||'—'}</span><span>${w}</span></div>`
     }).join('')
     return `<div style="margin-bottom:12px"><div style="font-size:9px;font-weight:900;letter-spacing:.14em;color:#8B8A85">B${i+1} · ${b.sets} SETS</div>${ejs}</div>`
