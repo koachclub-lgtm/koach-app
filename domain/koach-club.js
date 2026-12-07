@@ -421,6 +421,8 @@ html.en-club .wrap{padding:0!important}
     if (!card) { card = document.createElement('section'); card.id = 'kcHm'; card.className = 'nuHm kcHm2'; card.setAttribute('role', 'button'); card.setAttribute('tabindex', '0'); card.setAttribute('aria-label', 'Entrar al 1% Club'); card.onclick = function () { tab('vClub') } }
     if (nu.nextSibling !== card) nu.parentNode.insertBefore(card, nu.nextSibling)
     if (card._h !== html) { card.innerHTML = html; card._h = html }
+    var evt = !!(window.KEVT && KEVT.activo())
+    card.style.display = evt ? 'none' : ''
     if (window.KEVT) KEVT.pintarHome(card)
   }
   function vigilarHome() {
