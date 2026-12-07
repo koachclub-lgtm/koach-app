@@ -7,12 +7,15 @@
    Nunca se muestra la cantidad de inscritos. */
 (function () {
   'use strict'
-  var ID = 'the-last-run', A = '/img/eventos/the-last-run/'
+  var WEB = !!window.KEVT_WEB, ID = (WEB && window.KEVT_WEB.id) || 'the-last-run', A = '/img/eventos/the-last-run/'
+  var LS = 'kev_web_' + ID
+  function locales() { try { return JSON.parse(localStorage.getItem(LS) || '[]') } catch (_) { return [] } }
+  function guardarLocal(x) { var L = locales().filter(function (e) { return e.numero !== x.numero }); L.push({ numero: x.numero, nombre: x.nombre, invitado: false }); L.sort(function (a, b) { return a.numero - b.numero }); try { localStorage.setItem(LS, JSON.stringify(L)) } catch (_) {} return L }
   var CFG = {
     colab: ['loggar', 'dominga', 'sesh', 'blackfit', 'marlo', 'pulso', 'fident', 'kimedical', 'serendipia', 'holalola', 'umais', 'neptuno', 'kinaction', 'purevisage', 'biogym', 'movefree', 'sanpalta', 'puya', 'yofit'],
     grande: { kimedical: 1, sanpalta: 1, movefree: 1, umais: 1, dominga: 1, neptuno: 1, yofit: 1 }
   }
-  var E = { st: null, vista: 'ficha', inv: [], env: false, t: null, cargando: null, err: '' }
+  var E = { st: null, vista: 'ficha', inv: [], env: false, t: null, cargando: null, err: '', f: { nombre: '', rut: '', telefono: '', correo: '' } }
   function $(id) { return document.getElementById(id) }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
   function cli() { try { return sb } catch (_) { return null } }
@@ -25,6 +28,7 @@
 
   var css = `
 @font-face{font-family:'KOACH Wide';src:url('/fonts/Archivo-Var.woff2') format('woff2');font-weight:400 900;font-stretch:62% 125%;font-display:swap}
+.kev.web{padding-bottom:calc(30px + env(safe-area-inset-bottom,0px));max-width:520px;margin:0 auto}
 .kev{--w:'KOACH Wide','KOACH Display',Arial,sans-serif;--m:'Space Mono','Space Mono Fallback',monospace;color:#F2F3F3;background:#0B0B0C;min-height:100dvh;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 .kev *{box-sizing:border-box}
 .kev .kv-h{font:800 22px/1 var(--w);font-stretch:125%;letter-spacing:-.01em;margin:0}
@@ -135,7 +139,10 @@
     if (E.st && !forzar) return E.st
     if (E.cargando) return E.cargando
     E.cargando = (async function () {
-      try { var r = await cli().rpc('club_actividad_estado', { p_id: ID }); if (!r.error) E.st = r.data } catch (_) {}
+      try {
+        if (WEB) { var w = await cli().rpc('club_actividad_publica', { p_id: ID }); if (!w.error && w.data) { E.st = w.data; E.st.entradas = locales() } }
+        else { var r = await cli().rpc('club_actividad_estado', { p_id: ID }); if (!r.error) E.st = r.data }
+      } catch (_) {}
       E.cargando = null; return E.st
     })()
     return E.cargando
@@ -179,7 +186,7 @@
       : ag ? '<button class="kv-cta" type="button" disabled><span>CUPOS AGOTADOS</span></button>'
       : '<button class="kv-cta" type="button" onclick="KEVT.ir(\'confirmar\')"><span>REGÍSTRATE</span></button>'
     var d = new Date(e.fecha || Date.now())
-    var h = top('KCLUB.detalle(null)') +
+    var h = top(WEB ? null : 'KCLUB.detalle(null)') +
       '<div class="kv-hero"><div class="kv-bg"></div><div class="kv-sh"></div><span class="kv-pill" style="position:absolute;left:20px;top:16px">1% CLUB · EVENTO</span>' +
       '<div class="kv-tx"><h1>THE LAST<br>RUN</h1><p>' + esc(e.bajada || '') + '</p></div></div>' +
       '<div style="padding:10px 20px 0"><p class="kv-desc">' + esc(e.descripcion || '') + '</p>' +
@@ -209,8 +216,10 @@
       '<div class="kv-bib"><img src="' + A + 'pechera.jpg" alt="Pechera oficial de THE LAST RUN" loading="lazy"></div>' +
       '<div class="kv-s" style="text-align:center;margin:12px 0 18px;line-height:1.6">ESTA ES LA PECHERA QUE RECIBES EL DÍA DEL EVENTO<br>CON TU PROPIO NÚMERO DE CORREDOR</div>' +
       '<div class="kv-h" style="font-size:17px;line-height:1.15;margin-bottom:4px">' + (ya ? 'YA ESTÁS DENTRO' : 'CONFIRMA TU REGISTRO Y RECIBE TU ENTRADA') + '</div>' +
-      '<div class="kv-step"><span class="kv-sn">1</span><div><div class="kv-t" style="font-size:13px">CONFIRMA TUS DATOS</div><div class="kv-s" style="margin-top:5px;line-height:1.5">YA ESTÁN EN TU CUENTA KOACH</div></div></div>' +
-      '<div class="kv-step"><span class="kv-sn">2</span><div><div class="kv-t" style="font-size:13px">AGREGA A TUS INVITADOS</div><div class="kv-s" style="margin-top:5px;line-height:1.5">CADA UNO RECIBE SU NÚMERO DE CORREDOR</div></div></div>' +
+      (WEB ? '<div class="kv-step"><span class="kv-sn">1</span><div><div class="kv-t" style="font-size:13px">REGÍSTRATE CON TU RUT</div><div class="kv-s" style="margin-top:5px;line-height:1.5">SIN DESCARGAR NADA</div></div></div>' +
+        '<div class="kv-step"><span class="kv-sn">2</span><div><div class="kv-t" style="font-size:13px">RECIBE TU ENTRADA</div><div class="kv-s" style="margin-top:5px;line-height:1.5">CON TU NÚMERO DE CORREDOR</div></div></div>'
+      : '<div class="kv-step"><span class="kv-sn">1</span><div><div class="kv-t" style="font-size:13px">CONFIRMA TUS DATOS</div><div class="kv-s" style="margin-top:5px;line-height:1.5">YA ESTÁN EN TU CUENTA KOACH</div></div></div>' +
+      '<div class="kv-step"><span class="kv-sn">2</span><div><div class="kv-t" style="font-size:13px">AGREGA A TUS INVITADOS</div><div class="kv-s" style="margin-top:5px;line-height:1.5">CADA UNO RECIBE SU NÚMERO DE CORREDOR</div></div></div>') +
       '<div class="kv-step"><span class="kv-sn">3</span><div><div class="kv-t" style="font-size:13px">RETIRA TU PECHERA</div><div class="kv-s" style="margin-top:5px;line-height:1.5">CON TU ENTRADA EL DÍA DEL EVENTO</div></div></div>' +
       '<div style="margin-top:12px">' + btn + '</div></div></div>'
     return h
@@ -232,6 +241,45 @@
       '<g font-family="Space Mono, monospace" font-size="8" letter-spacing="1.4" fill="#D9DBDD"><text class="kv-lb" style="animation-delay:1.35s" x="140" y="198" text-anchor="middle">PARQUE ECUADOR</text><text class="kv-lb" style="animation-delay:2.1s" x="312" y="230" text-anchor="middle">UDEC</text></g>' +
       '<image class="kv-lb" style="animation-delay:.5s" href="/img/brand/logotipo-koach.png" x="60" y="53" height="12" width="58"/>' +
       '<image class="kv-lb" style="animation-delay:2.7s" href="' + A + 'logos/1260.png" x="196" y="58" height="26" width="70"/></svg><div class="kv-sc"></div></div>'
+  }
+
+  function confirmarWeb() {
+    var f = E.f, inp = function (k, ph, t, im) { return '<input class="kv-in" style="margin-top:8px" placeholder="' + ph + '" value="' + esc(f[k]) + '" oninput="KEVT.f(\'' + k + '\',this.value)" autocomplete="' + t + '"' + (im ? ' inputmode="' + im + '"' : '') + '>' }
+    return top('KEVT.ir(\'ficha\')') + '<div style="padding:4px 20px 0">' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="kv-pill">ENTRADA GRATIS · INVITADOS KOACH</span><span class="kv-pill" style="border-color:#FF4200;color:#FF4200">CUPOS LIMITADOS</span></div>' +
+      '<h2 class="kv-h" style="font-size:26px;line-height:1.05;margin-top:16px">REGÍSTRATE</h2>' +
+      '<p class="kv-desc" style="margin-top:8px">Y prueba tu suerte este 13 de diciembre 🍀</p>' +
+      '<div class="kv-fl">TUS DATOS</div>' + inp('nombre', 'Nombre y apellido', 'name') + inp('rut', 'RUT (12.345.678-9)', 'off') + inp('telefono', 'Teléfono (+56 9…)', 'tel', 'tel') + inp('correo', 'Correo', 'email', 'email') +
+      '<p class="kv-s" style="margin-top:12px;line-height:1.6">SI YA TE REGISTRASTE, INGRESA TU RUT Y RECUPERAS TU NÚMERO.</p>' +
+      '<div class="kv-chk' + (E.acepto ? ' on' : '') + '" role="checkbox" aria-checked="' + !!E.acepto + '" tabindex="0" onclick="KEVT.aceptar()"><i>✓</i><span>Participo bajo mi responsabilidad y acepto las condiciones del evento.</span></div>' +
+      (E.err ? '<p class="kv-err">' + esc(E.err) + '</p>' : '') +
+      '<div style="margin-top:18px;padding-bottom:10px"><button class="kv-cta" type="button" onclick="KEVT.enviar()"' + (E.env ? ' disabled' : '') + '><span>' + (E.env ? 'REGISTRANDO…' : 'OBTENER MI ENTRADA') + '</span></button></div></div>'
+  }
+  function rutOk(r) { r = String(r || '').replace(/[^0-9kK]/g, '').toUpperCase(); if (r.length < 2) return false; var c = r.slice(0, -1), dv = r.slice(-1), s = 0, m = 2; for (var i = c.length - 1; i >= 0; i--) { s += +c[i] * m; m = m === 7 ? 2 : m + 1 } var e = 11 - s % 11; return dv === (e === 11 ? '0' : e === 10 ? 'K' : String(e)) }
+  async function enviarWeb() {
+    var f = E.f
+    if (String(f.nombre).trim().length < 3) E.err = 'Escribe tu nombre y apellido.'
+    else if (!rutOk(f.rut)) E.err = 'Revisa tu RUT.'
+    else if (String(f.telefono).replace(/\D/g, '').length < 8) E.err = 'Revisa tu teléfono.'
+    else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(f.correo).trim())) E.err = 'Revisa tu correo.'
+    else if (!E.acepto) E.err = 'Marca la casilla de aceptación para continuar.'
+    else E.err = ''
+    if (E.err) { pintar(); return }
+    E.env = true; pintar()
+    try {
+      var r = await cli().rpc('club_actividad_registro_web', { p_id: ID, p_nombre: f.nombre, p_rut: f.rut, p_telefono: f.telefono, p_correo: f.correo })
+      if (r.error) throw r.error
+      E.st.entradas = guardarLocal(r.data); E.env = false; E.vista = 'entradas'; pintar(); try { window.scrollTo(0, 0) } catch (_) {}
+    } catch (e) {
+      E.env = false; var m = String((e && e.message) || e || '')
+      E.err = /agotad/i.test(m) ? 'Los cupos se agotaron.' : /pas[oó]/i.test(m) ? 'Este evento ya pasó.' : /rut/i.test(m) ? 'Revisa tu RUT.' : /correo/i.test(m) ? 'Revisa tu correo.' : /tel/i.test(m) ? 'Revisa tu teléfono.' : 'No pudimos registrarte. Revisa tu conexión e inténtalo de nuevo.'
+      pintar()
+    }
+  }
+  function compartir() {
+    var u = location.origin + location.pathname, t = 'THE LAST RUN · Social Run + Bingo + Drinks · Dom 13.12 · 12:00. Regístrate aquí:'
+    if (navigator.share) navigator.share({ title: 'THE LAST RUN', text: t, url: u }).catch(function () {})
+    else location.href = 'https://wa.me/?text=' + encodeURIComponent(t + ' ' + u)
   }
 
   function confirmar() {
@@ -270,7 +318,7 @@
       '<div class="kv-tks" id="kevTks" style="margin-top:16px">' + tks + '</div>' +
       (L.length > 1 ? '<div class="kv-dots" id="kevDots">' + L.map(function (_, i) { return '<i' + (i ? '' : ' class="on"') + '></i>' }).join('') + '</div>' : '') +
       '<p class="kv-s" style="text-align:center;margin-top:14px;line-height:1.7">' + (L.length > 1 ? 'DESLIZA PARA VER CADA ENTRADA<br>' : '') + 'RETIRA TU PECHERA EN LA SALIDA</p>' +
-      '<div style="margin-top:18px"><button class="kv-cta kv-sec2" type="button" onclick="KEVT.ir(\'confirmar\')"><span>+ SUMAR INVITADOS</span></button></div></div>'
+      '<div style="margin-top:18px">' + (WEB ? '<button class="kv-cta kv-sec2" type="button" onclick="KEVT.compartir()"><span>INVITA A UN AMIGO</span></button>' : '<button class="kv-cta kv-sec2" type="button" onclick="KEVT.ir(\'confirmar\')"><span>+ SUMAR INVITADOS</span></button>') + '</div></div>'
   }
 
   /* ── montaje ── */
@@ -278,8 +326,8 @@
   function pintar() {
     if (!V) return
     var b = V.querySelector('.kev'); if (!b) { V.innerHTML = '<section class="kev"></section>'; b = V.querySelector('.kev') }
-    if (!E.st) { b.innerHTML = top('KCLUB.detalle(null)') + '<p class="kv-s" style="text-align:center;margin-top:40px">CARGANDO EVENTO…</p>'; return }
-    b.innerHTML = E.vista === 'confirmar' ? confirmar() : E.vista === 'entradas' ? entradas() : ficha()
+    if (!E.st) { b.innerHTML = top(WEB ? null : 'KCLUB.detalle(null)') + '<p class="kv-s" style="text-align:center;margin-top:40px">' + (E.cargando || !E.intento ? 'CARGANDO EVENTO…' : 'ESTE EVENTO NO ESTÁ DISPONIBLE.') + '</p>'; return }
+    b.innerHTML = E.vista === 'confirmar' ? (WEB ? confirmarWeb() : confirmar()) : E.vista === 'entradas' ? entradas() : ficha()
     if (E.vista === 'ficha') { cuenta(); mapaObs() } else clearInterval(E.t)
     if (E.vista === 'entradas') { var tk = $('kevTks'), ds = $('kevDots'); if (tk && ds) tk.onscroll = function () { var i = Math.round(tk.scrollLeft / tk.clientWidth); [].forEach.call(ds.children, function (d, j) { d.className = j === i ? 'on' : '' }) } }
   }
@@ -304,8 +352,8 @@
     var tr = E.trans; E.trans = false
     if (tr) { E.vista = 'ficha'; try { cargando('ABRIENDO EL EVENTO…') } catch (_) {} }
     try {
-      if (!v.querySelector('.kev')) v.innerHTML = '<section class="kev"></section>'
-      pintar(); await cargar(true); pintar()
+      if (!v.querySelector('.kev')) v.innerHTML = '<section class="kev' + (WEB ? ' web' : '') + '"></section>'
+      pintar(); await cargar(true); E.intento = true; pintar()
     } finally { if (tr) try { cargandoOff() } catch (_) {} }
   }
   function ir(x) {
@@ -314,6 +362,7 @@
   }
   async function enviar() {
     if (E.env) return
+    if (WEB) return enviarWeb()
     var inv = E.inv.map(function (g) { return { nombre: String(g.nombre || '').trim(), telefono: String(g.telefono || '').trim() } })
     var malo = inv.findIndex(function (g) { return !g.nombre && g.telefono })
     if (malo >= 0) { E.err = 'Falta el nombre del invitado ' + (malo + 1) + '.'; pintar(); return }
@@ -341,7 +390,8 @@
     campo: function (i, k, v) { if (E.inv[i]) E.inv[i][k] = v },
     aceptar: function () { E.acepto = !E.acepto; var c = document.querySelector('.kev .kv-chk'); if (c) { c.classList.toggle('on', E.acepto); c.setAttribute('aria-checked', E.acepto) } },
     _estado: function () { return E },
-    _entrar: function () { E.trans = true }
+    _entrar: function () { E.trans = true },
+    f: function (k, v) { E.f[k] = v }, compartir: compartir
   }
   estilos()
 })()
