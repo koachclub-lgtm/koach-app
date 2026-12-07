@@ -12,7 +12,7 @@
   function locales() { try { return JSON.parse(localStorage.getItem(LS) || '[]') } catch (_) { return [] } }
   function guardarLocal(x) { var L = locales().filter(function (e) { return e.numero !== x.numero }); L.push({ numero: x.numero, nombre: x.nombre, codigo: x.codigo, invitado: false }); L.sort(function (a, b) { return a.numero - b.numero }); try { localStorage.setItem(LS, JSON.stringify(L)) } catch (_) {} return L }
   var CFG = {
-    colab: ['loggar', 'dominga', 'sesh', 'blackfit', 'marlo', 'pulso', 'fident', 'kimedical', 'serendipia', 'holalola', 'umais', 'neptuno', 'kinaction', 'purevisage', 'biogym', 'movefree', 'sanpalta', 'puya', 'yofit'],
+    colab: ['loggar', 'dominga', 'sesh', 'blackfit', 'marlo', 'pulso', 'fident', 'kimedical', 'serendipia', 'holalola', 'umais', 'purevisage', 'kinaction', 'yofit', 'biogym', 'movefree', 'sanpalta', 'puya'],
     grande: { kimedical: 1, sanpalta: 1, movefree: 1, umais: 1, dominga: 1, neptuno: 1, yofit: 1 }
   }
   var E = { st: null, vista: 'ficha', inv: [], env: false, t: null, cargando: null, err: '', f: { nombre: '', rut: '', telefono: '', correo: '' } }
