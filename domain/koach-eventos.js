@@ -301,8 +301,12 @@
   }
   async function montar(v) {
     estilos(); V = v
-    if (!v.querySelector('.kev')) v.innerHTML = '<section class="kev"></section>'
-    pintar(); await cargar(true); pintar()
+    var tr = E.trans; E.trans = false
+    if (tr) { E.vista = 'ficha'; try { cargando('ABRIENDO EL EVENTO…') } catch (_) {} }
+    try {
+      if (!v.querySelector('.kev')) v.innerHTML = '<section class="kev"></section>'
+      pintar(); await cargar(true); pintar()
+    } finally { if (tr) try { cargandoOff() } catch (_) {} }
   }
   function ir(x) {
     if (x === 'confirmar' && !E.inv.length && inscrito()) E.inv = [{ nombre: '', telefono: '' }]
@@ -336,7 +340,8 @@
     quitar: function (i) { E.inv.splice(i, 1); pintar() },
     campo: function (i, k, v) { if (E.inv[i]) E.inv[i][k] = v },
     aceptar: function () { E.acepto = !E.acepto; var c = document.querySelector('.kev .kv-chk'); if (c) { c.classList.toggle('on', E.acepto); c.setAttribute('aria-checked', E.acepto) } },
-    _estado: function () { return E }
+    _estado: function () { return E },
+    _entrar: function () { E.trans = true }
   }
   estilos()
 })()

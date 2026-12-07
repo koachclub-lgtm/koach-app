@@ -615,7 +615,7 @@ html.en-club .wrap{padding:0!important}
     unirse: unirse, challenge: abrirRun, compartir: compartir, reaccionar: reaccionar,
     filtro: function (f) { K.filtro = f; pintarVista() },
     seccion: function (x) { K.sec = x; pintarVista() },
-    detalle: function (d) { K.det = d; if (d === 'gta') K.animar = true; pintarVista(); try { window.scrollTo(0, 0) } catch (_) {} if (!d) { var v = $('vClub'); if (v) v._h = null; pintarVista() } },
+    detalle: function (d) { if (d === 'evt' && window.KEVT) KEVT._entrar(); K.det = d; if (d === 'gta') K.animar = true; pintarVista(); try { window.scrollTo(0, 0) } catch (_) {} if (!d) { var v = $('vClub'); if (v) v._h = null; pintarVista() } },
     _gateUnir: async function () { if (await unirse(false)) abrirRun() },
     _gateRun: function () { abrirRun() },
     _gateSalir: function () { try { localStorage.setItem('kc_gate_' + K.ch.slug, hoy()) } catch (_) {} continuar() },
@@ -623,7 +623,7 @@ html.en-club .wrap{padding:0!important}
     _runCerrar: runCerrar, _continuar: continuar,
     _verRanking: function () { cerrarRun(); K.irDet = 'gta'; K.irRanking = true; tab('vClub') },
     _confeti: confeti,
-    _irEvento: function () { K.irDet = 'evt'; K.sec = 'eventos'; tab('vClub') },
+    _irEvento: function () { if (window.KEVT) KEVT._entrar(); K.irDet = 'evt'; K.sec = 'eventos'; tab('vClub') },
     _estado: function () { return K }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar()
