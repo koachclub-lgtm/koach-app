@@ -423,7 +423,7 @@ html.en-club .wrap{padding:0!important}
     if (card._h !== html) { card.innerHTML = html; card._h = html }
     var evt = !!(window.KEVT && KEVT.activo())
     card.style.display = evt ? 'none' : ''
-    if (window.KEVT) KEVT.pintarHome(card)
+    if (window.KEVT) KEVT.pintarHome(nu)
   }
   function vigilarHome() {
     var h = $('vHome'); if (!h || K.obs) return
