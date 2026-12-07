@@ -112,7 +112,7 @@
 .kev .kv-tk .kv-cut b{position:absolute;top:-11px;width:22px;height:22px;border-radius:50%;background:#0B0B0C;border:1px solid #2E3133}
 .kev .kv-tk .kv-nr{position:relative;margin:14px;border-radius:10px;height:92px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;color:#0B0B0C}
 .kev .kv-tk .kv-nr small{position:relative;font:700 9px/1.5 var(--m);letter-spacing:.24em}
-.kev .kv-tk .kv-nr b{position:relative;font:800 60px/1 var(--w);font-stretch:110%}
+.kev .kv-tk .kv-nr b{position:relative;font:700 52px/1 var(--m);letter-spacing:0}
 .kev .kv-tkImg{aspect-ratio:9/16;background:#0F1011;border:0;display:flex;align-items:center;justify-content:center}
 .kev .kv-tkImg img{width:100%;height:100%;display:block;opacity:0;transition:opacity .35s}
 .kev .kv-tkImg.ok img{opacity:1}.kev .kv-tkImg.ok .kv-tkLd{display:none}
@@ -330,7 +330,7 @@
   function txtQR(x) { return 'KOACH THE LAST RUN · N° ' + num(x.numero) + ' · ' + (x.codigo || '') }
   async function dibujar(x) {
     await libQR()
-    try { await Promise.all([document.fonts.load("800 80px 'KOACH Wide'"), document.fonts.load("700 30px 'Space Mono'"), document.fonts.load("400 30px 'Space Mono'")]) } catch (_) {}
+    try { await Promise.all([document.fonts.load("800 80px 'KOACH Wide'"), document.fonts.load("700 150px 'Space Mono'"), document.fonts.load("400 30px 'Space Mono'")]) } catch (_) {}
     var fondo = await cargaImg(A + 'hero.jpg'), logo = await cargaImg('/img/brand/logotipo-koach.png'), l12 = await cargaImg(A + 'logos/1260.png')
     var W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d')
     var e = ev() || {}, d = new Date(e.fecha || Date.now()), z = function (n) { return String(n).padStart(2, '0') }
@@ -361,7 +361,7 @@
     g.save(); g.beginPath(); g.roundRect ? g.roundRect(hx, hy, hw, hh, 22) : g.rect(hx, hy, hw, hh); g.clip(); g.fillStyle = hg; g.fillRect(hx, hy, hw, hh)
     g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 2; for (var k = -hh; k < hw + hh; k += 60) { g.beginPath(); g.moveTo(hx + k, hy + hh); g.lineTo(hx + k + hh * .47, hy); g.stroke() } g.restore()
     tx('N° DE', hx + 34, hy + 96, '700 24px ' + M, '#0B0B0C', 'left', 6); tx('CORREDOR', hx + 34, hy + 134, '700 24px ' + M, '#0B0B0C', 'left', 6)
-    tx(num(x.numero), hx + hw - 34, hy + 178, '800 170px ' + W2, '#0B0B0C', 'right', -2)
+    tx(num(x.numero), hx + hw - 34, hy + 172, '700 150px ' + M, '#0B0B0C', 'right', 0)
     var qy = hy + hh + 50, qs = 250
     if (window.qrcode) { var q = qrcode(0, 'M'); q.addData(txtQR(x)); q.make(); var n = q.getModuleCount(), pad = 22, qx = cx + 40
       var pg = g.createLinearGradient(qx, qy, qx + qs, qy + qs); pg.addColorStop(0, '#F4F5F6'); pg.addColorStop(.55, '#C9CCCE'); pg.addColorStop(1, '#EEF0F1')
