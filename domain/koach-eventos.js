@@ -374,7 +374,8 @@
     if (logo) { var lh2 = 30, lw2 = logo.width * lh2 / logo.height; g.drawImage(logo, cx + 60, fy - lh2 / 2, lw2, lh2) }
     tx('×', cx + 60 + 200, fy + 10, '400 26px ' + M, '#979C9F', 'center')
     if (l12) { var lh3 = 56, lw3 = l12.width * lh3 / l12.height; g.drawImage(l12, cx + 290, fy - lh3 / 2, lw3, lh3) }
-    tx(x.invitado ? 'INVITADO' : 'ENTRADA GRATIS', cx + cw - 60, fy + 8, '700 20px ' + M, '#979C9F', 'right', 5)
+    tx('NOS VEMOS ESTE DOMINGO', cx + cw - 60, fy - 6, '700 17px ' + M, '#C9CCCE', 'right', 3)
+    tx('PARA CORRER A PROBAR TU SUERTE', cx + cw - 60, fy + 22, '400 17px ' + M, '#979C9F', 'right', 3)
     g.restore()
     g.strokeStyle = '#2E3133'; g.lineWidth = 3; g.beginPath(); g.roundRect ? g.roundRect(cx, cy, cw, ch, r) : g.rect(cx, cy, cw, ch); g.stroke()
     g.fillStyle = '#0B0B0C'; [[cx, yc], [cx + cw, yc]].forEach(function (p) { g.beginPath(); g.arc(p[0], p[1], 26, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(p[0], p[1], 26, 0, Math.PI * 2); g.stroke() })
