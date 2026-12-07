@@ -7,7 +7,7 @@
    Datos: RPC club_* (Supabase). Sin realtime: el feed se actualiza cada 25 s solo mientras la pestaña está abierta. */
 (function () {
   'use strict'
-  var K = { st: null, ch: null, rank: [], feed: [], filtro: 'todos', poll: null, run: null, desde: null, cargando: false, sec: 'challenges', det: null, conv: null }
+  var K = { st: null, ch: null, rank: [], feed: [], filtro: 'todos', poll: null, run: null, desde: null, cargando: false, sec: 'eventos', det: null, conv: null }
   var MEDIA = { gta: { v: 'https://siecbdatfgmqbpxqtvsl.supabase.co/storage/v1/object/public/club-media/gta-burpee.mp4', p: 'https://siecbdatfgmqbpxqtvsl.supabase.co/storage/v1/object/public/club-media/gta-burpee.png' } }
   function clip(ch, cls) { var m = MEDIA[ch && ch.tema]; if (!m) return ''
     return '<div class="kcClip ' + (cls || '') + '"><video src="' + m.v + '" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video></div>' }
@@ -270,8 +270,8 @@ html.en-club .wrap{padding:0!important}
     K.animar = true
     if (!K.st) v.innerHTML = '<div class="kcTop"><img src="/img/brand/logotipo-koach.png" alt="KOACH"></div><p class="kcHs">CARGANDO EL CLUB…</p>'
     if (K.irDet) { K.det = K.irDet; K.irDet = null } else { K.det = null; K.animShell = true }
-    var kr = window.KRUN ? KRUN.cargar() : null, ke = window.KEST ? KEST.cargar() : null, cv = cargarConvenios()
-    await cargarEstado(); await cargarListas(); if (kr) await kr; if (ke) await ke; await cv; pintarVista()
+    var kr = window.KRUN ? KRUN.cargar() : null, ke = window.KEST ? KEST.cargar() : null, cv = cargarConvenios(), kv = window.KEVT ? KEVT.cargar(true) : null
+    await cargarEstado(); await cargarListas(); if (kr) await kr; if (ke) await ke; await cv; if (kv) await kv; pintarVista()
     clearInterval(K.poll); K.poll = setInterval(function () { if (!v.classList.contains('on')) { clearInterval(K.poll); return } refrescar() }, 25000)
   }
   async function refrescar() { await cargarEstado(); await cargarListas(); if ($('vClub') && $('vClub').classList.contains('on')) pintarVista() }
@@ -285,6 +285,7 @@ html.en-club .wrap{padding:0!important}
     if (K.det === 'gta' && K.ch) { v._h = null; return pintarGta(v) }
     if (K.det === 'run') { v._h = null; return pintarRunDet(v) }
     if (K.det === 'est') { v._h = null; return pintarEstDet(v) }
+    if (K.det === 'evt' && window.KEVT) { v._h = null; return KEVT.montar(v) }
     pintarShell(v)
   }
   function nChallenges() { return (K.ch ? 1 : 0) + (window.KRUN ? 1 : 0) + (window.KEST ? 1 : 0) }
@@ -293,13 +294,16 @@ html.en-club .wrap{padding:0!important}
     var h = '<div class="bm' + (an ? ' bmAnim' : '') + '"><div class="bmHd"><img src="/img/brand/logotipo-koach.png" alt="KOACH"><span class="bmOn"><i></i>' + (st.miembros || 0) + ' EN EL CLUB</span></div>' +
       '<div class="bmTi"><h1 class="bmT">1% CLUB</h1><p class="bmSub">DESAFÍOS · COMUNIDAD · ACTIVIDADES</p></div>' +
       (st.miembro ? '' : '<div class="bmJoin"><button class="kcB kcB--p" type="button" onclick="KCLUB.unirse()">ÚNETE AL CLUB DEL 1%</button></div>') +
-      '<div class="bmTabs" role="tablist">' + [['challenges', 'CHALLENGES', nChallenges()], ['convenios', 'CONVENIOS', (K.conv || []).length]].map(function (t) {
+      '<div class="bmTabs" role="tablist">' + tabsClub().map(function (t) {
         return '<button type="button" role="tab" aria-selected="' + (K.sec === t[0]) + '" onclick="KCLUB.seccion(\'' + t[0] + '\')">' + t[1] + '<sup>' + String(t[2]).padStart(2, '0') + '</sup></button>' }).join('') + '</div>'
-    h += '<div class="bmList">' + (K.sec === 'convenios' ? convenios() : challenges()) + '</div></div>'
+    h += '<div class="bmList">' + (K.sec === 'convenios' ? convenios() : K.sec === 'eventos' ? eventos() : challenges()) + '</div></div>'
     if (v._h === h) return
     v._h = h; v.innerHTML = h
   }
   var CORN = '<i class="bmC a"></i><i class="bmC b"></i><i class="bmC c"></i><i class="bmC d"></i>'
+  function evtOn() { return !!(window.KEVT && KEVT.activo()) }
+  function tabsClub() { var t = [['challenges', 'CHALLENGES', nChallenges()], ['convenios', 'CONVENIOS', (K.conv || []).length]]; if (evtOn()) t.unshift(['eventos', 'EVENTOS', 1]); else if (K.sec === 'eventos') K.sec = 'challenges'; return t }
+  function eventos() { var m = window.KEVT ? KEVT.miniHTML() : ''; return m ? '<button type="button" class="bmCard evt" onclick="KCLUB.detalle(\'evt\')">' + CORN + m + '</button>' : '<div class="bmVac">PRONTO ANUNCIAMOS EL PRÓXIMO EVENTO.</div>' }
   function challenges() {
     var out = [], st = K.st || {}, ch = K.ch, n = 0
     if (ch) {
