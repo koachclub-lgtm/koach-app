@@ -421,6 +421,7 @@ html.en-club .wrap{padding:0!important}
     if (!card) { card = document.createElement('section'); card.id = 'kcHm'; card.className = 'nuHm kcHm2'; card.setAttribute('role', 'button'); card.setAttribute('tabindex', '0'); card.setAttribute('aria-label', 'Entrar al 1% Club'); card.onclick = function () { tab('vClub') } }
     if (nu.nextSibling !== card) nu.parentNode.insertBefore(card, nu.nextSibling)
     if (card._h !== html) { card.innerHTML = html; card._h = html }
+    if (window.KEVT) KEVT.pintarHome(card)
   }
   function vigilarHome() {
     var h = $('vHome'); if (!h || K.obs) return
@@ -428,6 +429,7 @@ html.en-club .wrap{padding:0!important}
     K.obs = new MutationObserver(function () { if (pend) return; pend = true; requestAnimationFrame(function () { pend = false; pintarHome() }) })
     K.obs.observe(h, { childList: true, subtree: true })
     pintarHome()
+    if (window.KEVT) KEVT.cargar().then(function () { pintarHome() })
   }
 
   /* ── pantalla especial al iniciar la sesión ── */
@@ -619,6 +621,7 @@ html.en-club .wrap{padding:0!important}
     _runCerrar: runCerrar, _continuar: continuar,
     _verRanking: function () { cerrarRun(); K.irDet = 'gta'; K.irRanking = true; tab('vClub') },
     _confeti: confeti,
+    _irEvento: function () { K.irDet = 'evt'; K.sec = 'eventos'; tab('vClub') },
     _estado: function () { return K }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar()

@@ -114,6 +114,15 @@
 .kev .kv-dots{display:flex;justify-content:center;gap:6px;margin-top:14px}
 .kev .kv-dots i{width:6px;height:4px;border-radius:2px;background:#4A4D50}.kev .kv-dots i.on{width:18px;background:#E3E3E3}
 .kev .kv-bib{border-radius:12px;overflow:hidden;background:#111;aspect-ratio:1000/775}.kev .kv-bib img{display:block;width:100%;height:100%;object-fit:cover}
+.kevHm{position:relative;overflow:hidden;border-radius:22px;margin:0 0 var(--k2-s4,14px);min-height:236px;color:#F2F3F3;cursor:pointer;display:block;width:100%;border:0;padding:0;text-align:left;background:#0B0B0C;box-sizing:border-box}
+.kevHm .b{position:absolute;inset:0;background:url(${A}hero.jpg) center 30%/cover}
+.kevHm .s{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,12,.35) 0%,rgba(11,11,12,.05) 35%,rgba(11,11,12,.85) 100%)}
+.kevHm .i{position:relative;z-index:1;display:flex;flex-direction:column;min-height:236px;padding:16px 18px 18px;box-sizing:border-box}
+.kevHm .k{display:flex;justify-content:space-between;font:700 9px/1 'Space Mono',monospace;letter-spacing:.2em;color:#E3E3E3}
+.kevHm .k span:first-child{border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:6px 10px;background:rgba(0,0,0,.25)}
+.kevHm h3{margin:auto 0 0;font:800 34px/.95 'KOACH Wide','KOACH Display',sans-serif;font-stretch:125%;letter-spacing:-.02em}
+.kevHm p{margin:8px 0 14px;font:400 9.5px/1 'Space Mono',monospace;letter-spacing:.22em;color:#D9DBDD}
+.kevHm .c{display:flex;align-items:center;justify-content:space-between;height:46px;border-radius:13px;padding:0 16px;background:linear-gradient(180deg,#FFF 0%,#DFE2E5 45%,#B8BCC0 100%);color:#0B0B0C;font:700 12px/1 'Space Mono',monospace;letter-spacing:.24em;box-shadow:inset 0 1px 0 #FFF,inset 0 -2px 0 rgba(0,0,0,.18)}
 .bmCard.evt{min-height:200px;padding:0}
 .bmCard.evt .evBg{position:absolute;inset:0;background:url(${A}hero.jpg) center 30%/cover;filter:brightness(.62)}
 .bmCard.evt .evIn{position:relative;z-index:1;padding:16px;display:flex;flex-direction:column;min-height:200px}
@@ -139,6 +148,26 @@
     return '<div class="evBg" aria-hidden="true"></div><div class="evIn"><div class="bmMeta"><span><b>EVENTO</b> · 1% CLUB</span><span>' + dd + ' · ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + '</span></div>' +
       '<div class="evT">' + esc(e.titulo) + '</div><div class="evS">' + esc(e.bajada || '') + '</div></div>' +
       '<span class="bmGo">' + (inscrito() ? 'VER MIS ENTRADAS →' : 'REGÍSTRATE →') + '</span>'
+  }
+
+
+  /* ── banner en HOY ── */
+  function homeHTML() {
+    var e = ev(); if (!e) return ''
+    var d = new Date(e.fecha), f = 'DOM ' + String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + ' · ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
+    return '<div class="b" aria-hidden="true"></div><div class="s" aria-hidden="true"></div><div class="i"><div class="k"><span>1% CLUB · EVENTO</span><span>' + f + '</span></div>' +
+      '<h3>' + esc(e.titulo) + '</h3><p>' + esc(e.bajada || '') + '</p>' +
+      '<span class="c"><span>' + (inscrito() ? 'VER MIS ENTRADAS' : 'INSCRÍBETE') + '</span><span>→</span></span></div>'
+  }
+  function pintarHome(antes) {
+    var h = $('vHome'), card = $('kevHm')
+    if (!h || !window.KEVT || !KEVT.activo()) { if (card) card.remove(); return }
+    var html = homeHTML(); if (!html) return
+    if (!card) { card = document.createElement('section'); card.id = 'kevHm'; card.className = 'kevHm'; card.setAttribute('role', 'button'); card.setAttribute('tabindex', '0'); card.setAttribute('aria-label', 'Inscríbete en THE LAST RUN')
+      card.onclick = function () { snd('tap', .5); try { KCLUB._irEvento() } catch (_) { tab('vClub') } } }
+    var ref = antes && antes.parentNode ? antes : null
+    if (ref) { if (ref.previousSibling !== card) ref.parentNode.insertBefore(card, ref) }
+    if (card._h !== html) { card.innerHTML = html; card._h = html }
   }
 
   /* ── vistas ── */
@@ -301,7 +330,7 @@
   }
 
   window.KEVT = {
-    cargar: cargar, miniHTML: miniHTML, montar: montar, ir: ir, enviar: enviar, estilos: estilos,
+    cargar: cargar, miniHTML: miniHTML, pintarHome: pintarHome, montar: montar, ir: ir, enviar: enviar, estilos: estilos,
     activo: function () { var e = ev(); return !!(e && e.activo && new Date(e.fecha).getTime() > Date.now() - 6 * 3600e3) },
     agregar: function () { if (E.inv.length < 10) { E.inv.push({ nombre: '', telefono: '' }); E.err = ''; pintar() } },
     quitar: function (i) { E.inv.splice(i, 1); pintar() },
