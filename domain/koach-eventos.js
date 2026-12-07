@@ -10,7 +10,7 @@
   var WEB = !!window.KEVT_WEB, ID = (WEB && window.KEVT_WEB.id) || 'the-last-run', A = '/img/eventos/the-last-run/'
   var LS = 'kev_web_' + ID
   function locales() { try { return JSON.parse(localStorage.getItem(LS) || '[]') } catch (_) { return [] } }
-  function guardarLocal(x) { var L = locales().filter(function (e) { return e.numero !== x.numero }); L.push({ numero: x.numero, nombre: x.nombre, invitado: false }); L.sort(function (a, b) { return a.numero - b.numero }); try { localStorage.setItem(LS, JSON.stringify(L)) } catch (_) {} return L }
+  function guardarLocal(x) { var L = locales().filter(function (e) { return e.numero !== x.numero }); L.push({ numero: x.numero, nombre: x.nombre, codigo: x.codigo, invitado: false }); L.sort(function (a, b) { return a.numero - b.numero }); try { localStorage.setItem(LS, JSON.stringify(L)) } catch (_) {} return L }
   var CFG = {
     colab: ['loggar', 'dominga', 'sesh', 'blackfit', 'marlo', 'pulso', 'fident', 'kimedical', 'serendipia', 'holalola', 'umais', 'neptuno', 'kinaction', 'purevisage', 'biogym', 'movefree', 'sanpalta', 'puya', 'yofit'],
     grande: { kimedical: 1, sanpalta: 1, movefree: 1, umais: 1, dominga: 1, neptuno: 1, yofit: 1 }
@@ -113,6 +113,10 @@
 .kev .kv-tk .kv-nr{position:relative;margin:14px;border-radius:10px;height:92px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;color:#0B0B0C}
 .kev .kv-tk .kv-nr small{position:relative;font:700 9px/1.5 var(--m);letter-spacing:.24em}
 .kev .kv-tk .kv-nr b{position:relative;font:800 60px/1 var(--w);font-stretch:110%}
+.kev .kv-tkImg{aspect-ratio:9/16;background:#0F1011;border:0;display:flex;align-items:center;justify-content:center}
+.kev .kv-tkImg img{width:100%;height:100%;display:block;opacity:0;transition:opacity .35s}
+.kev .kv-tkImg.ok img{opacity:1}.kev .kv-tkImg.ok .kv-tkLd{display:none}
+.kev .kv-tkLd{position:absolute;font:700 10px 'Space Mono',monospace;letter-spacing:.2em;color:#6F7377}
 .kev .kv-tks{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .kev .kv-tks::-webkit-scrollbar{display:none}
 .kev .kv-dots{display:flex;justify-content:center;gap:6px;margin-top:14px}
@@ -302,23 +306,95 @@
   }
 
   function entradas() {
-    var e = ev() || {}, L = mias(), d = new Date(e.fecha || Date.now())
-    var f = 'DOM ' + String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + ' · ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
+    var L = mias()
     var tks = L.map(function (x, i) {
-      return '<div class="kv-tk"><div class="kv-ph"><span class="kv-pill kv-tg">' + (x.invitado ? 'INVITADO' : 'ENTRADA') + ' ' + (i + 1) + '/' + L.length + '</span>' +
-        '<div class="kv-tt"><div class="kv-h" style="font-size:26px">THE LAST RUN</div><div class="kv-s" style="margin-top:7px;color:#D9DBDD">SOCIAL RUN + BINGO + DRINKS</div></div></div>' +
-        '<div class="kv-dd"><div><div class="kv-dk">NOMBRE</div><div class="kv-t" style="font-size:13px;margin-top:7px;line-height:1.2">' + esc(x.nombre) + '</div></div>' +
-        '<div><div class="kv-dk">FECHA</div><div class="kv-t" style="font-size:13px;margin-top:7px">' + f + '</div></div>' +
-        '<div><div class="kv-dk">SALIDA</div><div class="kv-t" style="font-size:13px;margin-top:7px">KOACH CLUB</div></div>' +
-        '<div><div class="kv-dk">META</div><div class="kv-t" style="font-size:13px;margin-top:7px">12SESENTA BAR</div></div></div>' +
-        '<div class="kv-cut"><b style="left:-26px"></b><b style="right:-26px"></b></div>' +
-        '<div class="kv-nr kv-holo"><i class="kv-lines"></i><small>N° DE<br>CORREDOR</small><b>' + num(x.numero) + '</b></div></div>' }).join('')
+      return '<div class="kv-tk kv-tkImg"><img id="kevTk' + i + '" alt="Entrada N° ' + num(x.numero) + ' de ' + esc(x.nombre) + '"><span class="kv-tkLd">GENERANDO TU ENTRADA…</span></div>' }).join('')
     return top('KEVT.ir(\'ficha\')') + '<div style="padding:4px 20px 0">' +
-      '<div class="kv-s" style="color:#3EC6B0">✓ REGISTRO CONFIRMADO</div><h2 class="kv-h" style="font-size:26px;margin-top:10px">TUS ENTRADAS</h2>' +
+      '<div class="kv-s" style="color:#3EC6B0">✓ REGISTRO CONFIRMADO</div><h2 class="kv-h" style="font-size:26px;margin-top:10px">' + (L.length > 1 ? 'TUS ENTRADAS' : 'TU ENTRADA') + '</h2>' +
       '<div class="kv-tks" id="kevTks" style="margin-top:16px">' + tks + '</div>' +
       (L.length > 1 ? '<div class="kv-dots" id="kevDots">' + L.map(function (_, i) { return '<i' + (i ? '' : ' class="on"') + '></i>' }).join('') + '</div>' : '') +
-      '<p class="kv-s" style="text-align:center;margin-top:14px;line-height:1.7">' + (L.length > 1 ? 'DESLIZA PARA VER CADA ENTRADA<br>' : '') + 'RETIRA TU PECHERA EN LA SALIDA</p>' +
-      '<div style="margin-top:18px">' + (WEB ? '<button class="kv-cta kv-sec2" type="button" onclick="KEVT.compartir()"><span>INVITA A UN AMIGO</span></button>' : '<button class="kv-cta kv-sec2" type="button" onclick="KEVT.ir(\'confirmar\')"><span>+ SUMAR INVITADOS</span></button>') + '</div></div>'
+      '<p class="kv-s" style="text-align:center;margin-top:14px;line-height:1.7">' + (L.length > 1 ? 'DESLIZA PARA VER CADA ENTRADA<br>' : '') + 'GUÁRDALA Y MUÉSTRALA EN LA SALIDA PARA RETIRAR TU PECHERA</p>' +
+      '<div style="margin-top:16px;display:grid;gap:10px"><button class="kv-cta" type="button" onclick="KEVT.descargar()"><span>GUARDAR ENTRADA</span></button>' +
+      (WEB ? '<button class="kv-cta kv-sec2" type="button" onclick="KEVT.compartir()"><span>INVITA A UN AMIGO</span></button>' : '<button class="kv-cta kv-sec2" type="button" onclick="KEVT.ir(\'confirmar\')"><span>+ SUMAR INVITADOS</span></button>') + '</div></div>'
+  }
+
+  /* ── entrada como imagen 1080×1920 con QR personalizado ── */
+  var IMG = {}
+  function cargaImg(src) { if (IMG[src]) return IMG[src]; IMG[src] = new Promise(function (ok) { var im = new Image(); im.crossOrigin = 'anonymous'; im.onload = function () { ok(im) }; im.onerror = function () { ok(null) }; im.src = src }); return IMG[src] }
+  function libQR() {
+    if (window.qrcode) return Promise.resolve()
+    if (E.qrP) return E.qrP
+    E.qrP = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = '/vendor/qrcode-generator-1.4.4.js'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc) })
+    return E.qrP
+  }
+  function txtQR(x) { return 'KOACH THE LAST RUN · N° ' + num(x.numero) + ' · ' + (x.codigo || '') }
+  async function dibujar(x) {
+    await libQR()
+    try { await Promise.all([document.fonts.load("800 80px 'KOACH Wide'"), document.fonts.load("700 30px 'Space Mono'"), document.fonts.load("400 30px 'Space Mono'")]) } catch (_) {}
+    var fondo = await cargaImg(A + 'hero.jpg'), logo = await cargaImg('/img/brand/logotipo-koach.png'), l12 = await cargaImg(A + 'logos/1260.png')
+    var W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d')
+    var e = ev() || {}, d = new Date(e.fecha || Date.now()), z = function (n) { return String(n).padStart(2, '0') }
+    var W2 = "'KOACH Wide','KOACH Display',Arial,sans-serif", M = "'Space Mono',monospace"
+    function sp(t, px) { return String(t).split('').join(String.fromCharCode(8202).repeat(px || 0)) }
+    function tx(t, x, y, font, col, al, ls) { g.font = font; g.fillStyle = col; g.textAlign = al || 'left'; g.textBaseline = 'alphabetic'; try { g.letterSpacing = (ls || 0) + 'px' } catch (_) {} g.fillText(t, x, y); try { g.letterSpacing = '0px' } catch (_) {} }
+    g.fillStyle = '#0B0B0C'; g.fillRect(0, 0, W, H)
+    var cx = 60, cy = 60, cw = W - 120, ch = H - 120, r = 44
+    g.save(); g.beginPath(); g.roundRect ? g.roundRect(cx, cy, cw, ch, r) : g.rect(cx, cy, cw, ch); g.clip()
+    g.fillStyle = '#0F1011'; g.fillRect(cx, cy, cw, ch)
+    var ph = 760
+    g.save(); g.beginPath(); g.rect(cx, cy, cw, ph); g.clip()
+    if (fondo) { var s2 = Math.max(cw / fondo.width, ph / fondo.height), iw = fondo.width * s2, ih = fondo.height * s2; g.drawImage(fondo, cx + (cw - iw) / 2, cy + (ph - ih) * .28, iw, ih) }
+    var gr = g.createLinearGradient(0, cy, 0, cy + ph); gr.addColorStop(0, 'rgba(15,16,17,.55)'); gr.addColorStop(.25, 'rgba(15,16,17,0)'); gr.addColorStop(.6, 'rgba(15,16,17,0)'); gr.addColorStop(1, '#0F1011'); g.fillStyle = gr; g.fillRect(cx, cy, cw, ph); g.restore()
+    if (logo) { var lh = 40, lw = logo.width * lh / logo.height; g.drawImage(logo, W / 2 - lw / 2, cy + 52, lw, lh) }
+    tx('THE LAST RUN', cx + 56, cy + ph - 92, '800 92px ' + W2, '#F2F3F3', 'left', -2)
+    tx('SOCIAL RUN + BINGO + DRINKS', cx + 60, cy + ph - 40, '400 26px ' + M, '#D9DBDD', 'left', 7)
+    var y0 = cy + ph + 40, col = [cx + 60, cx + cw / 2 + 10]
+    var dat = [['NOMBRE', String(x.nombre || '').toUpperCase()], ['FECHA', 'DOM ' + z(d.getDate()) + '.' + z(d.getMonth() + 1) + ' · ' + z(d.getHours()) + ':' + z(d.getMinutes())], ['SALIDA', 'KOACH CLUB · SERRANO 489'], ['META', '12SESENTA BAR · SN MARTÍN 1260']]
+    dat.forEach(function (it, k) { var X = col[k % 2], Y = y0 + Math.floor(k / 2) * 120
+      tx(it[0], X, Y, '700 20px ' + M, '#979C9F', 'left', 5)
+      var f = 34, val = it[1]; g.font = '800 ' + f + 'px ' + W2; while (g.measureText(val).width > cw / 2 - 80 && f > 20) { f -= 2; g.font = '800 ' + f + 'px ' + W2 }
+      tx(val, X, Y + 46, '800 ' + f + 'px ' + W2, '#F2F3F3') })
+    var yc = y0 + 250
+    g.setLineDash([14, 12]); g.strokeStyle = '#3A3D40'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx + 40, yc); g.lineTo(cx + cw - 40, yc); g.stroke(); g.setLineDash([])
+    var hy = yc + 40, hh = 230, hx = cx + 40, hw = cw - 80
+    var hg = g.createLinearGradient(hx, hy, hx + hw, hy + hh); [['#C9C3E6', 0], ['#EFC6EA', .14], ['#EEF0F6', .26], ['#BFEEE6', .38], ['#F3EBB8', .5], ['#D4D0F2', .62], ['#C6C4F5', .7], ['#F2C6E2', .84], ['#CFE9EA', 1]].forEach(function (s) { hg.addColorStop(s[1], s[0]) })
+    g.save(); g.beginPath(); g.roundRect ? g.roundRect(hx, hy, hw, hh, 22) : g.rect(hx, hy, hw, hh); g.clip(); g.fillStyle = hg; g.fillRect(hx, hy, hw, hh)
+    g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 2; for (var k = -hh; k < hw + hh; k += 60) { g.beginPath(); g.moveTo(hx + k, hy + hh); g.lineTo(hx + k + hh * .47, hy); g.stroke() } g.restore()
+    tx('N° DE', hx + 34, hy + 96, '700 24px ' + M, '#0B0B0C', 'left', 6); tx('CORREDOR', hx + 34, hy + 134, '700 24px ' + M, '#0B0B0C', 'left', 6)
+    tx(num(x.numero), hx + hw - 34, hy + 178, '800 170px ' + W2, '#0B0B0C', 'right', -2)
+    var qy = hy + hh + 50, qs = 250
+    if (window.qrcode) { var q = qrcode(0, 'M'); q.addData(txtQR(x)); q.make(); var n = q.getModuleCount(), pad = 22, qx = cx + 40
+      var pg = g.createLinearGradient(qx, qy, qx + qs, qy + qs); pg.addColorStop(0, '#F4F5F6'); pg.addColorStop(.55, '#C9CCCE'); pg.addColorStop(1, '#EEF0F1')
+      g.fillStyle = pg; g.beginPath(); g.roundRect ? g.roundRect(qx, qy, qs, qs, 20) : g.rect(qx, qy, qs, qs); g.fill()
+      var m = (qs - pad * 2) / n; g.fillStyle = '#0B0B0C'; for (var a = 0; a < n; a++) for (var b2 = 0; b2 < n; b2++) if (q.isDark(a, b2)) g.fillRect(qx + pad + b2 * m, qy + pad + a * m, Math.ceil(m), Math.ceil(m)) }
+    var tX = cx + 40 + qs + 40
+    tx('CÓDIGO', tX, qy + 40, '700 20px ' + M, '#979C9F', 'left', 5); tx(x.codigo || '—', tX, qy + 92, '700 46px ' + M, '#F2F3F3', 'left', 6)
+    tx('MUESTRA ESTA ENTRADA', tX, qy + 160, '700 20px ' + M, '#C9CCCE', 'left', 3); tx('EN LA SALIDA Y RETIRA', tX, qy + 192, '700 20px ' + M, '#C9CCCE', 'left', 3); tx('TU PECHERA', tX, qy + 224, '700 20px ' + M, '#C9CCCE', 'left', 3)
+    var fy = cy + ch - 70
+    if (logo) { var lh2 = 30, lw2 = logo.width * lh2 / logo.height; g.drawImage(logo, cx + 60, fy - lh2 / 2, lw2, lh2) }
+    tx('×', cx + 60 + 200, fy + 10, '400 26px ' + M, '#979C9F', 'center')
+    if (l12) { var lh3 = 56, lw3 = l12.width * lh3 / l12.height; g.drawImage(l12, cx + 290, fy - lh3 / 2, lw3, lh3) }
+    tx(x.invitado ? 'INVITADO' : 'ENTRADA GRATIS', cx + cw - 60, fy + 8, '700 20px ' + M, '#979C9F', 'right', 5)
+    g.restore()
+    g.strokeStyle = '#2E3133'; g.lineWidth = 3; g.beginPath(); g.roundRect ? g.roundRect(cx, cy, cw, ch, r) : g.rect(cx, cy, cw, ch); g.stroke()
+    g.fillStyle = '#0B0B0C'; [[cx, yc], [cx + cw, yc]].forEach(function (p) { g.beginPath(); g.arc(p[0], p[1], 26, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(p[0], p[1], 26, 0, Math.PI * 2); g.stroke() })
+    return c
+  }
+  async function pintarTickets() {
+    var L = mias(); E.cv = []
+    for (var i = 0; i < L.length; i++) {
+      var el = $('kevTk' + i); if (!el) return
+      try { var c = await dibujar(L[i]); E.cv[i] = c; el.src = c.toDataURL('image/jpeg', .92); el.parentNode.classList.add('ok') } catch (err) { console.error(err) }
+    }
+  }
+  async function descargar() {
+    var tk = $('kevTks'), i = tk ? Math.round(tk.scrollLeft / Math.max(1, tk.clientWidth)) : 0, L = mias(), x = L[i]; if (!x) return
+    var c = (E.cv && E.cv[i]) || await dibujar(x), nom = 'THE-LAST-RUN-' + num(x.numero) + '.png'
+    c.toBlob(async function (b) {
+      try { var f = new File([b], nom, { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'THE LAST RUN · N° ' + num(x.numero) }); return } } catch (_) {}
+      var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nom; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove() }, 1500)
+      aviso('Entrada descargada. También puedes sacarle un pantallazo.')
+    }, 'image/png')
   }
 
   /* ── montaje ── */
@@ -329,7 +405,7 @@
     if (!E.st) { b.innerHTML = top(WEB ? null : 'KCLUB.detalle(null)') + '<p class="kv-s" style="text-align:center;margin-top:40px">' + (E.cargando || !E.intento ? 'CARGANDO EVENTO…' : 'ESTE EVENTO NO ESTÁ DISPONIBLE.') + '</p>'; return }
     b.innerHTML = E.vista === 'confirmar' ? (WEB ? confirmarWeb() : confirmar()) : E.vista === 'entradas' ? entradas() : ficha()
     if (E.vista === 'ficha') { cuenta(); mapaObs() } else clearInterval(E.t)
-    if (E.vista === 'entradas') { var tk = $('kevTks'), ds = $('kevDots'); if (tk && ds) tk.onscroll = function () { var i = Math.round(tk.scrollLeft / tk.clientWidth); [].forEach.call(ds.children, function (d, j) { d.className = j === i ? 'on' : '' }) } }
+    if (E.vista === 'entradas') { pintarTickets(); var tk = $('kevTks'), ds = $('kevDots'); if (tk && ds) tk.onscroll = function () { var i = Math.round(tk.scrollLeft / tk.clientWidth); [].forEach.call(ds.children, function (d, j) { d.className = j === i ? 'on' : '' }) } }
   }
   function cuenta() {
     clearInterval(E.t)
@@ -391,7 +467,7 @@
     aceptar: function () { E.acepto = !E.acepto; var c = document.querySelector('.kev .kv-chk'); if (c) { c.classList.toggle('on', E.acepto); c.setAttribute('aria-checked', E.acepto) } },
     _estado: function () { return E },
     _entrar: function () { E.trans = true },
-    f: function (k, v) { E.f[k] = v }, compartir: compartir
+    f: function (k, v) { E.f[k] = v }, compartir: compartir, descargar: descargar
   }
   estilos()
 })()
