@@ -9,7 +9,7 @@
   'use strict'
   var ID = 'the-last-run', A = '/img/eventos/the-last-run/'
   var CFG = {
-    colab: ['loggar', 'dominga', 'sesh', 'blackfit', 'marlo', 'pulso', 'fident', 'kimedical', 'serendipia', 'holalola', 'umais', 'neptuno', 'kinaction', 'purevisage', 'biogym', 'movefree', 'tikki', 'sanpalta', 'puya', 'yofit'],
+    colab: ['loggar', 'dominga', 'sesh', 'blackfit', 'marlo', 'pulso', 'fident', 'kimedical', 'serendipia', 'holalola', 'umais', 'neptuno', 'kinaction', 'purevisage', 'biogym', 'movefree', 'sanpalta', 'puya', 'yofit'],
     grande: { kimedical: 1, sanpalta: 1, movefree: 1, umais: 1, dominga: 1, neptuno: 1, yofit: 1 }
   }
   var E = { st: null, vista: 'ficha', inv: [], env: false, t: null, cargando: null, err: '' }
