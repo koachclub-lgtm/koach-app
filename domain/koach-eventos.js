@@ -13,7 +13,7 @@
   function guardarLocal(x) { var L = locales().filter(function (e) { return e.numero !== x.numero }); L.push({ numero: x.numero, nombre: x.nombre, codigo: x.codigo, invitado: false }); L.sort(function (a, b) { return a.numero - b.numero }); try { localStorage.setItem(LS, JSON.stringify(L)) } catch (_) {} return L }
   var CFG = {
     destacado: ['redbull'],
-    colab: ['loggar', 'dominga', 'sesh', 'blackfit', 'marlo', 'pulso', 'fident', 'kimedical', 'serendipia', 'holalola', 'umais', 'purevisage', 'kinaction', 'yofit', 'biogym', 'movefree', 'sanpalta', 'puya'],
+    colab: ['loggar', 'dominga', 'sesh', 'blackfit', 'marlo', 'pulso', 'fident', 'kimedical', 'serendipia', 'holalola', 'umais', 'purevisage', 'kinaction', 'yofit', 'biogym', 'movefree', 'sanpalta', 'puya', 'segundavuelta'],
     grande: { kimedical: 1, sanpalta: 1, movefree: 1, umais: 1, dominga: 1, neptuno: 1, yofit: 1 }
   }
   var E = { st: null, vista: 'ficha', inv: [], env: false, t: null, cargando: null, err: '', f: { nombre: '', rut: '', telefono: '', correo: '' } }
@@ -69,6 +69,7 @@
 .kev .kv-ig i{width:13px;height:13px;border:1.6px solid #F2F3F3;border-radius:4px;position:relative;display:inline-block}
 .kev .kv-ig i:after{content:'';position:absolute;left:2.4px;top:2.4px;width:5px;height:5px;border:1.4px solid #F2F3F3;border-radius:50%}
 .kev .kv-grid6{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.kev .kv-lg.kv-c{grid-column:3 / span 2}
 .kev .kv-lg{grid-column:span 2;height:62px;min-height:0;flex-direction:row;animation:none;overflow:hidden;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#141516;border:1px solid #222426}
 .kev .kv-lg.kv-w{grid-column:span 3}
 .kev .kv-lg.kv-full{grid-column:span 6;height:96px}
@@ -216,7 +217,7 @@
       '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><span class="kv-pill">SALIDA · KOACH</span><span class="kv-pill">META · SN MARTÍN 1260</span></div></div>' +
       '<div class="kv-sec"><div class="kv-lab"><span>COLABORADORES</span><span>' + (CFG.destacado.length + CFG.colab.length) + '</span></div><div class="kv-grid6">' +
       CFG.destacado.map(function (k) { return '<div class="kv-lg kv-full"><img src="' + A + 'logos/' + k + '.png" alt="Red Bull" loading="lazy"></div>' }).join('') +
-      CFG.colab.map(function (k, i) { var w = CFG.colab.length % 3 === 2 && i >= CFG.colab.length - 2; return '<div class="kv-lg' + (CFG.grande[k] ? ' kv-g' : '') + (w ? ' kv-w' : '') + '"><img src="' + A + 'logos/' + k + '.png" alt="" loading="lazy"></div>' }).join('') + '</div></div>' +
+      CFG.colab.map(function (k, i) { var w = CFG.colab.length % 3 === 2 && i >= CFG.colab.length - 2, c = CFG.colab.length % 3 === 1 && i === CFG.colab.length - 1; return '<div class="kv-lg' + (CFG.grande[k] ? ' kv-g' : '') + (w ? ' kv-w' : '') + (c ? ' kv-c' : '') + '"><img src="' + A + 'logos/' + k + '.png" alt="" loading="lazy"></div>' }).join('') + '</div></div>' +
       '<div class="kv-sec"><div class="kv-lab"><span>PREMIOS</span></div><div class="kv-card" style="padding:22px 18px;display:flex;align-items:center;justify-content:space-between">' +
       '<div><div class="kv-t" style="font-size:18px">MUY PRONTO</div><div class="kv-s" style="margin-top:8px">REVELAMOS LOS PREMIOS DEL BINGO</div></div>' +
       '<div style="width:46px;height:46px;border-radius:50%;border:1px dashed #6F7377;display:flex;align-items:center;justify-content:center;font:800 18px var(--w);color:#979C9F">?</div></div></div>' +
