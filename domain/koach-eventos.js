@@ -12,6 +12,7 @@
   function locales() { try { return JSON.parse(localStorage.getItem(LS) || '[]') } catch (_) { return [] } }
   function guardarLocal(x) { var L = locales().filter(function (e) { return e.numero !== x.numero }); L.push({ numero: x.numero, nombre: x.nombre, codigo: x.codigo, invitado: false }); L.sort(function (a, b) { return a.numero - b.numero }); try { localStorage.setItem(LS, JSON.stringify(L)) } catch (_) {} return L }
   var CFG = {
+    destacado: ['redbull'],
     colab: ['loggar', 'dominga', 'sesh', 'blackfit', 'marlo', 'pulso', 'fident', 'kimedical', 'serendipia', 'holalola', 'umais', 'purevisage', 'kinaction', 'yofit', 'biogym', 'movefree', 'sanpalta', 'puya'],
     grande: { kimedical: 1, sanpalta: 1, movefree: 1, umais: 1, dominga: 1, neptuno: 1, yofit: 1 }
   }
@@ -70,6 +71,8 @@
 .kev .kv-grid6{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .kev .kv-lg{grid-column:span 2;height:62px;min-height:0;flex-direction:row;animation:none;overflow:hidden;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#141516;border:1px solid #222426}
 .kev .kv-lg.kv-w{grid-column:span 3}
+.kev .kv-lg.kv-full{grid-column:span 6;height:96px}
+.kev .kv-lg.kv-full img{max-height:70%;max-width:46%}
 .kev .kv-lg img{width:auto!important;height:auto!important;max-width:72%;max-height:48%;object-fit:contain;opacity:.92}
 .kev .kv-lg.kv-g img{max-height:78%}
 .kev .kv-step{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:12px 0;border-top:1px solid #232527}
@@ -211,7 +214,8 @@
       '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><a class="kv-ig" href="https://instagram.com/12sesentabar" target="_blank" rel="noopener"><i></i>@12SESENTABAR</a><a class="kv-ig" href="https://maps.google.com/?q=San+Mart%C3%ADn+1260,+Concepci%C3%B3n" target="_blank" rel="noopener">CÓMO LLEGAR ↗</a></div></div></div></div>' +
       '<div class="kv-sec"><div class="kv-lab"><span>LA RUTA</span><span>REFERENCIAL</span></div>' + mapa() +
       '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><span class="kv-pill">SALIDA · KOACH</span><span class="kv-pill">META · SN MARTÍN 1260</span></div></div>' +
-      '<div class="kv-sec"><div class="kv-lab"><span>COLABORADORES</span><span>' + CFG.colab.length + '</span></div><div class="kv-grid6">' +
+      '<div class="kv-sec"><div class="kv-lab"><span>COLABORADORES</span><span>' + (CFG.destacado.length + CFG.colab.length) + '</span></div><div class="kv-grid6">' +
+      CFG.destacado.map(function (k) { return '<div class="kv-lg kv-full"><img src="' + A + 'logos/' + k + '.png" alt="Red Bull" loading="lazy"></div>' }).join('') +
       CFG.colab.map(function (k, i) { var w = CFG.colab.length % 3 === 2 && i >= CFG.colab.length - 2; return '<div class="kv-lg' + (CFG.grande[k] ? ' kv-g' : '') + (w ? ' kv-w' : '') + '"><img src="' + A + 'logos/' + k + '.png" alt="" loading="lazy"></div>' }).join('') + '</div></div>' +
       '<div class="kv-sec"><div class="kv-lab"><span>PREMIOS</span></div><div class="kv-card" style="padding:22px 18px;display:flex;align-items:center;justify-content:space-between">' +
       '<div><div class="kv-t" style="font-size:18px">MUY PRONTO</div><div class="kv-s" style="margin-top:8px">REVELAMOS LOS PREMIOS DEL BINGO</div></div>' +
