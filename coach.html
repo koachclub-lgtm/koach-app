@@ -7079,11 +7079,19 @@ function piaAplTxt(){ const w=piaW(), s=piaSesAct()
     : ['APLICAR A LA SEMANA '+w, 'Reemplaza los bloques de las sesiones de la semana '+w+' (en orden) y crea las que falten.'] }
 function piaResultado(){
   const res=document.getElementById('piaRes'), pl=PIA.plan, ev=piaEvaluar()
-  if (PIA.log) sb.from('planificador_ia_log').update({ puntaje:ev.puntaje }).eq('id',PIA.log).then(function(){},function(){})
+  // c367 · en BLOQUE/SESIÓN el puntaje absoluto lo dominan las otras sesiones: se muestra ANTES → DESPUÉS y las observaciones de la sesión cambiada
+  const parcial=(PIA.alc==='SESION'||PIA.alc==='BLOQUE'), sAct=piaSesAct()
+  let evA=null; if (parcial){ try{ evA=kevEvaluar(piaW()) }catch(_e){} }
+  const nomA=String((sAct&&sAct.nombre)||'').toUpperCase(), nomD=PIA.alc==='SESION'?String((((pl.sesiones||[])[0])||{}).nombre||nomA).toUpperCase():nomA
+  const deSes=function(lista,nom){ return lista.filter(function(x){ return x.cat!=='aviso' && (x.ses===nom || x.ses==='SEMANA') }) }
+  const errA=evA?deSes(evA.err,nomA):[], errD=parcial?deSes(ev.err,nomD):ev.err.filter(function(x){ return x.cat!=='aviso' })
+  if (PIA.log) sb.from('planificador_ia_log').update(Object.assign({ puntaje:ev.puntaje }, evA?{ puntaje_antes:evA.puntaje, errores_antes:errA.length, errores_despues:errD.length }:{})).eq('id',PIA.log).then(function(){},function(){})
   const sem=ev.puntaje>=70?'ok':ev.puntaje>=50?'med':'bad', ap=piaAplTxt()
-  const graves=ev.err.filter(function(x){ return x.cat!=='aviso' })
+  const graves=errD
   const vol=KEV_MUSC.map(function(mu){ return '<span>'+KEV_NOM[mu]+' <b>'+String(Math.round(ev.vol[mu]*10)/10).replace('.',',')+'</b></span>' }).join('')
-  res.innerHTML='<div class="pia__top"><div class="ev__h ev__h--'+sem+'"><b>'+ev.puntaje+'</b><span>/100<br>'+(PIA.alc==='SEMANA'||PIA.alc==='CICLO'?'SEMANA PROPUESTA':'SEMANA CON EL CAMBIO')+'</span></div>'+
+  res.innerHTML='<div class="pia__top">'+(evA
+      ? '<div class="ev__h ev__h--'+sem+'"><b>'+evA.puntaje+' → '+ev.puntaje+'</b><span>/100 SEMANA<br>'+errA.length+' → '+errD.length+' OBSERVACIONES EN '+plEsc(nomA||'LA SESIÓN')+'</span></div>'
+      : '<div class="ev__h ev__h--'+sem+'"><b>'+ev.puntaje+'</b><span>/100<br>SEMANA PROPUESTA</span></div>')+
       '<div class="pia__ap"><button type="button" class="ink" id="piaApB" onclick="piaAplicar()">'+ap[0]+'</button><small>'+plEsc(ap[1])+'</small></div></div>'+
     '<p class="ev__n">'+plEsc(pl.resumen||'')+'</p>'+
     ((pl.decisiones||[]).length?'<ul class="pia__dec">'+pl.decisiones.map(function(x){ return '<li>'+plEsc(x)+'</li>' }).join('')+'</ul>':'')+
