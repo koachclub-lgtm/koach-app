@@ -210,6 +210,10 @@
       '<div style="position:absolute;inset:0;background:url(' + A + 'jo.jpg) center 20%/cover"></div><div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(11,11,12,.92))"></div>' +
       '<div style="position:absolute;left:18px;right:18px;bottom:18px"><div class="kv-s" style="color:#D9DBDD">ANIMADOR DEL BINGO</div><div class="kv-h" style="font-size:30px;margin:8px 0 14px">JO GUTIÉRREZ</div>' +
       '<a class="kv-ig" href="https://instagram.com/jogutierrez_" target="_blank" rel="noopener"><i></i>@JOGUTIERREZ_</a></div></div></div>' +
+      '<div class="kv-sec"><div class="kv-lab"><span>INVITADO ESPECIAL</span><span>MÚSICA</span></div><div class="kv-card" style="overflow:hidden;position:relative;height:420px">' +
+      '<div style="position:absolute;inset:0;background:url(' + A + 'brake.jpg) center 20%/cover"></div><div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(11,11,12,.92))"></div>' +
+      '<div style="position:absolute;left:18px;right:18px;bottom:18px"><div class="kv-s" style="color:#D9DBDD">DJ RESIDENTE EN SOBERBIO</div><div class="kv-h" style="font-size:30px;margin:8px 0 14px">DJ BRAKE</div>' +
+      '<a class="kv-ig" href="https://instagram.com/dj.brake" target="_blank" rel="noopener"><i></i>@DJ.BRAKE</a></div></div></div>' +
       '<div class="kv-sec"><div class="kv-lab"><span>LA META</span><span>SN MARTÍN 1260</span></div><div class="kv-card" style="overflow:hidden">' +
       '<div style="height:250px;background:url(' + A + 'bar0.jpg) center 30%/cover"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#0B0B0C"><div style="height:140px;background:url(' + A + 'bar1.jpg) center/cover"></div><div style="height:140px;background:url(' + A + 'bar2.jpg) center 30%/cover"></div></div>' +
       '<div style="padding:16px 16px 18px"><img src="' + A + 'logos/1260.png" alt="12Sesenta Bar" style="height:40px"><div class="kv-s" style="margin-top:12px;line-height:1.6">DISEÑO · ARTE · BAR · GASTRONOMÍA<br>AQUÍ TERMINA LA CORRIDA Y EMPIEZA EL BINGO</div>' +
