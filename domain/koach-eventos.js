@@ -224,13 +224,17 @@
       '<div class="kv-sec"><div class="kv-lab"><span>TU INSCRIPCIÓN</span><span>N° DE CORREDOR</span></div><div class="kv-card" style="padding:16px;overflow:hidden">' +
       '<div class="kv-bib"><img src="' + A + 'pechera.jpg" alt="Pechera oficial de THE LAST RUN" loading="lazy"></div>' +
       '<div class="kv-s" style="text-align:center;margin:12px 0 18px;line-height:1.6">ESTA ES LA PECHERA QUE RECIBES EL DÍA DEL EVENTO<br>CON TU PROPIO NÚMERO DE CORREDOR</div>' +
-      '<div class="kv-h" style="font-size:17px;line-height:1.15;margin-bottom:4px">' + (ya ? 'YA ESTÁS DENTRO' : 'CONFIRMA TU REGISTRO Y RECIBE TU ENTRADA') + '</div>' +
+      (WEB && CFG.webPrivada && !ya ? '<div class="kv-h" style="font-size:17px;line-height:1.15;margin-bottom:10px">EVENTO PRIVADO</div>' +
+        '<div class="kv-s" style="line-height:1.7">INSCRIPCIÓN SOLO EN LA APP KOACH Y POR INVITACIÓN</div>' +
+        '<div class="kv-step"><span class="kv-sn">1</span><div><div class="kv-t" style="font-size:13px">SI ERES SOCIO</div><div class="kv-s" style="margin-top:5px;line-height:1.5">INSCRÍBETE EN LA APP › 1% CLUB › EVENTOS</div></div></div>' +
+        '<div class="kv-step"><span class="kv-sn">2</span><div><div class="kv-t" style="font-size:13px">SI TE INVITARON</div><div class="kv-s" style="margin-top:5px;line-height:1.5">TU AMIGO DEL CLUB TE AGREGA COMO INVITADO DESDE SU APP</div></div></div></div></div>'
+      : '<div class="kv-h" style="font-size:17px;line-height:1.15;margin-bottom:4px">' + (ya ? 'YA ESTÁS DENTRO' : 'CONFIRMA TU REGISTRO Y RECIBE TU ENTRADA') + '</div>' +
       (WEB ? '<div class="kv-step"><span class="kv-sn">1</span><div><div class="kv-t" style="font-size:13px">REGÍSTRATE CON TU RUT</div><div class="kv-s" style="margin-top:5px;line-height:1.5">SIN DESCARGAR NADA</div></div></div>' +
         '<div class="kv-step"><span class="kv-sn">2</span><div><div class="kv-t" style="font-size:13px">RECIBE TU ENTRADA</div><div class="kv-s" style="margin-top:5px;line-height:1.5">CON TU NÚMERO DE CORREDOR</div></div></div>'
       : '<div class="kv-step"><span class="kv-sn">1</span><div><div class="kv-t" style="font-size:13px">CONFIRMA TUS DATOS</div><div class="kv-s" style="margin-top:5px;line-height:1.5">YA ESTÁN EN TU CUENTA KOACH</div></div></div>' +
       '<div class="kv-step"><span class="kv-sn">2</span><div><div class="kv-t" style="font-size:13px">AGREGA A TUS INVITADOS</div><div class="kv-s" style="margin-top:5px;line-height:1.5">CADA UNO RECIBE SU NÚMERO DE CORREDOR</div></div></div>') +
       '<div class="kv-step"><span class="kv-sn">3</span><div><div class="kv-t" style="font-size:13px">RETIRA TU PECHERA</div><div class="kv-s" style="margin-top:5px;line-height:1.5">CON TU ENTRADA EL DÍA DEL EVENTO</div></div></div>' +
-      '<div style="margin-top:12px">' + btn + '</div></div></div>'
+      '<div style="margin-top:12px">' + btn + '</div></div></div>')
     return h
   }
 
@@ -266,6 +270,7 @@
   }
   function rutOk(r) { r = String(r || '').replace(/[^0-9kK]/g, '').toUpperCase(); if (r.length < 2) return false; var c = r.slice(0, -1), dv = r.slice(-1), s = 0, m = 2; for (var i = c.length - 1; i >= 0; i--) { s += +c[i] * m; m = m === 7 ? 2 : m + 1 } var e = 11 - s % 11; return dv === (e === 11 ? '0' : e === 10 ? 'K' : String(e)) }
   async function enviarWeb() {
+    if (CFG.webPrivada) { E.vista = 'ficha'; pintar(); return }
     var f = E.f
     if (String(f.nombre).trim().length < 3) E.err = 'Escribe tu nombre y apellido.'
     else if (!rutOk(f.rut)) E.err = 'Revisa tu RUT.'
@@ -439,6 +444,7 @@
     } finally { if (tr) try { cargandoOff() } catch (_) {} }
   }
   function ir(x) {
+    if (WEB && CFG.webPrivada && x === 'confirmar') return
     if (x === 'confirmar' && !E.inv.length && inscrito()) E.inv = [{ nombre: '', telefono: '' }]
     E.vista = x; E.err = ''; snd('tap', .5); pintar(); try { window.scrollTo(0, 0) } catch (_) {}
   }
