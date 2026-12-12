@@ -233,13 +233,10 @@
       '<div style="height:250px;background:url(' + A + 'bar0.jpg) center 30%/cover"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#0B0B0C"><div style="height:140px;background:url(' + A + 'bar1.jpg) center/cover"></div><div style="height:140px;background:url(' + A + 'bar2.jpg) center 30%/cover"></div></div>' +
       '<div style="padding:16px 16px 18px"><img src="' + A + 'logos/1260.png" alt="12Sesenta Bar" style="height:40px"><div class="kv-s" style="margin-top:12px;line-height:1.6">DISEÑO · ARTE · BAR · GASTRONOMÍA<br>AQUÍ TERMINA LA CORRIDA Y EMPIEZA EL BINGO</div>' +
       '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><a class="kv-ig" href="https://instagram.com/12sesentabar" target="_blank" rel="noopener"><i></i>@12SESENTABAR</a><a class="kv-ig" href="https://maps.google.com/?q=San+Mart%C3%ADn+1260,+Concepci%C3%B3n" target="_blank" rel="noopener">CÓMO LLEGAR ↗</a></div></div></div></div>' +
-      '<div class="kv-sec"><div class="kv-lab"><span>LA RUTA</span><span>REFERENCIAL</span></div>' + mapa() +
-      '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><span class="kv-pill">SALIDA · KOACH</span><span class="kv-pill">META · SN MARTÍN 1260</span></div></div>' +
-      '<div class="kv-sec"><div class="kv-lab"><span>COLABORADORES</span><span>' + (CFG.destacado.length + CFG.colab.length) + '</span></div><div class="kv-grid6">' +
-      CFG.destacado.map(function (k) { return '<div class="kv-lg kv-full"><img src="' + A + 'logos/' + k + '.png" alt="Red Bull" loading="lazy"></div>' }).join('') +
-      CFG.colab.map(function (k, i) { var w = false, c = false; return '<div class="kv-lg' + (CFG.grande[k] ? ' kv-g' : '') + (w ? ' kv-w' : '') + (c ? ' kv-c' : '') + '"><img src="' + A + 'logos/' + k + '.png" alt="" loading="lazy"></div>' }).join('') + '</div></div>' +
       '<div class="kv-sec"><div class="kv-lab"><span>PREMIOS DEL BINGO</span><span>+43 · 20 MARCAS</span></div><div class="kv-card" style="padding:2px 14px">' +
       PREMIOS.map(function (r) { return '<div class="kv-pz"><div class="kv-pzl"><img src="' + (r[0] === 'koach' ? '/img/brand/logotipo-koach.png' : A + 'logos/' + r[0] + '.png') + '" alt="" loading="lazy"' + (CFG.grande[r[0]] ? ' class="kv-pzg"' : '') + '></div><div class="kv-pzt">' + r[1] + '</div></div>' }).join('') + '</div></div>' +
+      '<div class="kv-sec"><div class="kv-lab"><span>LA RUTA</span><span>REFERENCIAL</span></div>' + mapa() +
+      '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><span class="kv-pill">SALIDA · KOACH</span><span class="kv-pill">META · SN MARTÍN 1260</span></div></div>' +
       '<div class="kv-sec"><div class="kv-lab"><span>TU INSCRIPCIÓN</span><span>N° DE CORREDOR</span></div><div class="kv-card" style="padding:16px;overflow:hidden">' +
       '<div class="kv-bib"><img src="' + A + 'pechera.jpg" alt="Pechera oficial de THE LAST RUN" loading="lazy"></div>' +
       '<div class="kv-s" style="text-align:center;margin:12px 0 18px;line-height:1.6">ESTA ES LA PECHERA QUE RECIBES EL DÍA DEL EVENTO<br>CON TU PROPIO NÚMERO DE CORREDOR</div>' +
@@ -253,7 +250,10 @@
       : '<div class="kv-step"><span class="kv-sn">1</span><div><div class="kv-t" style="font-size:13px">CONFIRMA TUS DATOS</div><div class="kv-s" style="margin-top:5px;line-height:1.5">YA ESTÁN EN TU CUENTA KOACH</div></div></div>' +
       '<div class="kv-step"><span class="kv-sn">2</span><div><div class="kv-t" style="font-size:13px">AGREGA A TUS INVITADOS</div><div class="kv-s" style="margin-top:5px;line-height:1.5">CADA UNO RECIBE SU NÚMERO DE CORREDOR</div></div></div>') +
       '<div class="kv-step"><span class="kv-sn">3</span><div><div class="kv-t" style="font-size:13px">RETIRA TU PECHERA</div><div class="kv-s" style="margin-top:5px;line-height:1.5">CON TU ENTRADA EL DÍA DEL EVENTO</div></div></div>' +
-      '<div style="margin-top:12px">' + btn + '</div></div></div>')
+      '<div style="margin-top:12px">' + btn + '</div></div></div>') +
+      '<div class="kv-sec"><div class="kv-lab"><span>COLABORADORES</span><span>' + (CFG.destacado.length + CFG.colab.length) + '</span></div><div class="kv-grid6">' +
+      CFG.destacado.map(function (k) { return '<div class="kv-lg kv-full"><img src="' + A + 'logos/' + k + '.png" alt="Red Bull" loading="lazy"></div>' }).join('') +
+      CFG.colab.map(function (k, i) { var w = false, c = false; return '<div class="kv-lg' + (CFG.grande[k] ? ' kv-g' : '') + (w ? ' kv-w' : '') + (c ? ' kv-c' : '') + '"><img src="' + A + 'logos/' + k + '.png" alt="" loading="lazy"></div>' }).join('') + '</div></div>'
     return h
   }
 
