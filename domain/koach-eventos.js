@@ -14,7 +14,7 @@
   var CFG = {
     webPrivada: !!(WEB && window.KEVT_WEB.privada),
     destacado: [],
-    colab: ['redbull', 'loggar', 'dominga', 'sesh', 'blackfit', 'marlo', 'pulso', 'fident', 'kimedical', 'serendipia', 'holalola', 'umais', 'purevisage', 'kinaction', 'yofit', 'biogym', 'movefree', 'sanpalta', 'puya', 'segundavuelta'],
+    colab: ['redbull', 'loggar', 'dominga', 'sesh', 'blackfit', 'marlo', 'pulso', 'fident', 'kimedical', 'serendipia', 'holalola', 'umais', 'purevisage', 'kinaction', 'yofit', 'biogym', 'movefree', 'sanpalta', 'puya', 'segundavuelta', '1260'],
     grande: { kimedical: 1, sanpalta: 1, movefree: 1, umais: 1, dominga: 1, neptuno: 1, yofit: 1 }
   }
   var PREMIOS = [
