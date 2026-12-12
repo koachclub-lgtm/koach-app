@@ -17,6 +17,18 @@
     colab: ['redbull', 'loggar', 'dominga', 'sesh', 'blackfit', 'marlo', 'pulso', 'fident', 'kimedical', 'serendipia', 'holalola', 'umais', 'purevisage', 'kinaction', 'yofit', 'biogym', 'movefree', 'sanpalta', 'puya', 'segundavuelta'],
     grande: { kimedical: 1, sanpalta: 1, movefree: 1, umais: 1, dominga: 1, neptuno: 1, yofit: 1 }
   }
+  var PREMIOS = [
+    ['pulso', 'Plan Essence 4 clases + 2 packs de 2 clases'], ['dominga', 'Entrada doble fiesta de Año Nuevo'],
+    ['marlo', 'Cadena cubana 5 mm bañada en oro 18K'], ['fident', 'Destartraje + profilaxis + kit de higiene dental'],
+    ['kimedical', 'Limpieza facial con microdermoabrasión'], ['loggar', 'Lentes de sol u ópticos a elección'],
+    ['kinaction', 'Cámara hiperbárica + sesión de recovery'], ['holalola', '2 gift card lifting + 1 manicure permanente'],
+    ['puya', 'Pack de kombucha artesanal'], ['umais', '3 gift card de $10.000, cualquier servicio'],
+    ['purevisage', '2 limpiezas faciales + set Millaray'], ['sanpalta', 'Box de palta, limón, espárragos y piña'],
+    ['segundavuelta', 'Pack Pink: calcetas, porta dorsal y charms'], ['blackfit', '5 shakers + cinturón + guantes + barbell pad'],
+    ['movefree', 'Conjunto deportivo peto + calza'], ['serendipia', '3 gift card 20% de descuento'],
+    ['biogym', 'Creatina + omega 3 + shaker + cafeína'], ['yofit', 'Kit de proteína + creatina'],
+    ['sesh', 'Poleras y accesorios Sesh'], ['koach', '3 membresías de 1 mes en el club']
+  ]
   var E = { st: null, vista: 'ficha', inv: [], env: false, t: null, cargando: null, err: '', f: { nombre: '', rut: '', telefono: '', correo: '' } }
   function $(id) { return document.getElementById(id) }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
@@ -36,6 +48,9 @@
 .kev .kv-h{font:800 22px/1 var(--w);font-stretch:125%;letter-spacing:-.01em;margin:0}
 .kev .kv-lab{font:700 10px/1 var(--m);letter-spacing:.28em;color:#979C9F;margin:0 0 14px;display:flex;justify-content:space-between}
 .kev .kv-sec{padding:30px 20px 6px}
+.kev .kv-pz{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid #232527}.kev .kv-pz:first-child{border-top:0}
+.kev .kv-pzl{flex:0 0 92px;height:40px;display:flex;align-items:center;justify-content:center}.kev .kv-pzl img{max-height:62%;max-width:100%}.kev .kv-pzl img.kv-pzg{max-height:100%}
+.kev .kv-pzt{font:700 11px/1.45 var(--m);letter-spacing:.06em;color:#E3E3E3;text-transform:uppercase}
 .kev .kv-card{background:#161718;border:1px solid #2A2C2E;border-radius:16px}
 .kev .kv-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid #3A3D40;border-radius:99px;padding:7px 12px;font:700 10px/1 var(--m);letter-spacing:.16em;color:#F2F3F3;background:rgba(0,0,0,.25);text-decoration:none}
 .kev .kv-row{display:grid;grid-template-columns:34px 1fr auto;align-items:center;padding:15px 0;border-top:1px solid #232527}
@@ -223,9 +238,8 @@
       '<div class="kv-sec"><div class="kv-lab"><span>COLABORADORES</span><span>' + (CFG.destacado.length + CFG.colab.length) + '</span></div><div class="kv-grid6">' +
       CFG.destacado.map(function (k) { return '<div class="kv-lg kv-full"><img src="' + A + 'logos/' + k + '.png" alt="Red Bull" loading="lazy"></div>' }).join('') +
       CFG.colab.map(function (k, i) { var w = false, c = false; return '<div class="kv-lg' + (CFG.grande[k] ? ' kv-g' : '') + (w ? ' kv-w' : '') + (c ? ' kv-c' : '') + '"><img src="' + A + 'logos/' + k + '.png" alt="" loading="lazy"></div>' }).join('') + '</div></div>' +
-      '<div class="kv-sec"><div class="kv-lab"><span>PREMIOS</span></div><div class="kv-card" style="padding:22px 18px;display:flex;align-items:center;justify-content:space-between">' +
-      '<div><div class="kv-t" style="font-size:18px">MUY PRONTO</div><div class="kv-s" style="margin-top:8px">REVELAMOS LOS PREMIOS DEL BINGO</div></div>' +
-      '<div style="width:46px;height:46px;border-radius:50%;border:1px dashed #6F7377;display:flex;align-items:center;justify-content:center;font:800 18px var(--w);color:#979C9F">?</div></div></div>' +
+      '<div class="kv-sec"><div class="kv-lab"><span>PREMIOS DEL BINGO</span><span>+43 · 20 MARCAS</span></div><div class="kv-card" style="padding:2px 14px">' +
+      PREMIOS.map(function (r) { return '<div class="kv-pz"><div class="kv-pzl"><img src="' + (r[0] === 'koach' ? '/img/brand/logotipo-koach.png' : A + 'logos/' + r[0] + '.png') + '" alt="" loading="lazy"' + (CFG.grande[r[0]] ? ' class="kv-pzg"' : '') + '></div><div class="kv-pzt">' + r[1] + '</div></div>' }).join('') + '</div></div>' +
       '<div class="kv-sec"><div class="kv-lab"><span>TU INSCRIPCIÓN</span><span>N° DE CORREDOR</span></div><div class="kv-card" style="padding:16px;overflow:hidden">' +
       '<div class="kv-bib"><img src="' + A + 'pechera.jpg" alt="Pechera oficial de THE LAST RUN" loading="lazy"></div>' +
       '<div class="kv-s" style="text-align:center;margin:12px 0 18px;line-height:1.6">ESTA ES LA PECHERA QUE RECIBES EL DÍA DEL EVENTO<br>CON TU PROPIO NÚMERO DE CORREDOR</div>' +
