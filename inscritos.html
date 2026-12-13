@@ -112,7 +112,7 @@ async function abrirScan(){
   catch(e){ capa('<div class="fi"><div class="no">NO SE PUDO ABRIR LA CÁMARA</div><div class="ti">DA PERMISO DE CÁMARA AL NAVEGADOR O BUSCA POR NOMBRE / N°</div><div class="bt"><button onclick="cerrarScan()">CERRAR</button></div></div>'); return }
   var v=document.getElementById('vid'); v.srcObject=SC.st; await v.play()
   if ('BarcodeDetector' in window) { try { SC.det = new BarcodeDetector({ formats:['qr_code'] }) } catch(_) { SC.det=null } }
-  if (!SC.det) await libJsQR()
+  await libJsQR()
   SC.cv = SC.cv || document.createElement('canvas')
   var last=0
   async function tick(t){
