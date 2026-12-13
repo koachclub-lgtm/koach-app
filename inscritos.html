@@ -121,13 +121,13 @@ async function abrirScan(){
     if(t-last<180 || v.readyState<2) return; last=t
     var txt=null
     if(SC.det){ try{ var r=await SC.det.detect(v); if(r&&r[0]) txt=r[0].rawValue }catch(_){} }
-    else if(window.jsQR){ var w=v.videoWidth, h=v.videoHeight, k=Math.min(1,640/Math.max(w,h)); SC.cv.width=w*k; SC.cv.height=h*k; var c=SC.cv.getContext('2d',{willReadFrequently:true}); c.drawImage(v,0,0,SC.cv.width,SC.cv.height); var d=c.getImageData(0,0,SC.cv.width,SC.cv.height); var q=jsQR(d.data,d.width,d.height,{inversionAttempts:'dontInvert'}); if(q) txt=q.data }
+    if(!txt && window.jsQR){ var w=v.videoWidth, h=v.videoHeight, k=Math.min(1,640/Math.max(w,h)); SC.cv.width=w*k; SC.cv.height=h*k; var c=SC.cv.getContext('2d',{willReadFrequently:true}); c.drawImage(v,0,0,SC.cv.width,SC.cv.height); var d=c.getImageData(0,0,SC.cv.width,SC.cv.height); var q=jsQR(d.data,d.width,d.height,{inversionAttempts:'attemptBoth'}); if(q) txt=q.data||String.fromCharCode.apply(null,q.binaryData||[]) }
     if(txt) leido(txt)
   }
   SC.raf=requestAnimationFrame(tick)
 }
 function leido(txt){
-  var m=String(txt).toUpperCase().match(/N°\s*(\d{1,4})\s*·\s*([0-9A-Z]+)/)
+  var m=String(txt).toUpperCase().match(/(\d{1,4})[^0-9A-Z]+([0-9A-Z]{3,})\s*$/)
   var x = m && L.find(function(e){ return e.numero===+m[1] && String(e.codigo).toUpperCase()===m[2] })
   if(SC.st){ SC.st.getTracks().forEach(function(t){t.stop()}); SC.st=null } cancelAnimationFrame(SC.raf)
   if(navigator.vibrate) navigator.vibrate(60)

@@ -228,16 +228,28 @@
     v.srcObject = S.st; try { await v.play() } catch (_) {}
     $('kevsOf').style.display = 'none'; $('kevsCam').classList.add('on'); $('kevsCamLb').textContent = 'ESCANEANDO'
     if (!S.det && 'BarcodeDetector' in window) { try { S.det = new BarcodeDetector({ formats: ['qr_code'] }) } catch (_) { S.det = null } }
-    if (!S.det) await libJsQR()
+    await libJsQR()
     S.cv = S.cv || document.createElement('canvas'); S.scan = true
-    var last = 0
+    var last = 0, turno = 0
+    function conJsQR() {
+      if (!window.jsQR) return null
+      var w = v.videoWidth, h = v.videoHeight; if (!w || !h) return null
+      var lado = Math.min(w, h) * (turno % 2 ? 1 : .7), sx = (w - lado) / 2, sy = (h - lado) / 2, out = Math.min(720, lado)
+      S.cv.width = out; S.cv.height = out
+      var c = S.cv.getContext('2d', { willReadFrequently: true }); c.drawImage(v, sx, sy, lado, lado, 0, 0, out, out)
+      var d = c.getImageData(0, 0, out, out); var q = jsQR(d.data, out, out, { inversionAttempts: 'attemptBoth' })
+      return q ? (q.data || String.fromCharCode.apply(null, q.binaryData || [])) : null
+    }
     async function tick(t) {
       if (!S.st) return
       S.raf = requestAnimationFrame(tick)
-      if (S.pausa || t - last < 160 || v.readyState < 2) return; last = t
+      if (S.pausa || S.ocup || t - last < 120 || v.readyState < 2) return; last = t; S.ocup = true; turno++
       var txt = null
-      if (S.det) { try { var r = await S.det.detect(v); if (r && r[0]) txt = r[0].rawValue } catch (_) {} }
-      else if (window.jsQR) { var w = v.videoWidth, h = v.videoHeight, k = Math.min(1, 640 / Math.max(w, h)); S.cv.width = w * k; S.cv.height = h * k; var c = S.cv.getContext('2d', { willReadFrequently: true }); c.drawImage(v, 0, 0, S.cv.width, S.cv.height); var d = c.getImageData(0, 0, S.cv.width, S.cv.height); var q = jsQR(d.data, d.width, d.height, { inversionAttempts: 'dontInvert' }); if (q) txt = q.data }
+      try {
+        if (S.det && turno % 3 === 0) { var r = await S.det.detect(v); if (r && r[0]) txt = r[0].rawValue }
+        if (!txt) txt = conJsQR()
+      } catch (_) {}
+      S.ocup = false
       if (txt && !(txt === S.ultimo && t - S.ultT < 3000)) { S.ultimo = txt; S.ultT = t; leido(txt) }
     }
     S.raf = requestAnimationFrame(tick)
@@ -245,7 +257,7 @@
   function pararCam() { if (S.st) { S.st.getTracks().forEach(function (t) { t.stop() }); S.st = null } cancelAnimationFrame(S.raf); S.scan = false }
   function pausar(p) { S.pausa = p; var lb = $('kevsCamLb'), cam = $('kevsCam'); if (!lb || !S.st) return; lb.textContent = p ? 'EN PAUSA · VALIDA LA ENTRADA' : 'ESCANEANDO'; cam.classList.toggle('on', !p) }
   function leido(txt) {
-    var m = String(txt).toUpperCase().match(/N°\s*(\d{1,4})\s*·\s*([0-9A-Z]+)/)
+    var m = String(txt).toUpperCase().match(/(\d{1,4})[^0-9A-Z]+([0-9A-Z]{3,})\s*$/)
     var x = m && S.L.find(function (e) { return e.numero === +m[1] && String(e.codigo).toUpperCase() === m[2] })
     S.ok = false
     if (!x) { S.sel = null; S.noEnc = true; bip(false); flash(false); pausar(true); pintarRt(); return }
@@ -293,7 +305,7 @@
     filtro: function (f) { S.f = f; pintarFx(); pintarLs() },
     buscar: function (v) { S.q = v; var l = $('kevsL'); if (l) l.classList.toggle('lst', !!v); pintarLs() },
     enter: function (v) {
-      if (/N°\s*\d/.test(String(v).toUpperCase())) { leido(v); $('kevsQ').value = ''; S.q = ''; pintarLs(); return }
+      if (/LAST RUN|N.\s*\d{4}/.test(String(v).toUpperCase())) { leido(v); $('kevsQ').value = ''; S.q = ''; pintarLs(); return }
       var V = filtrados(); if (V.length === 1) { abrirFicha(V[0]); $('kevsQ').blur() }
     },
     ver: function (n) { var x = S.L.find(function (e) { return e.numero === n }); if (x) { abrirFicha(x); var l = $('kevsL'); if (l) l.classList.remove('lst') } },
