@@ -184,7 +184,7 @@
     var V = filtrados()
     if (!S.L.length) { el.innerHTML = '<div class="kevs-mt">CARGANDO INSCRITOS…</div>'; return }
     if (!V.length) { el.innerHTML = '<div class="kevs-mt">' + (S.q ? 'SIN RESULTADOS PARA "' + esc(S.q.toUpperCase()) + '"' : S.f === 'pend' ? 'TODAS LAS PECHERAS ENTREGADAS' : 'SIN REGISTROS') + '</div>'; return }
-    el.innerHTML = V.slice(0, 80).map(function (x) {
+    el.innerHTML = V.map(function (x) {
       return '<button class="kevs-r' + (x.retirada_at ? ' ok' : '') + (S.sel && S.sel.numero === x.numero ? ' sel' : '') + '" onclick="KEVS.ver(' + x.numero + ')"><span class="n">' + num(x.numero) + '</span><span><span class="nm">' + esc(x.nombre) + '</span><span class="o">' + esc(origen(x)) + (x.retirada_at ? ' · ' + hora(x.retirada_at) : '') + '</span></span><span class="c">✓</span></button>'
     }).join('')
   }
