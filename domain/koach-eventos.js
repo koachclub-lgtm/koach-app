@@ -208,6 +208,8 @@
     var e = ev() || {}, ya = inscrito(), ag = E.st && E.st.agotado
     var btn = ya ? '<button class="kv-cta" type="button" onclick="KEVT.ir(\'entradas\')"><span>VER MIS ENTRADAS</span></button>'
       : ag ? '<button class="kv-cta" type="button" disabled><span>CUPOS AGOTADOS</span></button>'
+      : (WEB && CFG.webPrivada) ? '<a class="kv-cta" href="https://app.koachclub.cl/app.html" style="text-decoration:none"><span>ABRE TU APP KOACH</span></a>' +
+        '<div class="kv-s" style="text-align:center;margin-top:12px;line-height:1.6">EXCLUSIVO PARA SOCIOS DEL CLUB + INVITADOS<br>REGÍSTRATE DESDE TU APP</div>'
       : '<button class="kv-cta" type="button" onclick="KEVT.ir(\'confirmar\')"><span>REGÍSTRATE</span></button>'
     var d = new Date(e.fecha || Date.now())
     var h = top(WEB ? null : 'KCLUB.detalle(null)') +
@@ -240,10 +242,11 @@
       '<div class="kv-sec"><div class="kv-lab"><span>TU INSCRIPCIÓN</span><span>N° DE CORREDOR</span></div><div class="kv-card" style="padding:16px;overflow:hidden">' +
       '<div class="kv-bib"><img src="' + A + 'pechera.jpg" alt="Pechera oficial de THE LAST RUN" loading="lazy"></div>' +
       '<div class="kv-s" style="text-align:center;margin:12px 0 18px;line-height:1.6">ESTA ES LA PECHERA QUE RECIBES EL DÍA DEL EVENTO<br>CON TU PROPIO NÚMERO DE CORREDOR</div>' +
-      (WEB && CFG.webPrivada && !ya ? '<div class="kv-h" style="font-size:17px;line-height:1.15;margin-bottom:10px">EVENTO PRIVADO</div>' +
-        '<div class="kv-s" style="line-height:1.7">INSCRIPCIÓN SOLO EN LA APP KOACH Y POR INVITACIÓN</div>' +
-        '<div class="kv-step"><span class="kv-sn">1</span><div><div class="kv-t" style="font-size:13px">SI ERES SOCIO</div><div class="kv-s" style="margin-top:5px;line-height:1.5">INSCRÍBETE EN LA APP › 1% CLUB › EVENTOS</div></div></div>' +
-        '<div class="kv-step"><span class="kv-sn">2</span><div><div class="kv-t" style="font-size:13px">SI TE INVITARON</div><div class="kv-s" style="margin-top:5px;line-height:1.5">TU AMIGO DEL CLUB TE AGREGA COMO INVITADO DESDE SU APP</div></div></div></div></div>'
+      (WEB && CFG.webPrivada && !ya ? '<div class="kv-h" style="font-size:17px;line-height:1.15;margin-bottom:10px">EXCLUSIVO SOCIOS + INVITADOS</div>' +
+        '<div class="kv-s" style="line-height:1.7">EL REGISTRO SE HACE SOLO DESDE LA APP KOACH</div>' +
+        '<div class="kv-step"><span class="kv-sn">1</span><div><div class="kv-t" style="font-size:13px">SI ERES SOCIO</div><div class="kv-s" style="margin-top:5px;line-height:1.5">ABRE TU APP Y REGÍSTRATE EN EL EVENTO</div></div></div>' +
+        '<div class="kv-step"><span class="kv-sn">2</span><div><div class="kv-t" style="font-size:13px">SI ERES AMIGO DEL CLUB</div><div class="kv-s" style="margin-top:5px;line-height:1.5">TU AMIGO SOCIO TE AGREGA A SU LISTA DE INVITADOS DESDE SU APP</div></div></div>' +
+        '<div style="margin-top:16px"><a class="kv-cta" href="https://app.koachclub.cl/app.html" style="text-decoration:none"><span>ABRE TU APP KOACH</span></a></div></div></div>'
       : '<div class="kv-h" style="font-size:17px;line-height:1.15;margin-bottom:4px">' + (ya ? 'YA ESTÁS DENTRO' : 'CONFIRMA TU REGISTRO Y RECIBE TU ENTRADA') + '</div>' +
       (WEB ? '<div class="kv-step"><span class="kv-sn">1</span><div><div class="kv-t" style="font-size:13px">REGÍSTRATE CON TU RUT</div><div class="kv-s" style="margin-top:5px;line-height:1.5">SIN DESCARGAR NADA</div></div></div>' +
         '<div class="kv-step"><span class="kv-sn">2</span><div><div class="kv-t" style="font-size:13px">RECIBE TU ENTRADA</div><div class="kv-s" style="margin-top:5px;line-height:1.5">CON TU NÚMERO DE CORREDOR</div></div></div>'
