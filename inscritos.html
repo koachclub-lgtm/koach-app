@@ -38,6 +38,16 @@ td.n{font:800 22px/1 KW;font-stretch:110%}
 .mut{color:#6F7377}
 .msg{padding:40px 0;text-align:center;font-size:12px;letter-spacing:.14em;color:#979C9F;line-height:1.8}
 .msg a{color:#F2F3F3}
+.scan{position:fixed;inset:0;background:rgba(5,5,6,.96);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:16px}
+.scan video{width:min(520px,100%);aspect-ratio:1;object-fit:cover;border-radius:18px;border:1px solid #3A3D40;background:#000}
+.scan .ti{font-size:11px;letter-spacing:.22em;color:#979C9F;text-align:center}
+.fi{width:min(520px,100%);border:1px solid #3A3D40;border-radius:18px;background:#141516;padding:22px;text-align:center}
+.fi .nn{font:800 84px/1 KW;font-stretch:120%;letter-spacing:-.01em}
+.fi .no{font:800 24px/1.15 KW;font-stretch:110%;margin:12px 0 6px;text-transform:uppercase}
+.fi .st{display:inline-block;margin-top:14px;border:1px solid #3EC6B0;color:#3EC6B0;border-radius:99px;padding:8px 14px;font-size:11px;letter-spacing:.16em}
+.fi .st.w{border-color:#FF4200;color:#FF4200}
+.fi .bt{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.fi .bt button{min-width:150px}
 @media (max-width:760px){.kp{grid-template-columns:repeat(2,1fr)}.hide{display:none}td,th{padding:10px 5px}}
 </style>
 </head><body><div class="w">
@@ -76,7 +86,7 @@ function pintar(){
   var T=L.length, s=L.filter(function(x){return x.origen==='SOCIO'}).length, i=L.filter(function(x){return x.origen==='INVITADO'}).length, w=L.filter(function(x){return x.origen==='WEB'}).length, ret=L.filter(function(x){return x.retirada_at}).length
   var V=filtrados()
   var h='<div class="kp"><div><b>'+T+'</b><span>INSCRITOS</span></div><div><b>'+s+'</b><span>SOCIOS</span></div><div><b>'+(i+w)+'</b><span>INVITADOS · '+i+' APP · '+w+' WEB</span></div><div><b>'+ret+'</b><span>PECHERAS ENTREGADAS</span></div></div>'+
-    '<div class="bar"><input id="q" placeholder="Buscar por N°, nombre, RUT, teléfono o código" value="'+esc(Q)+'" oninput="Q=this.value;pintarT()" autocomplete="off"><button onclick="cargar()">ACTUALIZAR</button><button class="p" onclick="csv()">DESCARGAR LISTA</button></div>'+
+    '<div class="bar"><input id="q" placeholder="Buscar por N°, nombre, RUT, teléfono o código" value="'+esc(Q)+'" oninput="Q=this.value;pintarT()" onkeydown="if(event.key===\'Enter\'){var v=filtrados();if(v.length===1)ficha(v[0].numero)}" autocomplete="off"><button class="p" onclick="abrirScan()">ESCANEAR QR</button><button onclick="cargar()">ACTUALIZAR</button><button class="p" onclick="csv()">DESCARGAR LISTA</button></div>'+
     '<div class="f">'+[['todos','TODOS'],['socios','SOCIOS'],['invitados','INVITADOS APP'],['web','WEB'],['pend','PECHERA PENDIENTE']].map(function(t){return '<button class="'+(F===t[0]?'on':'')+'" onclick="F=\''+t[0]+'\';pintar()">'+t[1]+'</button>'}).join('')+'</div>'+
     '<div id="t"></div>'
   document.getElementById('app').innerHTML=h; pintarT()
@@ -89,6 +99,56 @@ function pintarT(){
       '<td class="hide">'+esc(x.rut||'—')+'</td><td>'+(x.telefono?'<a style="color:#F2F3F3" href="https://wa.me/'+String(x.telefono).replace(/\D/g,'')+'" target="_blank" rel="noopener">'+esc(x.telefono)+'</a>':'<span class="mut">—</span>')+'</td>'+
       '<td><span class="tg '+(x.origen==='WEB'?'web':x.origen==='INVITADO'?'inv':'')+'">'+x.origen+'</span></td><td class="hide">'+esc(x.codigo)+'</td>'+
       '<td><span class="ck'+(x.retirada_at?' on':'')+'" role="checkbox" aria-checked="'+!!x.retirada_at+'" title="Pechera entregada" onclick="retirar('+x.numero+')">✓</span></td></tr>'}).join('')+'</tbody></table>'
+}
+var IMPRESAS = function(n){ return n===1 || n===10 || (n>=100 && n<=200) }
+var SC = { st:null, raf:0, det:null, cv:null }
+function cerrarScan(){ if(SC.st){ SC.st.getTracks().forEach(function(t){t.stop()}); SC.st=null } cancelAnimationFrame(SC.raf); var o=document.getElementById('scan'); if(o) o.remove() }
+function capa(html){ var o=document.getElementById('scan'); if(!o){ o=document.createElement('div'); o.id='scan'; o.className='scan'; document.body.appendChild(o) } o.innerHTML=html; return o }
+function libJsQR(){ return window.jsQR ? Promise.resolve() : new Promise(function(ok){ var sc=document.createElement('script'); sc.src='/vendor/jsQR-1.4.0.js'; sc.onload=ok; sc.onerror=ok; document.head.appendChild(sc) }) }
+async function abrirScan(){
+  cerrarScan()
+  capa('<div class="ti">APUNTA LA CÁMARA AL QR DE LA ENTRADA</div><video id="vid" playsinline muted></video><button onclick="cerrarScan()">CERRAR</button>')
+  try { SC.st = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'environment' }, audio:false }) }
+  catch(e){ capa('<div class="fi"><div class="no">NO SE PUDO ABRIR LA CÁMARA</div><div class="ti">DA PERMISO DE CÁMARA AL NAVEGADOR O BUSCA POR NOMBRE / N°</div><div class="bt"><button onclick="cerrarScan()">CERRAR</button></div></div>'); return }
+  var v=document.getElementById('vid'); v.srcObject=SC.st; await v.play()
+  if ('BarcodeDetector' in window) { try { SC.det = new BarcodeDetector({ formats:['qr_code'] }) } catch(_) { SC.det=null } }
+  if (!SC.det) await libJsQR()
+  SC.cv = SC.cv || document.createElement('canvas')
+  var last=0
+  async function tick(t){
+    if(!SC.st) return
+    SC.raf=requestAnimationFrame(tick)
+    if(t-last<180 || v.readyState<2) return; last=t
+    var txt=null
+    if(SC.det){ try{ var r=await SC.det.detect(v); if(r&&r[0]) txt=r[0].rawValue }catch(_){} }
+    else if(window.jsQR){ var w=v.videoWidth, h=v.videoHeight, k=Math.min(1,640/Math.max(w,h)); SC.cv.width=w*k; SC.cv.height=h*k; var c=SC.cv.getContext('2d',{willReadFrequently:true}); c.drawImage(v,0,0,SC.cv.width,SC.cv.height); var d=c.getImageData(0,0,SC.cv.width,SC.cv.height); var q=jsQR(d.data,d.width,d.height,{inversionAttempts:'dontInvert'}); if(q) txt=q.data }
+    if(txt) leido(txt)
+  }
+  SC.raf=requestAnimationFrame(tick)
+}
+function leido(txt){
+  var m=String(txt).toUpperCase().match(/N°\s*(\d{1,4})\s*·\s*([0-9A-Z]+)/)
+  var x = m && L.find(function(e){ return e.numero===+m[1] && String(e.codigo).toUpperCase()===m[2] })
+  if(SC.st){ SC.st.getTracks().forEach(function(t){t.stop()}); SC.st=null } cancelAnimationFrame(SC.raf)
+  if(navigator.vibrate) navigator.vibrate(60)
+  if(!x){ capa('<div class="fi"><div class="no">ENTRADA NO ENCONTRADA</div><div class="ti">'+esc(txt).slice(0,80)+'</div><div class="st w">BUSCA POR NOMBRE O RUT</div><div class="bt"><button class="p" onclick="abrirScan()">ESCANEAR OTRO</button><button onclick="cerrarScan()">CERRAR</button></div></div>'); return }
+  ficha(x.numero)
+}
+function ficha(n){
+  var x=L.find(function(e){return e.numero===n}); if(!x) return
+  var ya=!!x.retirada_at, hora=ya?new Date(x.retirada_at).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'}):''
+  capa('<div class="fi"><div class="ti">'+x.origen+(x.invitado_de?' · INVITADO DE '+esc(x.invitado_de.toUpperCase()):'')+'</div>'+
+    '<div class="nn">'+num(x.numero)+'</div><div class="no">'+esc(x.nombre)+'</div><div class="ti">'+esc(x.rut||'')+'</div>'+
+    (IMPRESAS(x.numero)?'':'<div class="st w">SIN PECHERA IMPRESA · ENTREGAR PECHERA EN BLANCO</div><br>')+
+    (ya?'<div class="st w">PECHERA YA ENTREGADA · '+hora+'</div>':'<div class="st">ENTRADA VÁLIDA</div>')+
+    '<div class="bt">'+(ya?'':'<button class="p" onclick="entregar('+x.numero+')">ENTREGAR PECHERA ✓</button>')+'<button onclick="abrirScan()">ESCANEAR OTRO</button><button onclick="cerrarScan()">CERRAR</button></div></div>')
+}
+async function entregar(n){
+  var x=L.find(function(e){return e.numero===n}); if(!x||x.retirada_at) return
+  x.retirada_at=new Date().toISOString()
+  var r=await sb.rpc('club_actividad_retirar',{p_id:ID,p_numero:n,p_retirada:true})
+  if(r.error){ x.retirada_at=null; alert('No se pudo guardar: '+r.error.message); return }
+  pintar(); capa('<div class="fi"><div class="nn">'+num(n)+'</div><div class="no">'+esc(x.nombre)+'</div><div class="st">PECHERA ENTREGADA ✓</div><div class="bt"><button class="p" onclick="abrirScan()">ESCANEAR SIGUIENTE</button><button onclick="cerrarScan()">CERRAR</button></div></div>')
 }
 async function retirar(n){
   var x=L.find(function(y){return y.numero===n}); if(!x) return
