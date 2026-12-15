@@ -199,7 +199,7 @@ input:focus{outline:none}button:focus-visible{outline:2px solid var(--ink);outli
     if(susc!=='activa'){$('mal').hidden=false;if(T)fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accion:'regreso_fallo',t:T,o:O})}).catch(function(){});return}
     $('ok').hidden=false;
     if(T)fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accion:'regreso_listo',t:T,o:O})})
-      .then(function(r){return r.json()}).then(function(d){if(d&&d.primer_mes)$('okTxt').textContent=(d.primer_mes===d.monto?'Tu membresía es de '+clp(d.monto)+' mensuales.':'Tu primer mes es de '+clp(d.primer_mes)+' y luego '+clp(d.monto)+' mensuales.')+' Te enviamos la confirmación y el acceso a tu App KOACH por WhatsApp.'}).catch(function(){});
+      .then(function(r){return r.json()}).then(function(d){if(d&&d.primer_cobro_texto){$('okTxt').textContent='Ya puedes entrenar gratis lo que queda de diciembre. Tu primer cobro de '+clp(d.monto)+' es el '+d.primer_cobro_texto+'. Te enviamos la confirmación y el acceso a tu App KOACH por WhatsApp.';return}if(d&&d.primer_mes)$('okTxt').textContent=(d.primer_mes===d.monto?'Tu membresía es de '+clp(d.monto)+' mensuales.':'Tu primer mes es de '+clp(d.primer_mes)+' y luego '+clp(d.monto)+' mensuales.')+' Te enviamos la confirmación y el acceso a tu App KOACH por WhatsApp.'}).catch(function(){});
     return;
   }
 
@@ -209,7 +209,8 @@ input:focus{outline:none}button:focus-visible{outline:2px solid var(--ink);outli
     $('dFidT').textContent='Fidelidad '+o.permanencia_meses+' meses';$('dFid').textContent='−'+clp(fid);$('dFidS').textContent='Descuento de '+clp(fid)+' cada mes durante tu contrato';
     $('dPm').textContent='−'+clp(pm);$('dPmS').textContent='Descuento de '+clp(pm)+' solo el primer mes';
     $('dFid').parentNode.hidden=!fid;$('dPm').parentNode.hidden=!pm;
-    $('dHoy').textContent=clp(o.primer_mes);$('dTot').textContent=clp(o.primer_mes);$('dMes').textContent=clp(o.monto)+' / mes'}
+    $('dHoy').textContent=clp(o.primer_mes);$('dTot').textContent=clp(o.primer_mes);$('dMes').textContent=clp(o.monto)+' / mes'
+    if(o.clave==='diciembre'){$('dPm').parentNode.hidden=true;$('dHoy').textContent='$0';$('dTot').textContent='$0';var pb=document.querySelector('.ln.prox b');if(pb)pb.textContent='Desde el '+(o.primer_cobro_texto||'1 de enero')}}
   function pinta(){
     detalle();
     var ok=$('nombre').value.trim().length>1&&$('apellido').value.trim().length>1&&rutOk($('rut').value)&&emailOk($('email').value.trim())&&$('aut').checked&&$('acp').checked;
@@ -224,6 +225,8 @@ input:focus{outline:none}button:focus-visible{outline:2px solid var(--ink);outli
     var o=d.oferta;
     $('pm').textContent=clp(o.primer_mes);$('mens').textContent=clp(o.monto);$('lista').textContent=clp(o.precio_lista);$('perm').textContent=o.permanencia_meses+' meses';
     if(o.primer_mes===o.monto){$('kTop').innerHTML='<b>Tu membresía</b> · Cobro automático mensual';$('infoTxt').innerHTML='Pagas <b>'+clp(o.monto)+'</b> cada mes con cobro automático, con contrato de fidelidad de <b>'+o.permanencia_meses+' meses</b>.'}
+    if(o.clave==='diciembre'){o.primer_mes=0;$('tag').textContent='Diciembre free';$('chica').textContent='Hoy no se cobra nada: solo registras tu tarjeta y entrenas desde hoy.';$('kTop').innerHTML='<b>Hoy pagas</b> · Diciembre gratis';$('pm').textContent='$0';
+      $('infoTxt').innerHTML='Entrena gratis todo lo que queda de diciembre. Tu primer cobro automático de <b>'+clp(o.monto)+'</b> es el <b>'+(o.primer_cobro_texto||'1 de enero')+'</b>, y luego '+clp(o.monto)+' cada mes, con membresía de <b>'+o.permanencia_meses+' meses</b>.'}
     if(o.clave==='holalola')$('tag').textContent='Convenio Holalola';if(o.clave==='fidelidad59')$('tag').textContent='Plan fidelidad 12 meses';
     if(o.fin_texto)$('chica').textContent+=' Válido hasta el '+o.fin_texto+'.';
     S.o=o;detalle();
