@@ -64,7 +64,7 @@
 .kcStep input::-webkit-outer-spin-button,.kcStep input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .kcX{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:#fff;font-size:16px;cursor:pointer}
 /* pestaña */
-.tabbar.vis.kcTab6{grid-template-columns:.76fr 1.34fr 1.02fr .94fr .84fr .8fr}
+.tabbar.vis.kcTab6{grid-template-columns:.8fr 1.4fr 1.05fr .9fr .85fr}
 .kcTab6 .tb .tl{font-size:8px!important;letter-spacing:.02em!important;white-space:nowrap}
 #tb-vClub{position:relative}
 #tb-vClub .kcDot{position:absolute;top:5px;right:22%;width:7px;height:7px;border-radius:50%;background:#3EC6B0;box-shadow:0 0 6px #3EC6B0}

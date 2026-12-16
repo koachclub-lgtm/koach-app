@@ -1926,7 +1926,7 @@ html:has(#vSesion.esf.on),html:has(#vSesion.esf.on) body{background:#C9CBCE url(
 <script src="/domain/koach-runclub.js?v=8"></script>
 <script src="/domain/koach-estrictos.js?v=6"></script>
 <script src="/domain/koach-eventos.js?v=21"></script>
-<script src="/domain/koach-club.js?v=21"></script>
+<script src="/domain/koach-club.js?v=22"></script>
 <style>
 /* ═══════════ KOACH DS v1.0 · TOKENS + PRIMITIVES (P0) ═══════════ */
 @font-face{font-family:'Inter Display';src:url('/fonts/InterDisplay-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
@@ -2807,8 +2807,11 @@ html.bk-on .toast{bottom:calc(150px + env(safe-area-inset-bottom,0px));font-size
 .cargando{text-align:center;padding:60px 20px;font-size:10px;letter-spacing:.2em;color:var(--gris);font-weight:800}
 
 /* ── TAB BAR ── */
+.entSg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:14px 16px 6px;padding:4px;border-radius:999px;background:rgba(17,17,17,.08);border:1px solid rgba(17,17,17,.1)}
+.entSg button{min-height:42px;border:0;border-radius:999px;background:transparent;color:#434649;font:700 10.5px/1 'Space Mono',monospace;letter-spacing:.14em;cursor:pointer}
+.entSg button[aria-pressed="true"]{background:#111;color:#fff;box-shadow:0 4px 12px rgba(17,17,17,.25)}
 .tabbar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:min(92%,480px);z-index:80;
-  display:none;grid-template-columns:repeat(5,1fr);background:rgba(255,255,255,.72);backdrop-filter:blur(24px);
+  display:none;grid-template-columns:repeat(4,1fr);background:rgba(255,255,255,.72);backdrop-filter:blur(24px);
   -webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.85);border-radius:24px;
   padding:9px 8px;box-shadow:0 14px 34px rgba(30,30,28,.16)}
 .tabbar.vis{display:grid}
@@ -5047,6 +5050,7 @@ html.en-av body{background:transparent}
       <svg class="mtIso" viewBox="0 0 460 462" role="img" aria-label="KOACH"><rect width="460" height="94"/><polygon points="0,339 231,131 460,336 460,456 231,251 0,462"/></svg></div>
       <h1 class="kh__t mtT">El método<br>KOACH.</h1>
       <div class="mtCli" id="mtCli"></div><span id="pTit" hidden></span><div id="pSub" hidden></div></header>
+    <nav class="entSg" aria-label="Entrenamiento"><button type="button" aria-pressed="true" onclick="tab('vPlan')">PLANIFICACIÓN</button><button type="button" aria-pressed="false" onclick="tab('vAvances')">AVANCES</button></nav>
     <section class="mtDose" id="pDist" aria-label="Dosificación de tu semana"></section>
     <section class="mtProg" id="mtProg" aria-label="Tu programa"></section>
     <div class="uK" style="margin:22px 2px 10px">ORGANIZACIÓN DE TU CICLO</div>
@@ -5082,6 +5086,7 @@ html.en-av body{background:transparent}
   <div class="vista conTab av2 av3" id="vAvances" data-av="b">
     <div id="avX" aria-live="polite"></div>
     <header class="kh"><div class="kh__top"><span class="kh__brand">KOACH FITNESS CLUB</span></div><h1 class="kh__t">Tus avances</h1><div class="kh__k kh__k--sub" id="aSub">LO QUE LOS NÚMEROS DEMUESTRAN</div></header>
+    <nav class="entSg" aria-label="Entrenamiento"><button type="button" aria-pressed="false" onclick="tab('vPlan')">PLANIFICACIÓN</button><button type="button" aria-pressed="true" onclick="tab('vAvances')">AVANCES</button></nav>
     <div class="avRes" id="avRes"></div>
     <section class="avTest" id="avTest" aria-label="Resultado de tu ciclo" hidden></section>
     <section class="avBox" id="avComp" aria-label="Tu cambio corporal"></section>
@@ -5184,7 +5189,6 @@ html.en-av body{background:transparent}
   <button class="tb on" id="tb-vHome" onclick="tab('vHome')"><span class="ti"><svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><circle class="ts" cx="12" cy="12" r="3.6"/><circle class="ts tring" cx="12" cy="12" r="8.6"/></svg></span><span class="tl">HOY</span></button>
   <button class="tb" id="tb-vPlan" onclick="tab('vPlan')"><span class="ti"><svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><g class="tlift"><path class="ts" d="M7 7.5v9M4.2 9.6v4.8M17 7.5v9M19.8 9.6v4.8M7 12h10"/></g></svg></span><span class="tl">ENTRENAMIENTO</span></button>
   <button class="tb" id="tb-vNutri" onclick="tab('vNutri')"><span class="ti"><svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><path class="ts" d="M5 19c0-8 6-14 14-14 0 8-6 14-14 14zM5 19l8.5-8.5"/></svg></span><span class="tl">NUTRICIÓN</span></button>
-  <button class="tb" id="tb-vAvances" onclick="tab('vAvances')"><span class="ti"><svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><path class="ts" d="M4 17.5l5-5 4 3.2 7-8.2M15.2 7.5H20v4.8"/></svg></span><span class="tl">AVANCES</span></button>
   <button class="tb" id="tb-vPerfil" onclick="tab('vPerfil')"><span class="ti"><svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><circle class="ts" cx="12" cy="8.8" r="3.4"/><path class="ts" d="M5.6 19.2c1.4-3 3.7-4.6 6.4-4.6s5 1.6 6.4 4.6"/></svg></span><span class="tl">PERFIL</span></button>
 </div>
 
@@ -9704,7 +9708,7 @@ function aplicarGamifCierre(m, g, sig){
 function tab(id){
   { const _on=(document.querySelector('.vista.on')||{}).id; if(_on!==id){ try{ kAudioUnlock(); KSFX.play('set') }catch(_){} } }   // c273 · cambio de menú: mismo sonido que registrar un set
   vista(id)
-  document.querySelectorAll('.tb').forEach(b=>b.classList.toggle('on', b.id==='tb-'+id))
+  document.querySelectorAll('.tb').forEach(b=>b.classList.toggle('on', b.id==='tb-'+(id==='vAvances'?'vPlan':id)))   // AVANCES es parte de ENTRENAMIENTO
   if (id==='vPlan'){ pintarPlan(); mtDoseAnim() }
   if (id==='vAvances' && !S._avOk){ S._avOk=true; loadAvances() } else if (id==='vAvances'){ try{ avXCargar() }catch(_){} }   // c270 · cada entrada vuelve a cargar con animación
   if (id==='vNutri') loadNutricion()
