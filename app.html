@@ -1887,6 +1887,7 @@ html:has(#vSesion.esf.on),html:has(#vSesion.esf.on) body{background:#C9CBCE url(
 <script src="/domain/program-catalog.js"></script>
 <script src="/domain/koach-composicion.js"></script>
 <script src="/domain/koach-nutricion-vista.js"></script>
+<script src="/domain/koach-shop.js?v=1"></script>
 <script src="/domain/koach-diagnostico.js"></script>
 <script src="/domain/koach-escaner.js"></script>
 <script src="/domain/koach-escaner-ui.js?v=294"></script>
@@ -5070,10 +5071,12 @@ html.en-av body{background:transparent}
     <header class="nuHd"><div class="nuHd__r"><img class="nuHd__logo" src="/img/brand/logotipo-koach.png" alt="KOACH" width="96" height="20"><span class="nuHd__c" id="nuCode">NUTRICIÓN</span></div>
       <h1 class="nuHd__t">Mi plan nutricional</h1><div class="mtCli" id="nuCli" hidden></div></header>
     <nav class="nuTabs" id="nuTabs" role="tablist" aria-label="Secciones de nutrición">
+      <button type="button" role="tab" data-p="shop" aria-selected="false" id="nuTabShop" hidden onclick="nuPane('shop')">SHOP</button>
       <button type="button" role="tab" data-p="hoy" aria-selected="true" onclick="nuPane('hoy')">HOY</button>
       <button type="button" role="tab" data-p="plan" aria-selected="false" onclick="nuPane('plan')">MI PLAN</button>
       <button type="button" role="tab" data-p="cuerpo" aria-selected="false" onclick="nuPane('cuerpo')">EVALUACIONES</button></nav>
     <div id="nuHoy" aria-live="polite"></div>
+    <div id="nuShop" hidden aria-live="polite"></div>
     <div class="nuSub" id="nuSub" hidden><button type="button" class="nuBack" onclick="nuPane('hoy')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>VOLVER A HOY</button><h2 class="nuSubT" id="nuSubT"></h2></div>
     <div id="nuPlan" hidden aria-live="polite"></div>
     <div id="avCmp" hidden aria-label="Composición corporal" aria-live="polite"></div>
@@ -10208,11 +10211,14 @@ const NU={ pauta:null, ok:false, bloqueado:false, pane:'hoy', reg:[], regOk:fals
 function nuPane(p, desdeHist){
   const prev=NU.pane; NU.pane=p
   if (prev!==p && !desdeHist){ try{ kAudioUnlock(); KSFX.play(p==='cuerpo' ? 'datos' : 'menu', 0, p==='cuerpo' ? .75 : .7) }catch(_){} }   // c260 · Evaluaciones: carga de datos · Hoy/Mi plan: pin
+  if (p==='shop' && !(window.KSHOP && KSHOP.beta)) p=NU.pane='hoy'   // c400 · SHOP solo para cuentas beta
   const sub=p!=='hoy'; document.getElementById('nuHoy').hidden=sub; document.getElementById('nuSub').hidden=true
+  { const sh=document.getElementById('nuShop'); if (sh) sh.hidden = p!=='shop' }
   document.querySelectorAll('#nuTabs [data-p]').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.p===p)))
   document.getElementById('nuPlan').hidden = p!=='plan'; document.getElementById('avCmp').hidden = p!=='cuerpo'; document.getElementById('nuSalud').hidden = p!=='cuerpo'
   document.getElementById('nuSubT').textContent = p==='plan'?'Mi plan':p==='cuerpo'?'Mis evaluaciones':''
-  if (p==='cuerpo'){ pintarComposicion(); pintarNuSalud() } else if (p==='plan') pintarNuPlan(); else pintarNuHoy()
+  if (p==='shop'){ try{ KSHOP.pintar() }catch(_){} } else if (p==='cuerpo'){ pintarComposicion(); pintarNuSalud() } else if (p==='plan') pintarNuPlan(); else pintarNuHoy()
+  try{ KSHOP.pintarBarra() }catch(_){}
   if (sub && prev==='hoy' && !desdeHist){ try{ history.pushState({ nuSub:1 }, '') }catch(_){} }
   if (prev!==p) window.scrollTo(0, 0)
 }
@@ -10220,6 +10226,7 @@ window.addEventListener('popstate', ()=>{ const o=document.getElementById('oInf'
 async function loadNutricion(){
   if (typeof KN!=='undefined') KN.ensureCss()
   pintarNuCab(); nuPane(NU.pane, true)
+  if (window.KSHOP) KSHOP.init().then(function(ok){ if (ok && NU.pane==='shop') nuPane('shop', true) })
   try{ const { data, error } = await sb.rpc('koach_pauta'); if (error) throw error
     NU.bloqueado=!!(data&&data.bloqueado); NU.pauta=(data&&data.vigente)||null; NU.ok=true }
   catch(e){ console.error('nutricion', e); NU.ok=false }
