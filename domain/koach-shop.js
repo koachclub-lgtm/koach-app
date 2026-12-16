@@ -90,6 +90,7 @@
 .ksh__club svg{width:22px;height:22px;fill:none;stroke:#C9CDD3;stroke-width:1.6;flex-shrink:0}
 .ksh__club b{display:block;font:700 10px var(--font-mono);letter-spacing:.12em}
 .ksh__club small{display:block;font:700 8px var(--font-mono);letter-spacing:.1em;color:#979C9F;margin-top:2px}
+.ksh__gan{margin-top:20px;font:900 22px/1 var(--font-display);font-stretch:118%;letter-spacing:-.005em;text-transform:uppercase;color:#121212}
 .ksh__p{margin:16px 0 0;font:400 14px/1.5 var(--font-display);color:#2A2C2E}
 .ksh__lab{margin-top:18px;display:flex;justify-content:space-between;font:700 9px var(--font-mono);letter-spacing:.14em;color:#5E6266}
 .ksh__pills{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
@@ -230,7 +231,7 @@
       '<div class="ksh__row" style="margin-top:10px"><div class="ksh__var">' + (vs.length > 1 ? vs.map(v => '<button type="button" aria-pressed="' + (v.nombre === F.v) + '" onclick="KSHOP.variante(\'' + esc(v.nombre) + '\')">' + esc(v.nombre) + '</button>').join('') : (vs[0] ? '<span class="ksh__k">' + esc(vs[0].nombre) + '</span>' : '')) + '</div>' +
         '<span class="ksh__pr" style="font-size:28px">' + pesos(p.precio) + '</span></div>' +
       '<div class="ksh__club">' + ICO.club + '<div><b>DISPONIBLE PARA RETIRAR EN EL CLUB</b><small>PAGA EN LA APP · RETIRA EN RECEPCIÓN</small></div></div>' +
-      '<div class="ksh__lab"><span>PARA QUÉ SIRVE</span></div><p class="ksh__p" style="margin-top:8px">' + esc(p.descripcion) + '</p>' +
+      (p.gancho ? '<div class="ksh__gan">' + esc(p.gancho) + '</div>' : '') + '<p class="ksh__p" style="margin-top:8px">' + esc(p.descripcion) + '</p>' +
       ((p.enfoque || []).length ? '<div class="ksh__lab"><span>ENFOQUE</span></div><div class="ksh__pills">' + p.enfoque.map(e => '<span>' + esc(e) + '</span>').join('') + '</div>' : '') +
       ((p.beneficios || []).length ? '<div class="ksh__lab"><span>BENEFICIOS</span></div><div class="ksh__ben">' + p.beneficios.map(b => '<div><b>✓</b>' + esc(b) + '</div>').join('') + '</div>' : '') +
       ((p.tabla || []).length ? '<div class="ksh__lab"><span>TABLA NUTRICIONAL</span><span>POR PORCIÓN</span></div><div class="ksh__tab">' + p.tabla.map(t => '<div><span>' + esc(t.k) + '</span><b>' + esc(t.v) + '</b></div>').join('') + '</div>' : '') +
