@@ -26,6 +26,16 @@
     if (document.getElementById('kshCss')) return
     const st = document.createElement('style'); st.id = 'kshCss'
     st.textContent = `
+.kshHm{margin:0 0 var(--k2-s4,14px)}
+.kshHm__h{display:flex;justify-content:space-between;align-items:center;margin:0 4px 10px;font:700 10px/1.2 'Space Mono',monospace;letter-spacing:.16em;color:#434649;text-transform:uppercase}
+.kshHm__h button{border:0;background:none;padding:6px 0;font:inherit;letter-spacing:inherit;color:#111;text-transform:inherit}
+.kshHm__r{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:2px 2px 6px;scrollbar-width:none;overscroll-behavior-x:contain}
+.kshHm__r::-webkit-scrollbar{display:none}
+.kshHm__r>*{flex:0 0 118px;height:118px;scroll-snap-align:start;border:0;border-radius:18px;padding:0;overflow:hidden;cursor:pointer}
+.kshHm__p{background:linear-gradient(160deg,#FAFAFA 0%,#D7DADD 100%);display:flex;align-items:center;justify-content:center}
+.kshHm__p img{width:86%;height:86%;object-fit:contain;mix-blend-mode:multiply;pointer-events:none}
+.kshHm__v{background:#111;color:#fff;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:14px;font:700 10px/1.3 'Space Mono',monospace;letter-spacing:.16em;text-align:left}
+.kshHm__v svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #nuShop{padding-bottom:150px}
 .ksh__hd{margin:6px 2px 14px}
 .ksh__hr{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -315,6 +325,18 @@
 
   function cerrar(){ snd('menu'); ['kshFicha', 'kshCarro', 'kshCompras'].forEach(cerrarOv); pintar() }
 
+  /* ── HOME: carrusel de productos (solo la imagen, sin precio) bajo TU NUTRICIÓN DEL DÍA · solo cuentas beta ── */
+  function homeHTML(){
+    if (!SH._init) init().then(ok => { if (ok) pintarHome() }).catch(() => {})
+    const ps = (SH.cat || []).filter(p => p && p.imagen).sort((a, b) => (b.destacado ? 1 : 0) - (a.destacado ? 1 : 0))
+    if (!SH.beta || !SH.cargado || !ps.length) return '<section class="kshHm" id="kshHm" hidden></section>'
+    const irShop = "tab('vNutri');setTimeout(function(){ nuPane('shop') },120)"
+    return '<section class="kshHm" id="kshHm" aria-label="Shop"><div class="kshHm__h"><span>SHOP</span><button type="button" onclick="' + irShop + '">VER SHOP →</button></div>' +
+      '<div class="kshHm__r">' + ps.map(p => '<button type="button" class="kshHm__p" onclick="KSHOP.ficha(\'' + p.id + '\')" aria-label="' + esc(p.nombre) + '"><img src="' + esc(p.imagen) + '" alt="" loading="lazy"></button>').join('') +
+      '<button type="button" class="kshHm__v" onclick="' + irShop + '"><span>VER<br>SHOP</span>' + ICO.bag + '</button></div></section>'
+  }
+  function pintarHome(){ const el = document.getElementById('kshHm'); if (el) el.outerHTML = homeHTML() }
+
   async function init(){
     if (SH._init) return SH.beta; SH._init = true
     css(); leerCarro()
@@ -331,7 +353,7 @@
   document.addEventListener('click', () => setTimeout(pintarBarra, 0), true)
 
   window.KSHOP = {
-    init, pintar, pintarBarra, ficha, agregar, carro, compras, cerrar, pagar, cantCarro,
+    init, homeHTML, pintarHome, pintar, pintarBarra, ficha, agregar, carro, compras, cerrar, pagar, cantCarro,
     filtrar: c => { SH.filtro = c; snd('menu'); pintar() },
     variante: v => { F.v = v; snd('menu'); pintarFicha() },
     cant: d => { F.q = Math.max(1, Math.min(20, F.q + d)); pintarFicha() },
