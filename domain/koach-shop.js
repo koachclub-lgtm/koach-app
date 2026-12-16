@@ -71,9 +71,10 @@
 .ksh__bar span.v{height:42px;border-radius:11px;background:#E3E3E3;color:#121212;display:flex;align-items:center;padding:0 16px;font:700 10px var(--font-mono);letter-spacing:.14em}
 .ksh__ov{position:fixed;inset:0;z-index:120;background:#D3D5D7;overflow-y:auto;-webkit-overflow-scrolling:touch;color:#121212}
 .ksh__ov[hidden]{display:none}
-.ksh__top{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 0}
+.ksh__top{position:sticky;top:0;z-index:6;pointer-events:none;display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 0}
 .ksh__top img{height:15px;filter:brightness(0)}
-.ksh__ib{width:42px;height:42px;border-radius:12px;border:1px solid rgba(18,18,18,.25);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#121212}
+.ksh__top>*{pointer-events:auto}
+.ksh__ib{width:42px;height:42px;border-radius:12px;border:1px solid rgba(18,18,18,.25);background:rgba(232,234,236,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#121212}
 .ksh__ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
 .ksh__ib--k{background:#121212;border-color:#121212;color:#E3E3E3;width:auto;padding:0 11px;gap:7px;font:700 12px var(--font-mono)}
 .ksh__ph{position:relative;height:310px;background:linear-gradient(160deg,#FAFAFA 0%,#D9DCDF 55%,#A9AEB3 100%);margin-top:-56px;padding-top:56px;display:flex;align-items:center;justify-content:center}
@@ -83,6 +84,10 @@
 .ksh__stk{display:flex;align-items:center;gap:5px;font:700 8px var(--font-mono);letter-spacing:.12em;border:1px solid #121212;border-radius:999px;padding:3px 8px}
 .ksh__stk i{width:6px;height:6px;border-radius:3px;background:#121212}
 .ksh__h1{font:900 32px/.92 var(--font-display);font-stretch:118%;margin:10px 0 0;text-transform:uppercase}
+.ksh__prow{display:flex;align-items:baseline;gap:12px;margin-top:8px}
+.ksh__pr--f{font-size:26px;font-stretch:118%;letter-spacing:-.01em}
+.ksh__ov.is-s .ksh__top img{opacity:0}
+.ksh__top img{transition:opacity .2s}
 .ksh__var{display:flex;gap:6px;flex-wrap:wrap}
 .ksh__var button{height:28px;padding:0 10px;border-radius:999px;border:1px solid rgba(18,18,18,.35);background:transparent;color:#121212;font:700 9px var(--font-mono);letter-spacing:.1em;cursor:pointer}
 .ksh__var button[aria-pressed="true"]{background:#121212;color:#E3E3E3;border-color:#121212}
@@ -157,7 +162,7 @@
     return el
   }
   function cerrarOv(id){ const el = document.getElementById(id); if (el){ el.hidden = true; el.innerHTML = '' } document.documentElement.style.overflow = '' }
-  function abrirOv(id, html){ const el = ov(id); el.innerHTML = html; el.hidden = false; el.scrollTop = 0; document.documentElement.style.overflow = 'hidden'; return el }
+  function abrirOv(id, html){ const el = ov(id); el.innerHTML = html; el.hidden = false; el.scrollTop = 0; el.classList.remove('is-s'); el.onscroll = () => el.classList.toggle('is-s', el.scrollTop > 40); document.documentElement.style.overflow = 'hidden'; return el }
   const top = (izq, der) => '<div class="ksh__top">' + izq + '<img src="/img/brand/logotipo-koach.png" alt="KOACH">' + der + '</div>'
   const btnCarro = () => '<button type="button" class="ksh__ib ksh__ib--k" onclick="KSHOP.carro()" aria-label="Carrito, ' + nCarro() + ' productos">' + ICO.bag + nCarro() + '</button>'
 
@@ -228,8 +233,8 @@
       '<div class="ksh__row"><span class="ksh__k">' + esc(p.categoria) + ' · ' + esc(p.marca) + ' · ' + esc(p.formato) + '</span>' +
         (p.disponible ? '<span class="ksh__stk"><i></i>EN STOCK</span>' : '<span class="ksh__stk">AGOTADO</span>') + '</div>' +
       '<h2 class="ksh__h1">' + esc(p.nombre) + '</h2>' +
-      '<div class="ksh__row" style="margin-top:10px"><div class="ksh__var">' + (vs.length > 1 ? vs.map(v => '<button type="button" aria-pressed="' + (v.nombre === F.v) + '" onclick="KSHOP.variante(\'' + esc(v.nombre) + '\')">' + esc(v.nombre) + '</button>').join('') : (vs[0] ? '<span class="ksh__k">' + esc(vs[0].nombre) + '</span>' : '')) + '</div>' +
-        '<span class="ksh__pr" style="font-size:28px">' + pesos(p.precio) + '</span></div>' +
+      '<div class="ksh__prow"><span class="ksh__pr ksh__pr--f">' + pesos(p.precio) + '</span>' + (vs.length === 1 ? '<span class="ksh__k">' + esc(vs[0].nombre) + '</span>' : '') + '</div>' +
+      (vs.length > 1 ? '<div class="ksh__var" style="margin-top:12px">' + vs.map(v => '<button type="button" aria-pressed="' + (v.nombre === F.v) + '" onclick="KSHOP.variante(\'' + esc(v.nombre) + '\')">' + esc(v.nombre) + '</button>').join('') + '</div>' : '') +
       '<div class="ksh__club">' + ICO.club + '<div><b>DISPONIBLE PARA RETIRAR EN EL CLUB</b><small>PAGA EN LA APP · RETIRA EN RECEPCIÓN</small></div></div>' +
       (p.gancho ? '<div class="ksh__gan">' + esc(p.gancho) + '</div>' : '') +
       ((p.enfoque || []).length ? '<div class="ksh__pills" style="margin-top:12px">' + p.enfoque.slice(0, 3).map(e => '<span>' + esc(e) + '</span>').join('') + '</div>' : '') +
