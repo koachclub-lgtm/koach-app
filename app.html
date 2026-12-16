@@ -1001,7 +1001,7 @@ html.en-nutri #vNutri.on::before{background:#9A9A9A url('/img/bg/nutri-plan.webp
 .nuHd__logo{display:block;width:82px;height:auto}
 .nuHd__c{font:700 10px var(--nM);letter-spacing:.16em;color:#A7A9AE}
 .nuHd__t{margin:8px 0 0;white-space:nowrap;font:900 clamp(19px,5.7vw,25px)/1 var(--nD);font-stretch:116%;letter-spacing:-.02em;text-transform:uppercase;color:#F4F3F0}
-#vNutri .nuTabs{position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:20;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:14px 0 16px;padding:4px;border-radius:999px;background:rgba(251,250,248,.86);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border:1px solid rgba(18,18,18,.06);box-shadow:0 6px 20px rgba(18,18,18,.06)}
+#vNutri .nuTabs{position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:20;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:14px 0 16px;padding:4px;border-radius:999px;background:rgba(251,250,248,.86);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border:1px solid rgba(18,18,18,.06);box-shadow:0 6px 20px rgba(18,18,18,.06)}
 .nuTabs button{min-height:42px;border:0;border-radius:999px;background:transparent;color:var(--nG4);font:700 10.5px var(--nM);letter-spacing:.12em;cursor:pointer}
 .nuTabs button[aria-selected="true"]{background:#121212;color:#F4F3F0}
 .nuTabs button:focus-visible{outline:2px solid #121212;outline-offset:2px}
@@ -5072,12 +5072,11 @@ html.en-av body{background:transparent}
       <h1 class="nuHd__t">Mi plan nutricional</h1><div class="mtCli" id="nuCli" hidden></div></header>
     <nav class="nuTabs" id="nuTabs" role="tablist" aria-label="Secciones de nutrición">
       <button type="button" role="tab" data-p="shop" aria-selected="false" id="nuTabShop" hidden onclick="nuPane('shop')">SHOP</button>
-      <button type="button" role="tab" data-p="hoy" aria-selected="true" onclick="nuPane('hoy')">HOY</button>
-      <button type="button" role="tab" data-p="plan" aria-selected="false" onclick="nuPane('plan')">MI PLAN</button>
+      <button type="button" role="tab" data-p="hoy" aria-selected="true" onclick="nuPane('hoy')">MI PLAN</button>
       <button type="button" role="tab" data-p="cuerpo" aria-selected="false" onclick="nuPane('cuerpo')">EVALUACIONES</button></nav>
     <div id="nuHoy" aria-live="polite"></div>
     <div id="nuShop" hidden aria-live="polite"></div>
-    <div class="nuSub" id="nuSub" hidden><button type="button" class="nuBack" onclick="nuPane('hoy')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>VOLVER A HOY</button><h2 class="nuSubT" id="nuSubT"></h2></div>
+    <div class="nuSub" id="nuSub" hidden><button type="button" class="nuBack" onclick="nuPane('hoy')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>VOLVER A MI PLAN</button><h2 class="nuSubT" id="nuSubT"></h2></div>
     <div id="nuPlan" hidden aria-live="polite"></div>
     <div id="avCmp" hidden aria-label="Composición corporal" aria-live="polite"></div>
     <div id="nuSalud" hidden></div>
@@ -10214,7 +10213,7 @@ function nuPane(p, desdeHist){
   if (p==='shop' && !(window.KSHOP && KSHOP.beta)) p=NU.pane='hoy'   // c400 · SHOP solo para cuentas beta
   const sub=p!=='hoy'; document.getElementById('nuHoy').hidden=sub; document.getElementById('nuSub').hidden=true
   { const sh=document.getElementById('nuShop'); if (sh) sh.hidden = p!=='shop' }
-  document.querySelectorAll('#nuTabs [data-p]').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.p===p)))
+  document.querySelectorAll('#nuTabs [data-p]').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.p===p || (p==='plan' && b.dataset.p==='hoy'))))
   document.getElementById('nuPlan').hidden = p!=='plan'; document.getElementById('avCmp').hidden = p!=='cuerpo'; document.getElementById('nuSalud').hidden = p!=='cuerpo'
   document.getElementById('nuSubT').textContent = p==='plan'?'Mi plan':p==='cuerpo'?'Mis evaluaciones':''
   if (p==='shop'){ try{ KSHOP.pintar() }catch(_){} } else if (p==='cuerpo'){ pintarComposicion(); pintarNuSalud() } else if (p==='plan') pintarNuPlan(); else pintarNuHoy()
@@ -10305,6 +10304,7 @@ function pintarNuHoy(){
   h+='<section class="nuWk" aria-label="Tu semana"><div class="nuWk__h"><span class="nuTk__k">TU SEMANA</span><span class="nuTk__k">'+met.map(x=>x[0]+' '+x[1]).join(' · ')+'</span></div>'+
     '<div class="nuWk__b"><div class="nuWk__p"><b>'+(W.adherencia!=null?W.adherencia:'—')+'<small>%</small></b><span>ADHERENCIA<br>A TU PLAN</span></div>'+
     '<div class="nuWk__d" aria-hidden="true">'+W.dias.map((d,i)=>'<div class="'+(d.futuro?'fut':'')+(d.fecha===hoy?' hoy':'')+'"><span>'+Array.from({length:n},(_,q)=>'<i class="'+(q<d.hechas?'ok':q<d.hechas+d.cheat?'ch':'')+'"></i>').join('')+'</span><em>'+DS[i]+'</em></div>').join('')+'</div></div></section>'
+  h+='<button type="button" class="nuLk" onclick="nuPane(\'plan\')"><span>Ver mi plan completo</span><b>→</b></button>'   // c405 · 3 pestañas: SHOP · MI PLAN · EVALUACIONES
   if (!NU.regOk) h+='<p class="nuMsg">Tu registro se está sincronizando.</p>'
   el.innerHTML=h
   if (anim) nuContar(el)
