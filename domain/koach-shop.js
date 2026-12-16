@@ -27,8 +27,6 @@
     const st = document.createElement('style'); st.id = 'kshCss'
     st.textContent = `
 #nuShop{padding-bottom:150px}
-#vNutri .nuTabs:has(#nuTabShop:not([hidden])){grid-template-columns:repeat(4,minmax(0,1fr))}
-#vNutri .nuTabs:has(#nuTabShop:not([hidden])) button{font-size:9px;letter-spacing:.06em}
 .ksh__hd{margin:6px 2px 14px}
 .ksh__hr{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .ksh__hr+.ksh__hr{margin-top:6px}

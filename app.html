@@ -1887,7 +1887,7 @@ html:has(#vSesion.esf.on),html:has(#vSesion.esf.on) body{background:#C9CBCE url(
 <script src="/domain/program-catalog.js"></script>
 <script src="/domain/koach-composicion.js"></script>
 <script src="/domain/koach-nutricion-vista.js"></script>
-<script src="/domain/koach-shop.js?v=5"></script>
+<script src="/domain/koach-shop.js?v=6"></script>
 <script src="/domain/koach-diagnostico.js"></script>
 <script src="/domain/koach-escaner.js"></script>
 <script src="/domain/koach-escaner-ui.js?v=294"></script>
@@ -10205,7 +10205,7 @@ function avOrdenar(){
 // Jerarquía: resultado → tendencia → vínculo con tu entrenamiento → pauta → informes (detalle a pedido).
 const CPX={ data:null, ok:false }
 const cpF=v=>v==null?'—':avKg(Math.round(+v*10)/10)
-const NU={ pauta:null, ok:false, bloqueado:false, pane:'hoy', reg:[], regOk:false }
+const NU={ pauta:null, ok:false, bloqueado:false, pane:'hoy', reg:[], regOk:false, shopIni:false }
 // Nutrición = HOY (cumplimiento del día y la semana + comidas con check + escáner) → MI PLAN y MIS EVALUACIONES en pantallas propias
 function nuPane(p, desdeHist){
   const prev=NU.pane; NU.pane=p
@@ -10216,6 +10216,7 @@ function nuPane(p, desdeHist){
   document.querySelectorAll('#nuTabs [data-p]').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.p===p || (p==='plan' && b.dataset.p==='hoy'))))
   document.getElementById('nuPlan').hidden = p!=='plan'; document.getElementById('avCmp').hidden = p!=='cuerpo'; document.getElementById('nuSalud').hidden = p!=='cuerpo'
   document.getElementById('nuSubT').textContent = p==='plan'?'Mi plan':p==='cuerpo'?'Mis evaluaciones':''
+  { const t=document.querySelector('#vNutri .nuHd__t'); if (t) t.textContent = p==='shop' ? 'Nutrición deportiva' : 'Mi plan nutricional' }
   if (p==='shop'){ try{ KSHOP.pintar() }catch(_){} } else if (p==='cuerpo'){ pintarComposicion(); pintarNuSalud() } else if (p==='plan') pintarNuPlan(); else pintarNuHoy()
   try{ KSHOP.pintarBarra() }catch(_){}
   if (sub && prev==='hoy' && !desdeHist){ try{ history.pushState({ nuSub:1 }, '') }catch(_){} }
@@ -10225,7 +10226,7 @@ window.addEventListener('popstate', ()=>{ const o=document.getElementById('oInf'
 async function loadNutricion(){
   if (typeof KN!=='undefined') KN.ensureCss()
   pintarNuCab(); nuPane(NU.pane, true)
-  if (window.KSHOP) KSHOP.init().then(function(ok){ if (ok && NU.pane==='shop') nuPane('shop', true) })
+  if (window.KSHOP){ const p0=NU.pane; KSHOP.init().then(function(ok){ if (!ok) return; if (NU.pane==='shop' || (!NU.shopIni && NU.pane===p0)){ NU.shopIni=true; nuPane('shop', true) } }) }   // SHOP es lo primero que ve el socio beta
   try{ const { data, error } = await sb.rpc('koach_pauta'); if (error) throw error
     NU.bloqueado=!!(data&&data.bloqueado); NU.pauta=(data&&data.vigente)||null; NU.ok=true }
   catch(e){ console.error('nutricion', e); NU.ok=false }
