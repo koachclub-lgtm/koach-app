@@ -255,7 +255,7 @@ function semana(plan, opts){
   return dias
 }
 
-const KE = { VERSION: 'koach-equivalencias@1.0.0', ALIM, POR_ID, GRUPOS, CLAVE, reconocer, macros, medida, etiqueta, leerCantidad, parsear, equivalente, alternativas, racionar, reparto, semana, _sinTilde: sinTilde }
-if (typeof module !== 'undefined' && module.exports) module.exports = KE
-else root.KE = KE
+const KEQ = { VERSION: 'koach-equivalencias@1.0.0', ALIM, POR_ID, GRUPOS, CLAVE, reconocer, macros, medida, etiqueta, leerCantidad, parsear, equivalente, alternativas, racionar, reparto, semana, _sinTilde: sinTilde }
+if (typeof module !== 'undefined' && module.exports) module.exports = KEQ
+else root.KEQ = KEQ
 })(typeof window !== 'undefined' ? window : globalThis)
