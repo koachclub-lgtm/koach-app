@@ -231,8 +231,9 @@
       '<div class="ksh__row" style="margin-top:10px"><div class="ksh__var">' + (vs.length > 1 ? vs.map(v => '<button type="button" aria-pressed="' + (v.nombre === F.v) + '" onclick="KSHOP.variante(\'' + esc(v.nombre) + '\')">' + esc(v.nombre) + '</button>').join('') : (vs[0] ? '<span class="ksh__k">' + esc(vs[0].nombre) + '</span>' : '')) + '</div>' +
         '<span class="ksh__pr" style="font-size:28px">' + pesos(p.precio) + '</span></div>' +
       '<div class="ksh__club">' + ICO.club + '<div><b>DISPONIBLE PARA RETIRAR EN EL CLUB</b><small>PAGA EN LA APP · RETIRA EN RECEPCIÓN</small></div></div>' +
-      (p.gancho ? '<div class="ksh__gan">' + esc(p.gancho) + '</div>' : '') + '<p class="ksh__p" style="margin-top:8px">' + esc(p.descripcion) + '</p>' +
-      ((p.enfoque || []).length ? '<div class="ksh__lab"><span>ENFOQUE</span></div><div class="ksh__pills">' + p.enfoque.map(e => '<span>' + esc(e) + '</span>').join('') + '</div>' : '') +
+      (p.gancho ? '<div class="ksh__gan">' + esc(p.gancho) + '</div>' : '') +
+      ((p.enfoque || []).length ? '<div class="ksh__pills" style="margin-top:12px">' + p.enfoque.slice(0, 3).map(e => '<span>' + esc(e) + '</span>').join('') + '</div>' : '') +
+      '<p class="ksh__p" style="margin-top:14px">' + esc(p.descripcion) + '</p>' +
       ((p.beneficios || []).length ? '<div class="ksh__lab"><span>BENEFICIOS</span></div><div class="ksh__ben">' + p.beneficios.map(b => '<div><b>✓</b>' + esc(b) + '</div>').join('') + '</div>' : '') +
       ((p.tabla || []).length ? '<div class="ksh__lab"><span>TABLA NUTRICIONAL</span><span>POR PORCIÓN</span></div><div class="ksh__tab">' + p.tabla.map(t => '<div><span>' + esc(t.k) + '</span><b>' + esc(t.v) + '</b></div>').join('') + '</div>' : '') +
       (p.alergenos ? '<div class="ksh__al">' + esc(p.alergenos) + '</div>' : '') +
