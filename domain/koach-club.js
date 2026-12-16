@@ -419,7 +419,8 @@ html.en-club .wrap{padding:0!important}
     var nu = $('nuHm'), card = $('kcHm'), html = homeHTML()
     if (!K.st || !nu) return
     if (!card) { card = document.createElement('section'); card.id = 'kcHm'; card.className = 'nuHm kcHm2'; card.setAttribute('role', 'button'); card.setAttribute('tabindex', '0'); card.setAttribute('aria-label', 'Entrar al 1% Club'); card.onclick = function () { tab('vClub') } }
-    if (nu.nextSibling !== card) nu.parentNode.insertBefore(card, nu.nextSibling)
+    var ref = $('kshHm') || nu   // el carrusel del Shop va entre NUTRICIÓN DEL DÍA y el 1% CLUB
+    if (ref.nextSibling !== card) ref.parentNode.insertBefore(card, ref.nextSibling)
     if (card._h !== html) { card.innerHTML = html; card._h = html }
     var evt = !!(window.KEVT && KEVT.activo())
     card.style.display = evt ? 'none' : ''
