@@ -5094,6 +5094,7 @@ html.en-av body{background:transparent}
     <section id="avFuerza" aria-label="Tu versión más fuerte"></section>
     <section class="avBox" id="avProg" aria-label="Mayores progresos"></section>
     <section class="avBox" id="avConst" aria-label="Tu constancia"></section>
+    <section class="avBox" id="avInt" aria-label="Tu intensidad"></section>
     <section class="avBox avBox--sec" id="avTon" aria-label="Más volumen acumulado"></section>
   </div>
 
@@ -9595,6 +9596,7 @@ async function finalizar(){
       rid = rec && rec.id; S.regId = rid
     }
     if (!rid) throw new Error('No encontramos tu entrenamiento en curso')
+    S._kIntRid = rid
     const { data: updOk, error } = await sb.from('sesiones_registro').update({
       estado:'completada', completada_at:new Date().toISOString(),
       bloques_completados:bloquesComp,
@@ -9624,12 +9626,67 @@ async function finalizar(){
   const baseSes = baseSem()
   const hechasN = baseSes.filter(s=>numsOk.has(s.numero)).length
   const sig = baseSes.filter(s=>!numsOk.has(s.numero)).sort((x,y)=>x.numero-y.numero)[0]
+  try{ await kIntPreguntar(S._kIntRid) }catch(_i){ console.error('intensidad', _i) }   // c368 · intensidad percibida (sRPE 1–10) antes del cierre
   const _m = mensajeCierre(ses, antes, despues, _ej, sig, hechasN, baseSes.length)
   try{ const g = await cargarGamif(); if (g) aplicarGamifCierre(_m, g, sig) }catch(_g){ console.error('gamif', _g) }
   pintarCierre(_m)
   try{ kTestCierre(ses) }catch(_t){ console.error('test cierre', _t) }
   }catch(eF){ console.error('finalizar', eF)
     toast('No se pudo cerrar la sesión: '+((eF&&eF.message)||eF)+' · Tus sets están a salvo.') }
+}
+
+/* ══ c368 · INTENSIDAD PERCIBIDA (sRPE 1–10) ══
+   Al cerrar la sesión el socio responde ¿QUÉ TAN INTENSO ESTUVO? → sesiones_registro.intensidad.
+   Carga interna = intensidad × minutos (Foster). Avances muestra el promedio por semana del ciclo. */
+const KINT_Z=v=>v<=3?{c:'#979C9F',t:'SUAVE',d:'Pudiste conversar sin problema.'}:v<=6?{c:'#C9CCCE',t:'MODERADO',d:'Exigente, con margen de sobra.'}:v<=8?{c:'#F4F3F0',t:'INTENSO',d:'Costó mantener la técnica al final.'}:{c:'#FF4200',t:'MÁXIMO',d:'No podías hacer ni una repetición más.'}
+function kIntPreguntar(rid){ return new Promise(res=>{
+  if (!rid){ res(); return }
+  let v=0, fin=false
+  const o=document.createElement('div'); o.id='kInt'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label','Intensidad de la sesión')
+  o.innerHTML='<div class="kInt__in"><img class="kInt__logo" src="/img/brand/logotipo-koach.png" alt="KOACH"><span class="kInt__k">SESIÓN TERMINADA</span>'+
+    '<h2 class="kInt__t">¿QUÉ TAN<br><span>INTENSO ESTUVO?</span></h2>'+
+    '<div class="kInt__bar">'+Array.from({length:10},(_,i)=>'<button type="button" data-v="'+(i+1)+'" aria-label="'+(i+1)+' de 10">'+(i+1)+'</button>').join('')+'</div>'+
+    '<div class="kInt__ext"><span>SUAVE</span><span>MÁXIMO</span></div>'+
+    '<div class="kInt__res"><b>—</b><span>TOCA UN NÚMERO</span></div><p class="kInt__d">Tu respuesta queda en tu registro y la ve tu koach.</p>'+
+    '<button type="button" class="kInt__ok">GUARDAR</button><button type="button" class="kInt__skip">AHORA NO</button></div>'
+  document.body.appendChild(o)
+  const bs=[...o.querySelectorAll('.kInt__bar button')], nb=o.querySelector('.kInt__res b'), nl=o.querySelector('.kInt__res span'), d=o.querySelector('.kInt__d'), ok=o.querySelector('.kInt__ok')
+  const cerrar=()=>{ if(fin) return; fin=true; o.remove(); res() }
+  bs.forEach(b=>b.onclick=()=>{ v=+b.dataset.v; const z=KINT_Z(v)
+    bs.forEach((x,i)=>{ const on=i<v, zx=KINT_Z(i+1); x.style.background=on?zx.c:''; x.style.color=on?(i+1>=9?'#fff':'#0B0B0C'):''; x.setAttribute('aria-pressed',String(i+1===v)) })
+    nb.textContent=v; nl.textContent=z.t; nl.style.color=z.c; d.textContent=z.d; d.classList.remove('err')
+    try{ if(navigator.vibrate) navigator.vibrate(8) }catch(_){} })
+  ok.onclick=async()=>{ if(!v){ d.textContent='Elige un número del 1 al 10.'; d.classList.add('err'); return }
+    ok.textContent='GUARDANDO…'
+    try{ const { error } = await sb.from('sesiones_registro').update({ intensidad:v, intensidad_at:new Date().toISOString() }).eq('id', rid)
+      if (error) throw error }catch(e){ console.error('intensidad', e); toast('No se pudo guardar la intensidad') }
+    cerrar() }
+  o.querySelector('.kInt__skip').onclick=cerrar
+})}
+async function loadIntensidad(){
+  const el=document.getElementById('avInt'); if(!el||!S.perfil) return
+  try{
+    const a=S.asig||{}
+    let q=sb.from('sesiones_registro').select('semana,ciclo,intensidad,iniciada_at,completada_at,fecha').eq('socio_id',S.perfil.id).not('intensidad','is',null).neq('estado','anulada')
+    if (a.id) q=q.eq('asignacion_id',a.id)
+    const { data, error } = await q.order('fecha',{ascending:true}).limit(300); if (error) throw error
+    const cic=a.ciclo_actual||Math.max(1,...(data||[]).map(r=>r.ciclo||1))
+    const rows=(data||[]).filter(r=>(r.ciclo||1)===cic)
+    if (!rows.length){ el.innerHTML='<div class="a2k">TU INTENSIDAD</div><h3 class="a2h">Cómo se sintió</h3><p class="kIntAv__p">Al terminar cada sesión te preguntamos qué tan intensa estuvo. Aquí verás tu intensidad semana a semana.</p>'; return }
+    const nS=Math.max((S.proto&&S.proto.ciclo_semanas)||6, ...rows.map(r=>r.semana||1))
+    const sem=Array.from({length:nS},()=>[]); rows.forEach(r=>{ const w=Math.min(nS,Math.max(1,r.semana||1)); sem[w-1].push(r.intensidad) })
+    const prom=sem.map(x=>x.length?x.reduce((s,y)=>s+y,0)/x.length:null)
+    const ult=rows[rows.length-1], zu=KINT_Z(ult.intensidad)
+    const W=340,H=170,L=26,B=22,T=10, bw=(W-L)/nS, Y=v=>T+(H-T-B)*(1-v/10)
+    let g=''; [0,5,10].forEach(v=>{ g+='<line x1="'+L+'" x2="'+W+'" y1="'+Y(v)+'" y2="'+Y(v)+'" class="kIntAv__gl"/><text x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" class="kIntAv__tx">'+v+'</text>' })
+    prom.forEach((v,i)=>{ const x=L+i*bw+bw*.25, w=bw*.5
+      if (v!=null){ const z=KINT_Z(Math.max(1,Math.ceil(v-0.5))); g+='<rect x="'+x+'" y="'+Y(v)+'" width="'+w+'" height="'+(Y(0)-Y(v))+'" rx="3" fill="'+(z.t==='MÁXIMO'?'#FF4200':z.t==='INTENSO'?'#0B0B0C':z.t==='MODERADO'?'#6B6A65':'#A3A29C')+'"/><text x="'+(x+w/2)+'" y="'+(Y(v)-6)+'" text-anchor="middle" class="kIntAv__v">'+(Math.round(v*10)/10)+'</text>' }
+      g+='<text x="'+(x+w/2)+'" y="'+(H-6)+'" text-anchor="middle" class="kIntAv__tx'+((i+1)===(a.semana_actual||0)?' on':'')+'">S'+(i+1)+'</text>' })
+    el.innerHTML='<div class="a2k">TU INTENSIDAD · CICLO '+cic+'</div><h3 class="a2h">Cómo se sintió</h3>'+
+      '<div class="kIntAv__hero"><b>'+ult.intensidad+'<i>/10</i></b><span class="a2k">ÚLTIMA SESIÓN · '+zu.t+'</span></div>'+
+      '<svg class="kIntAv__c" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Intensidad promedio por semana del ciclo">'+g+'</svg>'+
+      '<div class="kIntAv__ley"><span><i style="background:#A3A29C"></i>SUAVE 1–3</span><span><i style="background:#6B6A65"></i>MODERADO 4–6</span><span><i style="background:#0B0B0C"></i>INTENSO 7–8</span><span><i style="background:#FF4200"></i>MÁXIMO 9–10</span></div>'
+  }catch(e){ console.error('intensidad av', e); el.innerHTML='' }
 }
 
 /* ══ GAMIFICACIÓN MVP · CONSTANCIA (RPC koach_gamif_socio) ══
@@ -10227,8 +10284,8 @@ const avKg=v=>{ const n=+v; return n%1===0?String(n):n.toFixed(1).replace('.',',
 function avPrograma(){ return String((S.proto&&S.proto.programa)||'').toUpperCase() }
 function avOrdenar(){
   const v=document.getElementById('vAvances'), res=document.getElementById('avRes'); if(!v||!res) return
-  const pr=avPrograma(), ids = pr==='HEALTHY' ? ['avConst','avTop5','avFuerza','avProg','avComp','avTon']
-    : pr==='BURN' ? ['avComp','avFuerza','avTop5','avProg','avConst','avTon'] : ['avTop5','avFuerza','avProg','avConst','avComp','avTon']
+  const pr=avPrograma(), ids = pr==='HEALTHY' ? ['avConst','avInt','avTop5','avFuerza','avProg','avComp','avTon']
+    : pr==='BURN' ? ['avComp','avFuerza','avTop5','avProg','avConst','avInt','avTon'] : ['avTop5','avFuerza','avProg','avConst','avInt','avComp','avTon']
   let ref=res; ids.forEach(id=>{ const el=document.getElementById(id); if(el){ ref.after(el); ref=el } })
 }
 // ═══ c147 · COMPOSICIÓN CORPORAL · informes de nutrición unidos al entrenamiento (todos los programas)
@@ -10754,6 +10811,7 @@ async function loadAvances0(){
   avXCargar()
   avOrdenar(); loadComposicion()
   cargarGamif().then(()=>{ pintarConstanciaAv(); loadFuerza() })
+  loadIntensidad()
   // v11.9 · tres estados reales: CARGANDO · DATOS (o vacío legítimo) · ERROR con reintento (no se confunde con "sin progreso")
   if (!S.av) document.getElementById('avTop5').innerHTML='<div class="avLoad" aria-busy="true"><i></i><i></i><i></i></div>'
   try{
@@ -12949,6 +13007,34 @@ async function cierreMomento(m) {
 </script>
 <!-- c335 · diseño fijo: sin zoom y solo vertical en teléfonos -->
 <style>
+/* c368 · intensidad percibida */
+#kInt{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#2A2C30 0%,#0B0B0C 100%);color:#F4F3F0;padding:24px 20px calc(24px + env(safe-area-inset-bottom));overflow-y:auto}
+.kInt__in{width:min(100%,380px);display:flex;flex-direction:column}
+.kInt__logo{width:96px;height:auto;margin-bottom:26px;opacity:.95}
+.kInt__k{align-self:flex-start;font:700 10.5px 'Space Mono',monospace;letter-spacing:.16em;background:#434649;padding:5px 9px;border-radius:3px}
+.kInt__t{margin:18px 0 0;font-family:'KOACH Display','Inter Display',Inter,Arial,sans-serif;font-weight:900;font-size:clamp(32px,10vw,42px);line-height:.98;letter-spacing:-.01em}
+.kInt__t span{font-weight:300;color:#979C9F}
+.kInt__bar{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-top:28px}
+.kInt__bar button{height:58px;border:0;border-radius:5px;background:#2E3034;color:#6F7377;font:700 12px 'Space Mono',monospace;display:flex;align-items:flex-end;justify-content:center;padding:0 0 6px;cursor:pointer;transition:background .15s,color .15s}
+.kInt__ext{display:flex;justify-content:space-between;margin-top:8px;font:700 10px 'Space Mono',monospace;letter-spacing:.14em;color:#6F7377}
+.kInt__res{display:flex;align-items:baseline;gap:12px;margin-top:26px;min-height:58px}
+.kInt__res b{font:700 54px/1 'Space Mono',monospace;letter-spacing:-.04em}
+.kInt__res span{font:700 12px 'Space Mono',monospace;letter-spacing:.16em;color:#979C9F}
+.kInt__d{margin:6px 0 0;min-height:42px;font:700 11px/1.6 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#979C9F}
+.kInt__d.err{color:#FF4200}
+.kInt__ok{margin-top:22px;height:54px;border:0;border-radius:10px;background:#F4F3F0;color:#0B0B0C;font:900 14px Inter,Arial,sans-serif;letter-spacing:.12em;cursor:pointer}
+.kInt__skip{margin-top:10px;height:44px;border:0;background:transparent;color:#979C9F;font:700 11px 'Space Mono',monospace;letter-spacing:.14em;cursor:pointer}
+.av2 .kIntAv__p{margin:6px 0 0;font-size:14.5px;color:var(--a2G5)}
+.av2 .kIntAv__hero{display:flex;align-items:baseline;gap:12px;margin:10px 0 6px}
+.av2 .kIntAv__hero b{font-family:var(--a2M);font-weight:700;font-size:clamp(48px,14vw,60px);line-height:.9;letter-spacing:-.05em;color:var(--a2Ink)}
+.av2 .kIntAv__hero b i{font-style:normal;font-size:.35em;color:var(--a2G4);letter-spacing:0;margin-left:3px}
+.av2 .kIntAv__c{width:100%;height:auto;display:block;margin-top:6px}
+.kIntAv__gl{stroke:rgba(11,11,12,.12);stroke-width:1}
+.kIntAv__tx{font:700 10px 'Space Mono',monospace;fill:#6B6A65}.kIntAv__tx.on{fill:#0B0B0C}
+.kIntAv__v{font:700 10.5px 'Space Mono',monospace;fill:#0B0B0C}
+.av2 .kIntAv__ley{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px;font:700 10px 'Space Mono',monospace;letter-spacing:.1em;color:var(--a2G4)}
+.av2 .kIntAv__ley i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #kGiro{display:none}
 @media (orientation:landscape) and (max-height:520px) and (pointer:coarse){

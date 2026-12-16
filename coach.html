@@ -10142,7 +10142,7 @@ let _recAt=0, _recRun=false
 async function salaRecCargar(forzar){
   if (_recRun || (!forzar && Date.now()-_recAt<60000)) return; _recRun=true; _recAt=Date.now()
   try{ const d=new Date(); d.setDate(d.getDate()-3)
-    const r=await sb.from('sesiones_registro').select('socio_id,fecha,iniciada_at,completada_at,duracion_minutos,sesion_nombre,estado').gte('fecha',fLocal(d)).order('fecha',{ascending:false}).limit(400)
+    const r=await sb.from('sesiones_registro').select('socio_id,fecha,iniciada_at,completada_at,duracion_minutos,sesion_nombre,estado,intensidad').gte('fecha',fLocal(d)).order('fecha',{ascending:false}).limit(400)
     if(!r.error){ C.rec=r.data||[]; salaRecPintar() } }catch(e){ console.error('recientes',e) } finally{ _recRun=false }
 }
 function salaRecPintar(){
@@ -10163,6 +10163,7 @@ function salaRecPintar(){
     else if (r.fecha===dia(1)) est='ESTUVO AYER'
     else if (r.fecha===dia(2)) est='ESTUVO ANTEAYER'
     else est='HACE '+Math.round((new Date(hoy+'T12:00:00')-new Date(r.fecha+'T12:00:00'))/864e5)+' DÍAS'
+    if (r.intensidad) est += ' · INTENSIDAD '+r.intensidad+'/10'   // c368 · sRPE que reportó el socio al cerrar
     return kidCard(r.socio_id, '', est, r.sesion_nombre||'', false, kidTiempo(r)) }).join('')
 }
 function salaPresenciaPintar(){
