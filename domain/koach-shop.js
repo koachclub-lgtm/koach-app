@@ -243,7 +243,6 @@
       '<h2 class="ksh__h1">' + esc(p.nombre) + '</h2>' +
       '<div class="ksh__prow"><span class="ksh__pr ksh__pr--f">' + pesos(p.precio) + '</span>' + (vs.length === 1 ? '<span class="ksh__k">' + esc(vs[0].nombre) + '</span>' : '') + '</div>' +
       (vs.length > 1 ? '<div class="ksh__var" style="margin-top:12px">' + vs.map(v => '<button type="button" aria-pressed="' + (v.nombre === F.v) + '" onclick="KSHOP.variante(\'' + esc(v.nombre) + '\')">' + esc(v.nombre) + '</button>').join('') + '</div>' : '') +
-      '<div class="ksh__club">' + ICO.club + '<div><b>DISPONIBLE PARA RETIRAR EN EL CLUB</b><small>PAGA EN LA APP · RETIRA EN RECEPCIÓN</small></div></div>' +
       (p.gancho ? '<div class="ksh__gan">' + esc(p.gancho) + '</div>' : '') +
       ((p.enfoque || []).length ? '<div class="ksh__pills" style="margin-top:12px">' + p.enfoque.slice(0, 3).map(e => '<span>' + esc(e) + '</span>').join('') + '</div>' : '') +
       '<p class="ksh__p" style="margin-top:14px">' + esc(p.descripcion) + '</p>' +
@@ -251,6 +250,7 @@
       ((p.tabla || []).length ? '<div class="ksh__lab"><span>TABLA NUTRICIONAL</span><span>POR PORCIÓN</span></div><div class="ksh__tab">' + p.tabla.map(t => '<div><span>' + esc(t.k) + '</span><b>' + esc(t.v) + '</b></div>').join('') + '</div>' : '') +
       (p.alergenos ? '<div class="ksh__al">' + esc(p.alergenos) + '</div>' : '') +
       '<button type="button" class="ksh__plan" aria-pressed="' + plan + '" onclick="KSHOP.plan()"><span><b>' + (plan ? '✓ EN TU PLAN NUTRICIONAL' : 'AÑADIR A MI PLAN NUTRICIONAL') + '</b><small>COMO SUPLEMENTO PARA COMPLEMENTAR TU ALIMENTACIÓN</small></span><span style="font-size:18px">' + (plan ? '' : '+') + '</span></button>' +
+      '<div class="ksh__club">' + ICO.club + '<div><b>DISPONIBLE PARA RETIRAR EN EL CLUB</b><small>PAGA EN LA APP · RETIRA EN RECEPCIÓN</small></div></div>' +
       '</div>' +
       '<div class="ksh__foot"><div class="ksh__qty"><button type="button" aria-label="Quitar una unidad" onclick="KSHOP.cant(-1)">−</button><span>' + F.q + '</span><button type="button" aria-label="Agregar una unidad" onclick="KSHOP.cant(1)">+</button></div>' +
       '<button type="button" class="ksh__cta" ' + (p.disponible ? '' : 'disabled') + ' onclick="KSHOP.agregarFicha()"><span>AGREGAR AL CARRITO</span><b>' + pesos(F.q * p.precio) + '</b></button></div>'
