@@ -11318,7 +11318,7 @@ async function incTest(){ if(INC.run) return
 async function incAsignar(){ const e=INC.e, niv=e.nivel||incNivelSug()
   if (!niv){ toast('Define el nivel antes de asignar la base'); return }
   const ok=await incGuardarEst(); if(!ok) return
-  incCerrar(); gpAbrir({ programa:e.programa, nivel:niv }) }
+  incCerrar(); gpAbrir({ programa:e.programa, nivel:niv, anclas:e.anclas, estId:e.id }) }
 
 let GP={ st:null, prog:null, niv:null, run:false, bases:[] }
 const GP_NIV={ BASICO:'BÁSICO', INTERMEDIO:'INTERMEDIO', AVANZADO:'AVANZADO', STD:'ESTÁNDAR' }
@@ -11336,6 +11336,7 @@ async function gpAbrir(pre){ GP.sem=null
   GP.st=re.data||{}; GP.bases=rb.data||[]
   const sexo = GP.st.sexo || (F.sexo) || (F.sex) || null
   GP.sexo = sexo; GP.prog = GP.st.programa || 'STRONG'; GP.niv = GP.st.nivel || 'BASICO'; GP.var = 1
+  GP.preAnclas=(pre&&pre.anclas&&Object.keys(pre.anclas).length)?pre.anclas:null; GP.preEst=(pre&&pre.estId)||null
   if (pre && pre.programa){ GP.prog=pre.programa; if (pre.nivel) GP.niv=pre.nivel }   // c369 · viene de INICIAR CICLO (estrategia)
   gpPintar()
 }
@@ -11417,10 +11418,20 @@ async function gpEjecutar(quitar, cont){
     if (/PROGRAMA_CAMBIADO/.test(m)){ await loadSala(); setTimeout(function(){ gpCerrar(); verFicha(id) }, 1400) }
     return }
   const d=r.data||{}
+  // c373 · la estrategia trae anclas: se aplican al plan recién creado (posición principal B2, todas las semanas)
+  let anTxt=''
+  if (!quitar && GP.preAnclas && d.protocolo_id){ try{
+    const ra=await sb.rpc('koach_aplicar_anclas',{ p_protocolo:d.protocolo_id, p_anclas:GP.preAnclas })
+    if (ra.error) anTxt=' · anclas: '+ra.error.message
+    else { const ap=(ra.data&&ra.data.aplicadas)||[], sl=(ra.data&&ra.data.sin_lugar)||[]
+      anTxt=' · '+ap.length+' ancla'+(ap.length===1?'':'s')+' aplicada'+(ap.length===1?'':'s')+(sl.length?' · sin lugar en la base: '+sl.join(', '):'') }
+    if (GP.preEst) await sb.from('estrategias_ciclo').update({ estado:'aplicada', protocolo_id:d.protocolo_id }).eq('id',GP.preEst)
+  }catch(_e){ anTxt=' · no se pudieron aplicar las anclas' } }
+  GP.preAnclas=null; GP.preEst=null
   gpCerrar(); document.getElementById('gpT').textContent='GESTIONAR PROGRAMA'
   if (P && P.pid && !P.bib && !P.base) P.dirty={}
   await loadSala()
-  toast(d.modo==='quitado' ? 'Programa quitado' : d.modo==='nuevo_ciclo' ? 'Ciclo '+d.ciclo+' iniciado desde la semana 1 ✓' : 'Programa asignado desde la semana 1 ✓')
+  toast((d.modo==='quitado' ? 'Programa quitado' : d.modo==='nuevo_ciclo' ? 'Ciclo '+d.ciclo+' iniciado desde la semana 1 ✓' : 'Programa asignado desde la semana 1 ✓')+anTxt)
   if (d.modo==='quitado'){ verFicha(id); return }
   location.hash='#/socio/'+id+'/plan?w=1'
 }
