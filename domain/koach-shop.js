@@ -285,14 +285,35 @@
   async function pagar(){
     const b = document.getElementById('kshPagar'); if (b){ b.disabled = true; b.textContent = 'CREANDO PEDIDO…' }
     const items = carroValido().map(x => ({ id: x.id, cantidad: x.cantidad, variante: x.variante || '' }))
+    let ped
     try{
       const { data, error } = await sb.rpc('shop_crear_pedido', { p_items: items }); if (error) throw error
-      SH.carro = []; guardarCarro(); snd('logro'); pintar()
-      cerrarOv('kshCarro'); await compras(data && data.id)
+      ped = data
     }catch(e){
       const m = String((e && e.message) || '')
-      pintarCarro(m.includes('sin_stock') ? 'UNO DE LOS PRODUCTOS SE AGOTÓ' : m.includes('solo_adultos') ? 'UN PRODUCTO ES SOLO PARA MAYORES DE 18' : 'NO PUDIMOS CREAR EL PEDIDO. INTÉNTALO DE NUEVO')
+      return pintarCarro(m.includes('sin_stock') ? 'UNO DE LOS PRODUCTOS SE AGOTÓ' : m.includes('solo_adultos') ? 'UN PRODUCTO ES SOLO PARA MAYORES DE 18' : 'NO PUDIMOS CREAR EL PEDIDO. INTÉNTALO DE NUEVO')
     }
+    SH.carro = []; guardarCarro(); pintar()
+    await cobrar(ped && ped.id)
+  }
+  /** Lleva al socio a pagar el pedido en Flow; si Flow no responde, el pedido queda en MIS COMPRAS para pagarlo después. */
+  async function cobrar(id){
+    if (!id) return
+    try{ if (typeof toast === 'function') toast('ABRIENDO EL PAGO…') }catch(_){}
+    try{
+      const d = await flowFn({ pedido_id: id }, 'flow-shop')
+      if (d && d.url){ snd('logro'); location.href = d.url; return }
+      cerrarOv('kshCarro'); await compras(id)
+    }catch(e){
+      cerrarOv('kshCarro'); await compras(id)
+      try{ toast('NO PUDIMOS ABRIR EL PAGO. REINTENTA DESDE MIS COMPRAS') }catch(_){}
+    }
+  }
+  /** Vuelta desde Flow (?shop=pagado|pendiente|rechazado|desconocido). */
+  async function retorno(r){
+    try{ await init() }catch(_){}
+    await compras(); snd(r === 'pagado' ? 'logro' : 'menu')
+    try{ toast(r === 'pagado' ? 'PAGO CONFIRMADO · RETIRA CON TU CÓDIGO' : r === 'pendiente' ? 'TU PAGO AÚN NO SE CONFIRMA' : 'EL PAGO NO SE COMPLETÓ') }catch(_){}
   }
 
   // ── mis compras ──
@@ -314,11 +335,11 @@
       const pagado = !!o.pagado
       const st = o.retirado ? 'RETIRADO ' + f(o.retirado) : pagado ? '✓ PAGADO' : 'PAGO PENDIENTE'
       h += '<div class="ksh__ped' + (o.retirado ? ' ksh__ped--ok' : '') + '"><div class="hd"><span>PEDIDO ' + esc(o.codigo) + ' · ' + f(o.creado) + '</span><span class="st">' + st + '</span></div>' +
-        (o.retirado ? '' : '<div class="ksh__k" style="margin-top:14px;color:#979C9F">CÓDIGO DE RETIRO</div><div class="cod" style="margin-top:4px">' + esc(o.codigo) + '</div>') +
+        (o.retirado ? '' : pagado ? '<div class="ksh__k" style="margin-top:14px;color:#979C9F">CÓDIGO DE RETIRO</div><div class="cod" style="margin-top:4px">' + esc(o.codigo) + '</div>' : '<button type="button" class="ksh__cta" style="margin-top:14px;width:100%" onclick="KSHOP.cobrar(\'' + o.id + '\')"><span>PAGAR AHORA</span><b>' + pesos(o.total) + '</b></button>') +
         '<div class="ls">' + (o.items || []).map(i => '<div class="ln"><span>' + esc(String(i.nombre).toUpperCase()) + (i.variante ? ' · ' + esc(i.variante) : '') + ' ×' + i.cantidad + '</span><span>' + pesos(i.cantidad * i.precio) + '</span></div>').join('') +
         '<div class="tot"><span>TOTAL</span><b>' + pesos(o.total) + '</b></div></div></div>'
     })
-    if (SH.tabPed === 'pend' && pend.length) h += '<div class="ksh__nota">' + (pend.some(p => !p.pagado) ? 'MODO VALIDACIÓN: EL PAGO CON FLOW SE CONECTA EN EL SIGUIENTE PASO.<br>' : '') + 'MUESTRA TU CÓDIGO EN RECEPCIÓN PARA RETIRAR</div>'
+    if (SH.tabPed === 'pend' && pend.length) h += '<div class="ksh__nota">' + (pend.some(p => !p.pagado) ? 'EL CÓDIGO DE RETIRO APARECE CUANDO SE CONFIRMA EL PAGO.<br>' : '') + 'MUESTRA TU CÓDIGO EN RECEPCIÓN PARA RETIRAR</div>'
     h += '<div style="height:60px"></div>'
     const el = document.getElementById('kshCompras'); if (el){ el.innerHTML = h; el.scrollTop = 0 }
   }
@@ -353,7 +374,7 @@
   document.addEventListener('click', () => setTimeout(pintarBarra, 0), true)
 
   window.KSHOP = {
-    init, homeHTML, pintarHome, pintar, pintarBarra, ficha, agregar, carro, compras, cerrar, pagar, cantCarro,
+    init, homeHTML, pintarHome, pintar, pintarBarra, ficha, agregar, carro, compras, cerrar, pagar, cobrar, retorno, cantCarro,
     filtrar: c => { SH.filtro = c; snd('menu'); pintar() },
     variante: v => { F.v = v; snd('menu'); pintarFicha() },
     cant: d => { F.q = Math.max(1, Math.min(20, F.q + d)); pintarFicha() },

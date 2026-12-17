@@ -1911,7 +1911,7 @@ html:has(#vSesion.esf.on),html:has(#vSesion.esf.on) body{background:#C9CBCE url(
 <script src="/domain/program-catalog.js"></script>
 <script src="/domain/koach-composicion.js"></script>
 <script src="/domain/koach-nutricion-vista.js"></script>
-<script src="/domain/koach-shop.js?v=8"></script>
+<script src="/domain/koach-shop.js?v=9"></script>
 <script src="/domain/koach-diagnostico.js"></script>
 <script src="/domain/koach-escaner.js"></script>
 <script src="/domain/koach-equivalencias.js"></script>
@@ -11603,6 +11603,7 @@ async function flowSuscRetorno(r){
 // Vuelta desde Flow: ?pago=pagada|pendiente|rechazada|anulada&orden=KCH-…
 async function flowRetorno(){
   const q=new URLSearchParams(location.search), est=q.get('pago'), orden=q.get('orden'), su=q.get('susc')
+  if (q.get('shop')){ const r=q.get('shop'); history.replaceState(null,'',location.pathname); return window.KSHOP && KSHOP.retorno(r) }   // vuelta del pago del SHOP
   if (su){ history.replaceState(null,'',location.pathname); return flowSuscRetorno(su) }
   if (q.get('cobro')){ history.replaceState(null,'',location.pathname); return flowPagar() }
   if (q.get('auto')){ history.replaceState(null,'',location.pathname); await flowSuscCargar(); if (S.flowSusc && S.flowSusc.estado==='activa') return kAviso('YA TIENES EL PAGO AUTOMÁTICO ACTIVO\nLo ves en tu Perfil.','PAGO AUTOMÁTICO'); return flowAutoAutorizar() }
