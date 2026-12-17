@@ -9793,8 +9793,24 @@ function kPop(t, c, cta){
   const tm=setTimeout(fuera, cta?6000:4200)
   el.onclick=function(e){ clearTimeout(tm); fuera(); if (cta && e.target.closest('.kPop__b')) try{ cta.fn() }catch(_){} }
 }
+/* Reactivar avisos: a quien aún no los tiene se le pide una vez cada 3 días (el permiso solo se puede pedir con un toque del socio). */
+async function kAvisosReactivar(){
+  try{
+    if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) return false
+    if (Notification.permission==='granted'){ kAvisoRegistrar(); return false }
+    const hoy=fLocal(new Date()), ult=localStorage.getItem('k_avisos_ask2')
+    if (ult){ const dd=(new Date(hoy)-new Date(ult))/864e5; if (dd<3) return false }
+    localStorage.setItem('k_avisos_ask2',hoy)
+    if (Notification.permission==='denied'){
+      await kHoja({ k:'AVISOS DESACTIVADOS', aviso:true, si:'ENTENDIDO', msg:'ACTIVA LOS AVISOS DE KOACH\nLos tienes bloqueados en este teléfono. Actívalos desde Ajustes → Notificaciones → KOACH para recibir tu semana y las novedades del club.' })
+      return true }
+    const ok=await kHoja({ k:'AVISOS', si:'ACTIVAR AVISOS', no:'AHORA NO', msg:'ACTIVA LOS AVISOS DE KOACH\nTe avisamos de tu entrenamiento, tu semana y las novedades del club, como el nuevo Shop de suplementos.' })
+    if (ok){ const p=await Notification.requestPermission(); if (p==='granted'){ await kAvisoRegistrar(); toast('AVISOS ACTIVADOS') } }
+    return true
+  }catch(_){ return false } }
 function kPopRevisar(id){
   if (!S.perfil || document.documentElement.classList.contains('bk-on')) return
+  if (id==='vHome' && !window.__kAvisosAsk){ window.__kAvisosAsk=1; kAvisosReactivar() }
   const hoy=fLocal(new Date())
   if (id==='vHome'){
     const hechaHoy=(S.registros||[]).some(function(r){ return r.fecha===hoy && esHecha(r) })
