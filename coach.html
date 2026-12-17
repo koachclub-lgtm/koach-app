@@ -1556,7 +1556,11 @@ html[data-rol="recepcion"] .fPlanBtn, html[data-rol="nutricionista"] .fPlanBtn{d
 .inc__sum{flex:1;font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;color:#F4F3F0;text-transform:uppercase}
 .inc__sum em{display:block;font-style:normal;color:#FF4200;margin-top:3px}
 .inc__b1,.inc__b2{border-radius:999px;padding:13px 18px;font-family:var(--font-mono);letter-spacing:.12em;cursor:pointer;white-space:nowrap}
-.inc__b1{background:#F4F3F0;color:#000;border:1px solid #F4F3F0}.inc__b3{background:transparent;border:0;color:#979C9F;font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;cursor:pointer;padding:13px 6px;text-decoration:underline}.inc__b2{background:transparent;color:#F4F3F0;border:1px solid rgba(244,243,240,.5)}
+.inc__b1{background:#F4F3F0;color:#000;border:1px solid #F4F3F0}.inc__tb{width:100%;border-radius:999px;padding:13px;background:#F4F3F0;color:#000;border:1px solid #F4F3F0;font-family:var(--font-mono);letter-spacing:.12em;cursor:pointer}.inc__tb.warn{background:#FF4200;border-color:#FF4200;color:#fff}
+.inc__tn{font-size:12px;color:#979C9F;margin:6px 0 24px}
+.inc__tst{border:1px solid rgba(244,243,240,.3);border-radius:14px;padding:12px 14px;margin-bottom:24px;display:flex;flex-direction:column;gap:4px}.inc__tst b{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em}.inc__tst span{font-size:13px;color:#979C9F}
+.inc__app{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.12em;color:#0B0B0C;background:#C9CCCE;border-radius:4px;padding:3px 6px}
+.inc__b3{background:transparent;border:0;color:#979C9F;font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;cursor:pointer;padding:13px 6px;text-decoration:underline}.inc__b2{background:transparent;color:#F4F3F0;border:1px solid rgba(244,243,240,.5)}
 @media (max-width:860px){.mPia .inc__grid{grid-template-columns:1fr;overflow-y:auto}.mPia .inc__grid .pia__cfg,.mPia .inc__grid .pia__out{overflow:visible;border-right:0}.inc__f{flex-wrap:wrap}.inc__sum{flex-basis:100%}.inc__b1,.inc__b2{flex:1}.inc__v{grid-template-columns:84px minmax(0,1fr) 80px}.inc__v small{display:none}}
 /* c364 · PLANIFICADOR IA a pantalla completa con el diseño actual del dashboard: negro→grafito, título en dos pesos,
    etiquetas Space Mono en mayúsculas, tarjetas con borde fino. Izquierda: qué cambiar · derecha: situación actual / propuesta */
@@ -11198,6 +11202,12 @@ async function incAbrir(){
   INC.id=id; INC.st=re.data||{}; INC.esc=rs.data||[]; INC.bases=rb.data||[]; INC.ses=1; INC.ev={1:{},2:{}}
   ;(rev.data||[]).forEach(function(r){ INC.ev[r.sesion]={}; (r.items||[]).forEach(function(it){ INC.ev[r.sesion][it.patron]=it }) })
   INC.sexo=(F.sex==='hombre'||F.sex==='mujer')?F.sex:(INC.st.sexo||null)
+  INC.conf=false; INC.test = INC.st.activo && +INC.st.ciclo===0 && +INC.st.total===1   // c372 · tiene asignado el TEST DE INGRESO
+  try{ const ids=INC.esc.map(function(x){ return x.ejercicio_id })   // c372 · kilos y reps que registró en la app (mejor serie por ejercicio) llenan la evaluación
+    const rr=await sb.from('set_registros').select('ejercicio_id,peso,reps').eq('socio_id',id).eq('completado',true).in('ejercicio_id',ids).limit(500)
+    const best={}; (rr.data||[]).forEach(function(x){ const b=best[x.ejercicio_id]; if(!b || (+x.peso||0)>(+b.peso||0) || ((+x.peso||0)===(+b.peso||0) && (+x.reps||0)>(+b.reps||0))) best[x.ejercicio_id]=x })
+    INC.reg=best; [1,2].forEach(function(s){ Object.keys(INC.ev[s]).forEach(function(p){ const it=INC.ev[s][p], b=best[it.ejercicio_id]; if(b && it.kg==null){ it.kg=+b.peso||null; it.reps=+b.reps||null; it.app=true } }) })
+  }catch(_e){ INC.reg={} }
   const e0=(rst.data||[])[0]
   INC.e = e0 ? { id:e0.id, programa:e0.programa, nivel:e0.nivel, dificultad:e0.dificultad||'MEDIA', frecuencia:e0.frecuencia||3, tipo_semana:e0.tipo_semana||'FULL BODY', foco:e0.foco||[], anclas:(e0.anclas&&!Array.isArray(e0.anclas))?e0.anclas:{}, volumen:(e0.volumen&&Object.keys(e0.volumen).length)?e0.volumen:null }
     : { id:null, programa:INC.st.programa||'STRONG', nivel:null, dificultad:'MEDIA', frecuencia:3, tipo_semana:'FULL BODY', foco:[], anclas:{}, volumen:null }
@@ -11228,10 +11238,13 @@ function incPintar(){
   let L='<div class="pia__g"><div class="inc__tabs">'+[1,2].map(function(s){ const n=Object.keys(INC.ev[s]).length; return incChip('ses',s,INC.ses===s,'EVALUACIÓN '+s+(n?' · '+n+'/6':'')) }).join('')+'</div>'
   INC_PAT.forEach(function(p){ const it=INC.ev[INC.ses][p]||{}
     L+='<div class="inc__p"><div class="pia__k">'+INC_PATN[p]+'</div><div class="inc__ch">'+incEsc(p).map(function(x){ return incChip('ej',p+'|'+x.ejercicio_id,it.ejercicio_id===x.ejercicio_id,plEsc(x.ejercicios?x.ejercicios.nombre:'—')+' <i>'+x.nivel+'</i>') }).join('')+'</div>'
-    if (it.ejercicio_id) L+='<div class="inc__in"><label>KG<input inputmode="decimal" data-i="kg" data-p="'+p+'" value="'+(it.kg==null?'':plEsc(it.kg))+'"></label><label>REPS<input inputmode="numeric" data-i="reps" data-p="'+p+'" value="'+(it.reps==null?'':plEsc(it.reps))+'"></label>'+
+    if (it.ejercicio_id) L+='<div class="inc__in">'+(it.app?'<span class="inc__app">DESDE LA APP</span>':'')+'<label>KG<input inputmode="decimal" data-i="kg" data-p="'+p+'" value="'+(it.kg==null?'':plEsc(it.kg))+'"></label><label>REPS<input inputmode="numeric" data-i="reps" data-p="'+p+'" value="'+(it.reps==null?'':plEsc(it.reps))+'"></label>'+
       ['BUENA','AJUSTAR','NO APTO'].map(function(t){ return incChip('tec',p+'|'+t,it.tecnica===t,t,t==='NO APTO'?' data-w="1"':'') }).join('')+incChip('mol',p,!!it.molestia,'MOLESTIA',' data-w="1"')+'</div>'
     L+='</div>' })
-  L+='<button type="button" class="inc__sv" data-a="guardarEv">GUARDAR EVALUACIÓN '+INC.ses+'</button></div>'
+  L+='<button type="button" class="inc__sv" data-a="guardarEv">GUARDAR EVALUACIÓN '+INC.ses+'</button>'
+  if (INC.test) L+='<div class="inc__tst"><b>'+(INC.st.tiene_ejecucion?'TEST DE INGRESO HECHO':'TEST DE INGRESO ACTIVO EN SU APP')+'</b><span>'+(INC.st.tiene_ejecucion?'Los kilos y repeticiones que registró ya están en la evaluación. Marca técnica y molestia, define la estrategia y asigna la base.':'Una sola sesión con los ejercicios de la evaluación. Cuando la registre, sus kilos aparecen aquí.')+'</span></div>'
+  else if (!INC.st.tiene_ejecucion) L+='<button type="button" class="inc__tb'+(INC.conf?' warn':'')+'" data-a="test">'+(INC.conf?'CONFIRMAR · SE QUITA SU PLAN SIN ENTRENAR':'ACTIVAR TEST DE INGRESO EN SU APP')+'</button><div class="inc__tn">Una sola sesión con los ejercicios de esta evaluación, antes de construir la primera semana.</div>'
+  L+='</div>'
   const sug=incNivelSug(), niv=e.nivel||sug
   const progs=['STRONG','BURN','HEALTHY'].filter(function(p){ return INC.bases.some(function(x){ return x.programa===p&&(!INC.sexo||x.sexo===INC.sexo) }) })
   let R='<div class="pia__g"><div class="pia__k">PROGRAMA</div>'+progs.map(function(p){ return incChip('prog',p,e.programa===p,p) }).join('')+'</div>'
@@ -11276,23 +11289,32 @@ function incClick(ev){ const t=ev.target.closest('[data-a]'); if(!t) return
   else if (a==='guardarEst'){ incGuardarEst().then(function(ok){ if(ok) toast('Estrategia guardada ✓') }); return }
   else if (a==='asignar'){ incAsignar(); return }
   else if (a==='omitir'){ incCerrar(); gpAbrir({ skip:true }); return }
+  else if (a==='test'){ if (INC.st.activo && !INC.conf){ INC.conf=true; incPintar(); return } incTest(); return }
   else return
   const sc=document.querySelector('#incBody .pia__cfg'), so=document.querySelector('#incBody .pia__out'), y1=sc&&sc.scrollTop, y2=so&&so.scrollTop
   incPintar(); const a1=document.querySelector('#incBody .pia__cfg'), a2=document.querySelector('#incBody .pia__out'); if(a1) a1.scrollTop=y1; if(a2) a2.scrollTop=y2
 }
 function incInput(ev){ const t=ev.target; if(!t.dataset||!t.dataset.i) return; const x=INC.ev[INC.ses][t.dataset.p]; if(!x) return
   const n=parseFloat(String(t.value).replace(',','.')); x[t.dataset.i]=isNaN(n)?null:n }
-async function incGuardarEv(){ if(INC.run) return; INC.run=true
+async function incGuardarEv(silencio){ if(INC.run) return; INC.run=true
   const items=INC_PAT.map(function(p){ return INC.ev[INC.ses][p] }).filter(function(x){ return x&&x.ejercicio_id })
   const r=await sb.from('evaluaciones_ingreso').upsert({ socio_id:INC.id, sesion:INC.ses, items:items, updated_at:new Date().toISOString() },{ onConflict:'socio_id,sesion' })
   INC.run=false; if(r.error){ toast('No se pudo guardar: '+r.error.message); return }
-  toast('Evaluación '+INC.ses+' guardada ✓'); incPintar() }
+  if(!silencio){ toast('Evaluación '+INC.ses+' guardada ✓'); incPintar() } }
 async function incGuardarEst(){ if(INC.run) return false; INC.run=true
   const e=INC.e, an={}; INC_PAT.forEach(function(p){ const id=e.anclas[p]||incAnclaSug(p); if(id) an[p]=id })
   const row={ socio_id:INC.id, programa:e.programa, nivel:e.nivel||incNivelSug(), dificultad:e.dificultad, frecuencia:e.frecuencia, tipo_semana:e.tipo_semana, foco:e.foco||[], anclas:an, volumen:e.volumen||{}, updated_at:new Date().toISOString() }
   const r = e.id ? await sb.from('estrategias_ciclo').update(row).eq('id',e.id).select('id').single() : await sb.from('estrategias_ciclo').insert(row).select('id').single()
   INC.run=false; if(r.error){ toast('No se pudo guardar: '+r.error.message); return false }
   e.id=r.data.id; e.anclas=an; return true }
+async function incTest(){ if(INC.run) return
+  const ids=['RODILLA EXT','EMPUJE','BISAGRA','TRACCIÓN','EXT CADERA','RODILLA FLEX'].map(function(p){   // pares tren inferior + superior por bloque
+ const it=INC.ev[INC.ses][p]; if(it&&it.ejercicio_id) return it.ejercicio_id; const e=incEsc(p)[0]; return e&&e.ejercicio_id }).filter(Boolean)
+  await incGuardarEv(true); INC.run=true
+  const r=await sb.rpc('koach_test_ingreso_activar',{ p_socio:INC.id, p_ejercicios:ids, p_programa:INC.e.programa||'STRONG' })
+  INC.run=false; INC.conf=false
+  if (r.error){ toast(String(r.error.message||'').replace(/^TEST:\s*/,'')||'No se pudo activar el test'); incPintar(); return }
+  toast('Test de ingreso activado ✓ · ya aparece en su app'); delete SCY[INC.id]; try{ await loadSala() }catch(_e){} incAbrir() }
 async function incAsignar(){ const e=INC.e, niv=e.nivel||incNivelSug()
   if (!niv){ toast('Define el nivel antes de asignar la base'); return }
   const ok=await incGuardarEst(); if(!ok) return
