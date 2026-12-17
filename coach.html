@@ -1529,6 +1529,35 @@ html[data-rol="recepcion"] .fPlanBtn, html[data-rol="nutricionista"] .fPlanBtn{d
 .pia__bh{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;color:#8E8D88;margin-bottom:4px}
 .pia__e{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0;border-top:1px solid #F1EFEB}.pia__e:first-of-type{border-top:0}
 .pia__e span{font-family:var(--font-mono);font-size:11px;color:#5E5D59;white-space:nowrap}
+/* c369 · INICIAR CICLO · evaluación y estrategia */
+.inc{display:flex;flex-direction:column;height:100%;min-height:0}
+.mPia .inc__grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.inc__tabs{display:flex;gap:6px;margin-bottom:6px}
+.inc__p{border-top:1px solid rgba(244,243,240,.12);padding:10px 0 8px}
+.inc__ch,.inc__in{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mPia .inc .pia__c i,.inc__an i{font-style:normal;font-family:var(--font-mono);font-size:9px;letter-spacing:.08em;opacity:.65;margin-left:4px}
+.mPia .inc .pia__c[data-w].on{background:#FF4200;border-color:#FF4200;color:#fff}
+.inc__in{margin-top:8px}
+.inc__in label{display:flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;color:#979C9F}
+.mPia .inc__in input{width:64px!important;height:34px!important;min-height:0!important;padding:0!important;border-radius:8px!important;border:1px solid rgba(244,243,240,.28)!important;background:#1C1D20!important;color:#F4F3F0!important;font:700 14px var(--font-mono)!important;text-align:center;box-shadow:none!important}
+.inc__sv{margin:12px 0 24px;width:100%;border-radius:999px;padding:12px;background:transparent;color:#F4F3F0;border:1px solid rgba(244,243,240,.5);font-family:var(--font-mono);letter-spacing:.12em;cursor:pointer}
+.inc__an{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px;align-items:center;padding:6px 0;border-top:1px solid rgba(244,243,240,.08)}
+.inc__an>span{font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;color:#979C9F}
+.inc__an em{font-style:normal;font-size:12px;color:#6F7377}
+.inc__v{display:grid;grid-template-columns:96px minmax(0,1fr) 92px 96px;gap:10px;align-items:center;padding:5px 0}
+.inc__v>span,.inc__v small{font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;color:#979C9F}
+.inc__bar{position:relative;height:8px;background:rgba(255,255,255,.08);border-radius:4px}
+.inc__bar i{position:absolute;left:0;top:0;bottom:0;background:#C9CCCE;border-radius:4px}.inc__bar i.w{background:#FF4200}
+.inc__bar u{position:absolute;top:-4px;bottom:-4px;width:1px;background:#F4F3F0}
+.inc__st{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.inc__st button{width:30px;height:30px;border-radius:8px;border:1px solid rgba(244,243,240,.35);background:transparent;color:#F4F3F0;font-size:16px;cursor:pointer}
+.inc__st b{font-family:var(--font-mono);min-width:22px;text-align:center}
+.inc__f{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:12px 24px calc(12px + env(safe-area-inset-bottom));border-top:1px solid rgba(244,243,240,.12);background:#0A0B0C}
+.inc__sum{flex:1;font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;color:#F4F3F0;text-transform:uppercase}
+.inc__sum em{display:block;font-style:normal;color:#FF4200;margin-top:3px}
+.inc__b1,.inc__b2{border-radius:999px;padding:13px 18px;font-family:var(--font-mono);letter-spacing:.12em;cursor:pointer;white-space:nowrap}
+.inc__b1{background:#F4F3F0;color:#000;border:1px solid #F4F3F0}.inc__b2{background:transparent;color:#F4F3F0;border:1px solid rgba(244,243,240,.5)}
+@media (max-width:860px){.mPia .inc__grid{grid-template-columns:1fr;overflow-y:auto}.mPia .inc__grid .pia__cfg,.mPia .inc__grid .pia__out{overflow:visible;border-right:0}.inc__f{flex-wrap:wrap}.inc__sum{flex-basis:100%}.inc__b1,.inc__b2{flex:1}.inc__v{grid-template-columns:84px minmax(0,1fr) 80px}.inc__v small{display:none}}
 /* c364 · PLANIFICADOR IA a pantalla completa con el diseño actual del dashboard: negro→grafito, título en dos pesos,
    etiquetas Space Mono en mayúsculas, tarjetas con borde fino. Izquierda: qué cambiar · derecha: situación actual / propuesta */
 html.piaOn{overflow:hidden}
@@ -10327,6 +10356,7 @@ function fpSemPintar(st, ses, ed){
     '<button type="button" class="fpP fpP--tq" onclick="fpAgregar(event,this)" aria-haspopup="menu" title="Agregar una sesión fija a la pauta o una sesión extra">+ SESIÓN'+(ed?' · '+ed+' ★':'')+' ▾</button>'+
     '<div class="plTools fpTools"><button type="button" class="fpP plTools__b" aria-haspopup="menu" aria-expanded="false" onclick="fpHerr(event,this)">HERRAMIENTAS <i aria-hidden="true">▾</i></button><div class="plTools__m fpTools__m" role="menu" hidden>'+
       '<button type="button" role="menuitem" onclick="fpHerrIr(function(){fichaCargas()})">HISTORIAL DE CARGAS<small>último peso por ejercicio</small></button>'+
+      '<button type="button" role="menuitem" onclick="fpHerrIr(function(){incAbrir()})">INICIAR CICLO<small>evaluación y estrategia</small></button>'+
       '<button type="button" role="menuitem" onclick="fpHerrIr(function(){gpAbrir()})">GESTIONAR PROGRAMA<small>cambiar · nuevo ciclo</small></button>'+
       '<button type="button" role="menuitem" onclick="fpHerrIr(function(){const b=document.getElementById(\'kcUAdh\'); if(b) fAdhToggle(b)})">ADHERENCIA<small id="fpAdhV">'+plEsc(((document.getElementById('kcUAdhV')||{}).textContent)||'—')+'</small></button>'+
       (avzPuede()?'<button type="button" role="menuitem" onclick="fpHerrIr(function(){avzSocioFicha()})">ENVIAR AVISO<small>al teléfono del socio</small></button>':'')+
@@ -11138,10 +11168,139 @@ function salaBuscarKey(ev){ if (ev.key==='Escape'){ ev.preventDefault(); if (ev.
 // ═══════════ c10.8 · GESTIONAR PROGRAMA ═══════════
 // Sin entrenamiento real en el ciclo → se REEMPLAZA (o se quita). Con entrenamiento → se CIERRA el ciclo (historial intacto, solo
 // lectura) y nace un ciclo nuevo desde la semana 1. La decisión la toma el servidor (koach_cambiar_programa), atómica y con bloqueo.
+/* ══ c369 · INICIAR CICLO · evaluación de ingreso (2 sesiones) → estrategia (nivel, dificultad, frecuencia, tipo de semana, foco, anclas, volumen) ══
+   Primero la estrategia, después la rutina: el koach evalúa por patrón con escalas de variantes (eval_escalas), el sistema sugiere
+   nivel y anclas, y el koach confirma. Se guarda en evaluaciones_ingreso / estrategias_ciclo. ASIGNAR BASE abre GESTIONAR PROGRAMA con lo elegido. */
+const INC={ id:null, st:{}, esc:[], ev:{1:{},2:{}}, ses:1, e:null, vb:{}, bases:[], sexo:null, run:false }
+const INC_PAT=['RODILLA EXT','RODILLA FLEX','BISAGRA','EXT CADERA','EMPUJE','TRACCIÓN']
+const INC_PATN={'RODILLA EXT':'RODILLA · EXTENSIÓN','RODILLA FLEX':'RODILLA · FLEXIÓN','BISAGRA':'CADERA · BISAGRA','EXT CADERA':'CADERA · EXTENSIÓN','EMPUJE':'EMPUJE','TRACCIÓN':'TRACCIÓN'}
+const INC_NV={BASE:1,MEDIA:2,ALTA:3,AVANZADA:4}
+const INC_NIV={BASICO:'BÁSICO',INTERMEDIO:'INTERMEDIO',AVANZADO:'AVANZADO'}
+const INC_GR=['GLÚTEOS','ISQUIOS','CUÁDRICEPS','ESPALDA','PECHO','HOMBROS','BÍCEPS','TRÍCEPS','CORE']
+function incCerrar(){ const m=document.getElementById('mInc'); if(m) m.style.display='none'; document.documentElement.classList.remove('piaOn') }
+async function incAbrir(){
+  if (!F) return; const id=F.id
+  let m=document.getElementById('mInc')
+  if (!m){ m=document.createElement('div'); m.id='mInc'; m.className='mCg mPia'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-label','Iniciar ciclo')
+    m.innerHTML='<div class="mCg__c pia"><button class="mCg__x" onclick="incCerrar()" aria-label="Cerrar">✕</button><div id="incBody" class="inc"></div></div>'
+    document.body.appendChild(m); m.addEventListener('click', incClick); m.addEventListener('input', incInput) }
+  m.style.display='flex'; document.documentElement.classList.add('piaOn')
+  document.getElementById('incBody').innerHTML='<div class="pia__empty"><small>INICIAR CICLO</small><b>Cargando evaluación…</b></div>'
+  const [re, rs, rev, rst, rb] = await Promise.all([
+    sb.rpc('koach_programa_estado',{p_socio:id}),
+    sb.from('eval_escalas').select('patron,orden,nivel,ejercicio_id,ejercicios(nombre)').eq('activo',true).order('orden'),
+    sb.from('evaluaciones_ingreso').select('*').eq('socio_id',id),
+    sb.from('estrategias_ciclo').select('*').eq('socio_id',id).order('created_at',{ascending:false}).limit(1),
+    sb.from('protocolos').select('id,programa,nivel,sexo,variante').is('socio_id',null).neq('estado','biblioteca').neq('estado','extras_personales').neq('estado','demo') ])
+  if (!F || F.id!==id) return
+  const err=[re,rs,rev,rst,rb].find(function(r){ return r.error })
+  if (err){ document.getElementById('incBody').innerHTML='<div class="pia__empty"><small>INICIAR CICLO</small><b>No se pudo cargar</b><span>'+plEsc(err.error.message)+'</span></div>'; return }
+  INC.id=id; INC.st=re.data||{}; INC.esc=rs.data||[]; INC.bases=rb.data||[]; INC.ses=1; INC.ev={1:{},2:{}}
+  ;(rev.data||[]).forEach(function(r){ INC.ev[r.sesion]={}; (r.items||[]).forEach(function(it){ INC.ev[r.sesion][it.patron]=it }) })
+  INC.sexo=(F.sex==='hombre'||F.sex==='mujer')?F.sex:(INC.st.sexo||null)
+  const e0=(rst.data||[])[0]
+  INC.e = e0 ? { id:e0.id, programa:e0.programa, nivel:e0.nivel, dificultad:e0.dificultad||'MEDIA', frecuencia:e0.frecuencia||3, tipo_semana:e0.tipo_semana||'FULL BODY', foco:e0.foco||[], anclas:(e0.anclas&&!Array.isArray(e0.anclas))?e0.anclas:{}, volumen:(e0.volumen&&Object.keys(e0.volumen).length)?e0.volumen:null }
+    : { id:null, programa:INC.st.programa||'STRONG', nivel:null, dificultad:'MEDIA', frecuencia:3, tipo_semana:'FULL BODY', foco:[], anclas:{}, volumen:null }
+  await incVolBase(); incPintar()
+}
+function incBase(){ const niv=INC.e.nivel||incNivelSug()||'INTERMEDIO'
+  const c=INC.bases.filter(function(b){ return b.programa===INC.e.programa && (!INC.sexo||b.sexo===INC.sexo) })
+  return c.find(function(b){ return b.nivel===niv && (+b.variante||1)===1 }) || c.find(function(b){ return b.nivel===niv }) || c[0] || null }
+async function incVolBase(){
+  INC.vb={}; const b=incBase(); if(!b) return
+  const r=await sb.from('volumen_objetivos').select('grupo,mev,mav').eq('protocolo_id',b.id)
+  ;(r.data||[]).forEach(function(o){ INC.vb[String(o.grupo).toUpperCase()]={ mev:+o.mev||0, mav:o.mav==null?null:+o.mav } })
+  if (!INC.e.volumen){ INC.e.volumen={}; Object.keys(INC.vb).forEach(function(g){ INC.e.volumen[g]=INC.vb[g].mev }) }
+}
+function incEsc(p){ return INC.esc.filter(function(x){ return x.patron===p }) }
+function incEjNom(id){ const x=INC.esc.find(function(z){ return z.ejercicio_id===id }); return x&&x.ejercicios?x.ejercicios.nombre:'—' }
+function incEjNv(id){ const x=INC.esc.find(function(z){ return z.ejercicio_id===id }); return x?x.nivel:null }
+function incCands(p){ const out=[]; [1,2].forEach(function(s){ const it=INC.ev[s][p]; if (it&&it.ejercicio_id&&it.tecnica&&it.tecnica!=='NO APTO'&&!it.molestia&&!out.some(function(o){return o.ejercicio_id===it.ejercicio_id})) out.push(Object.assign({ses:s},it)) }); return out }
+function incAnclaSug(p){ const c=incCands(p); let best=null
+  c.forEach(function(it){ const sc=(it.tecnica==='BUENA'?100:0)+(INC_NV[incEjNv(it.ejercicio_id)]||0)*10+(it.ses===1?1:0); if(!best||sc>best.sc) best={sc:sc,id:it.ejercicio_id} }); return best&&best.id }
+function incNivPat(p){ let mx=0; [1,2].forEach(function(s){ const it=INC.ev[s][p]; if(it&&it.tecnica==='BUENA'&&!it.molestia) mx=Math.max(mx, INC_NV[incEjNv(it.ejercicio_id)]||0) }); return mx }
+function incNivelSug(){ const v=INC_PAT.map(incNivPat).filter(function(n){ return n>0 }).sort(); if(v.length<3) return null
+  const md=v[Math.floor(v.length/2)]; return md<=1?'BASICO':md===2?'INTERMEDIO':'AVANZADO' }
+function incChip(a,val,on,txt,extra){ return '<button type="button" class="pia__c'+(on?' on':'')+'" data-a="'+a+'" data-v="'+plEsc(val)+'"'+(extra||'')+'>'+txt+'</button>' }
+function incPintar(){
+  const e=INC.e, b=document.getElementById('incBody'); if(!b) return
+  const nom=plEsc(((F&&(F.nombre||''))+' '+((F&&F.apellido)||'')).trim()||'SOCIO')
+  let L='<div class="pia__g"><div class="inc__tabs">'+[1,2].map(function(s){ const n=Object.keys(INC.ev[s]).length; return incChip('ses',s,INC.ses===s,'EVALUACIÓN '+s+(n?' · '+n+'/6':'')) }).join('')+'</div>'
+  INC_PAT.forEach(function(p){ const it=INC.ev[INC.ses][p]||{}
+    L+='<div class="inc__p"><div class="pia__k">'+INC_PATN[p]+'</div><div class="inc__ch">'+incEsc(p).map(function(x){ return incChip('ej',p+'|'+x.ejercicio_id,it.ejercicio_id===x.ejercicio_id,plEsc(x.ejercicios?x.ejercicios.nombre:'—')+' <i>'+x.nivel+'</i>') }).join('')+'</div>'
+    if (it.ejercicio_id) L+='<div class="inc__in"><label>KG<input inputmode="decimal" data-i="kg" data-p="'+p+'" value="'+(it.kg==null?'':plEsc(it.kg))+'"></label><label>REPS<input inputmode="numeric" data-i="reps" data-p="'+p+'" value="'+(it.reps==null?'':plEsc(it.reps))+'"></label>'+
+      ['BUENA','AJUSTAR','NO APTO'].map(function(t){ return incChip('tec',p+'|'+t,it.tecnica===t,t,t==='NO APTO'?' data-w="1"':'') }).join('')+incChip('mol',p,!!it.molestia,'MOLESTIA',' data-w="1"')+'</div>'
+    L+='</div>' })
+  L+='<button type="button" class="inc__sv" data-a="guardarEv">GUARDAR EVALUACIÓN '+INC.ses+'</button></div>'
+  const sug=incNivelSug(), niv=e.nivel||sug
+  const progs=['STRONG','BURN','HEALTHY'].filter(function(p){ return INC.bases.some(function(x){ return x.programa===p&&(!INC.sexo||x.sexo===INC.sexo) }) })
+  let R='<div class="pia__g"><div class="pia__k">PROGRAMA</div>'+progs.map(function(p){ return incChip('prog',p,e.programa===p,p) }).join('')+'</div>'
+  R+='<div class="pia__g"><div class="pia__k">NIVEL'+(sug?' · SUGERIDO '+INC_NIV[sug]:' · EVALÚA AL MENOS 3 PATRONES PARA SUGERIR')+'</div>'+Object.keys(INC_NIV).map(function(n){ return incChip('niv',n,niv===n,INC_NIV[n]) }).join('')+'</div>'
+  R+='<div class="pia__g"><div class="pia__k">DIFICULTAD</div>'+['BAJA','MEDIA','ALTA'].map(function(d){ return incChip('dif',d,e.dificultad===d,d) }).join('')+'</div>'
+  R+='<div class="pia__g"><div class="pia__k">FRECUENCIA</div>'+[2,3,4,5].map(function(n){ return incChip('fr',n,+e.frecuencia===n,n+' DÍAS') }).join('')+'</div>'
+  R+='<div class="pia__g"><div class="pia__k">TIPO DE SEMANA</div>'+['FULL BODY','UPPER / LOWER','PUSH / PULL / LEGS'].map(function(t){ return incChip('tipo',t,e.tipo_semana===t,t) }).join('')+'</div>'
+  R+='<div class="pia__g"><div class="pia__k">FOCO</div>'+INC_GR.map(function(g){ return incChip('foco',g,(e.foco||[]).indexOf(g)>-1,g) }).join('')+'</div>'
+  R+='<div class="pia__g"><div class="pia__k">ANCLAS · FIJAS DESDE LA SEMANA 3</div>'
+  INC_PAT.forEach(function(p){ const c=incCands(p), sg=incAnclaSug(p), cur=e.anclas[p]||sg
+    R+='<div class="inc__an"><span>'+INC_PATN[p]+'</span><div>'+(c.length?c.map(function(it){ return incChip('ancla',p+'|'+it.ejercicio_id,cur===it.ejercicio_id,plEsc(incEjNom(it.ejercicio_id))+(it.ejercicio_id===sg?' <i>SUGERIDA</i>':'')) }).join(''):'<em>Sin candidato apto en la evaluación</em>')+'</div></div>' })
+  R+='</div><div class="pia__g"><div class="pia__k">VOLUMEN SEMANAL · SERIES POR GRUPO</div>'
+  const gs=INC_GR.filter(function(g){ return INC.vb[g]||e.volumen[g]!=null }); let tot=0
+  gs.forEach(function(g){ const v=+(e.volumen[g]||0), o=INC.vb[g]||{}, low=o.mev&&v<o.mev, hi=o.mav&&v>o.mav; tot+=v
+    R+='<div class="inc__v"><span>'+g+'</span><div class="inc__bar"><i style="width:'+Math.min(100,v/20*100)+'%" class="'+(low||hi?'w':'')+'"></i>'+(o.mev?'<u style="left:'+(o.mev/20*100)+'%"></u>':'')+(o.mav?'<u style="left:'+(Math.min(20,o.mav)/20*100)+'%"></u>':'')+'</div>'+
+      '<small>'+(o.mev?'MÍN '+o.mev:'')+(o.mav?' · MÁX '+o.mav:'')+'</small><div class="inc__st"><button type="button" data-a="vol" data-v="'+g+'|-1" aria-label="Restar serie">−</button><b>'+v+'</b><button type="button" data-a="vol" data-v="'+g+'|1" aria-label="Sumar serie">+</button></div></div>' })
+  R+='</div>'
+  const nAn=INC_PAT.filter(function(p){ return e.anclas[p]||incAnclaSug(p) }).length
+  const falta=[]; if(!niv) falta.push('NIVEL'); if(nAn<INC_PAT.length) falta.push((INC_PAT.length-nAn)+' ANCLA'+(INC_PAT.length-nAn>1?'S':''))
+  const bajo=gs.filter(function(g){ const o=INC.vb[g]||{}; return o.mev&&(+e.volumen[g]||0)<o.mev })
+  if (bajo.length) falta.push(bajo.join(', ')+' BAJO EL MÍNIMO')
+  b.innerHTML='<div class="pia__hd"><small>INICIAR CICLO · '+nom+(INC.st.activo?' · HOY '+plEsc(INC.st.programa||'')+' CICLO '+(INC.st.ciclo||'')+' SEM '+(INC.st.semana||''):' · SIN PROGRAMA ACTIVO')+'</small><h2><b>EVALUACIÓN</b><span>Y ESTRATEGIA</span></h2></div>'+
+    '<div class="pia__grid inc__grid"><div class="pia__cfg">'+L+'</div><div class="pia__out">'+R+'</div></div>'+
+    '<div class="inc__f"><div class="inc__sum">'+(niv?INC_NIV[niv]:'NIVEL —')+' · '+e.frecuencia+' DÍAS · '+plEsc(e.tipo_semana)+' · '+nAn+'/6 ANCLAS · '+tot+' SERIES'+(falta.length?'<em>FALTA: '+plEsc(falta.join(' · '))+'</em>':'')+'</div>'+
+    '<button type="button" class="inc__b2" data-a="guardarEst">GUARDAR ESTRATEGIA</button><button type="button" class="inc__b1" data-a="asignar">ASIGNAR BASE →</button></div>'
+}
+function incClick(ev){ const t=ev.target.closest('[data-a]'); if(!t) return
+  const a=t.dataset.a, v=t.dataset.v||'', e=INC.e, it=function(p){ return INC.ev[INC.ses][p]=INC.ev[INC.ses][p]||{patron:p} }
+  if (a==='ses') INC.ses=+v
+  else if (a==='ej'){ const pp=v.split('|'); const x=it(pp[0]); if(x.ejercicio_id!==pp[1]){ x.ejercicio_id=pp[1]; x.nombre=incEjNom(pp[1]); x.kg=null; x.reps=null; x.tecnica=null; x.molestia=false } }
+  else if (a==='tec'){ const pp=v.split('|'); it(pp[0]).tecnica=pp[1] }
+  else if (a==='mol'){ const x=it(v); x.molestia=!x.molestia }
+  else if (a==='prog'){ e.programa=v; e.volumen=null; incVolBase().then(incPintar); return }
+  else if (a==='niv'){ e.nivel=v; e.volumen=null; incVolBase().then(incPintar); return }
+  else if (a==='dif') e.dificultad=v
+  else if (a==='fr') e.frecuencia=+v
+  else if (a==='tipo') e.tipo_semana=v
+  else if (a==='foco'){ const f=e.foco||[], i=f.indexOf(v); if(i>-1) f.splice(i,1); else f.push(v); e.foco=f }
+  else if (a==='ancla'){ const pp=v.split('|'); e.anclas[pp[0]]=pp[1] }
+  else if (a==='vol'){ const pp=v.split('|'); e.volumen[pp[0]]=Math.max(0,Math.min(30,(+e.volumen[pp[0]]||0)+(+pp[1]))) }
+  else if (a==='guardarEv'){ incGuardarEv(); return }
+  else if (a==='guardarEst'){ incGuardarEst().then(function(ok){ if(ok) toast('Estrategia guardada ✓') }); return }
+  else if (a==='asignar'){ incAsignar(); return }
+  else return
+  const sc=document.querySelector('#incBody .pia__cfg'), so=document.querySelector('#incBody .pia__out'), y1=sc&&sc.scrollTop, y2=so&&so.scrollTop
+  incPintar(); const a1=document.querySelector('#incBody .pia__cfg'), a2=document.querySelector('#incBody .pia__out'); if(a1) a1.scrollTop=y1; if(a2) a2.scrollTop=y2
+}
+function incInput(ev){ const t=ev.target; if(!t.dataset||!t.dataset.i) return; const x=INC.ev[INC.ses][t.dataset.p]; if(!x) return
+  const n=parseFloat(String(t.value).replace(',','.')); x[t.dataset.i]=isNaN(n)?null:n }
+async function incGuardarEv(){ if(INC.run) return; INC.run=true
+  const items=INC_PAT.map(function(p){ return INC.ev[INC.ses][p] }).filter(function(x){ return x&&x.ejercicio_id })
+  const r=await sb.from('evaluaciones_ingreso').upsert({ socio_id:INC.id, sesion:INC.ses, items:items, updated_at:new Date().toISOString() },{ onConflict:'socio_id,sesion' })
+  INC.run=false; if(r.error){ toast('No se pudo guardar: '+r.error.message); return }
+  toast('Evaluación '+INC.ses+' guardada ✓'); incPintar() }
+async function incGuardarEst(){ if(INC.run) return false; INC.run=true
+  const e=INC.e, an={}; INC_PAT.forEach(function(p){ const id=e.anclas[p]||incAnclaSug(p); if(id) an[p]=id })
+  const row={ socio_id:INC.id, programa:e.programa, nivel:e.nivel||incNivelSug(), dificultad:e.dificultad, frecuencia:e.frecuencia, tipo_semana:e.tipo_semana, foco:e.foco||[], anclas:an, volumen:e.volumen||{}, updated_at:new Date().toISOString() }
+  const r = e.id ? await sb.from('estrategias_ciclo').update(row).eq('id',e.id).select('id').single() : await sb.from('estrategias_ciclo').insert(row).select('id').single()
+  INC.run=false; if(r.error){ toast('No se pudo guardar: '+r.error.message); return false }
+  e.id=r.data.id; e.anclas=an; return true }
+async function incAsignar(){ const e=INC.e, niv=e.nivel||incNivelSug()
+  if (!niv){ toast('Define el nivel antes de asignar la base'); return }
+  const ok=await incGuardarEst(); if(!ok) return
+  incCerrar(); gpAbrir({ programa:e.programa, nivel:niv }) }
+
 let GP={ st:null, prog:null, niv:null, run:false, bases:[] }
 const GP_NIV={ BASICO:'BÁSICO', INTERMEDIO:'INTERMEDIO', AVANZADO:'AVANZADO', STD:'ESTÁNDAR' }
 function gpCerrar(){ document.getElementById('mGP').style.display='none' }
-async function gpAbrir(){ GP.sem=null
+async function gpAbrir(pre){ GP.sem=null
   if (!F) return; const id=F.id
   document.getElementById('mGP').style.display='flex'; document.getElementById('gpBody').innerHTML=kLd('Cargando')
   const [re, rb] = await Promise.all([ sb.rpc('koach_programa_estado',{p_socio:id}), sb.from('protocolos').select('id,programa,nivel,sexo,variante,ciclo_semanas').is('socio_id',null).neq('estado','biblioteca').neq('estado','extras_personales').neq('estado','demo') ])
@@ -11150,6 +11309,7 @@ async function gpAbrir(){ GP.sem=null
   GP.st=re.data||{}; GP.bases=rb.data||[]
   const sexo = GP.st.sexo || (F.sexo) || (F.sex) || null
   GP.sexo = sexo; GP.prog = GP.st.programa || 'STRONG'; GP.niv = GP.st.nivel || 'BASICO'; GP.var = 1
+  if (pre && pre.programa){ GP.prog=pre.programa; if (pre.nivel) GP.niv=pre.nivel }   // c369 · viene de INICIAR CICLO (estrategia)
   gpPintar()
 }
 /* c203 · variantes de base: varias plantillas por programa+nivel+sexo (variante 1, 2, …) */
