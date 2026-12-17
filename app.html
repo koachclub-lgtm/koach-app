@@ -1911,7 +1911,7 @@ html:has(#vSesion.esf.on),html:has(#vSesion.esf.on) body{background:#C9CBCE url(
 <script src="/domain/program-catalog.js"></script>
 <script src="/domain/koach-composicion.js"></script>
 <script src="/domain/koach-nutricion-vista.js"></script>
-<script src="/domain/koach-shop.js?v=9"></script>
+<script src="/domain/koach-shop.js?v=10"></script>
 <script src="/domain/koach-diagnostico.js"></script>
 <script src="/domain/koach-escaner.js"></script>
 <script src="/domain/koach-equivalencias.js"></script>
@@ -8889,7 +8889,7 @@ function bkCintas(){ const o=document.getElementById('oBloque'); if(!o) return; 
   o.appendChild(el); try{ kHaptic([18,40,18]); KSFX.play('appear',0,.7) }catch(_){}
   setTimeout(function(){ el.remove() }, 3300) }
 function bkFinBloque(b){ const o=document.getElementById('oBloque'); if(!o||!b) return
-  { setTimeout(function(){ BK.cap=null; bkCerrar() }, 450); return }   // c306 · bloque listo → vuelve SIEMPRE a la rutina (antes saltaba directo al siguiente bloque y confundía); el siguiente se inicia desde ahí
+  { setTimeout(function(){ BK.cap=null; bkCerrar(); try{ if (window.KSHOP && (S._bfs||[]).filter(bloqueCompleto).length===1) setTimeout(function(){ KSHOP.popupPostBloque() },900) }catch(_){} }, 450); return }   // c306 · bloque listo → vuelve SIEMPRE a la rutina (antes saltaba directo al siguiente bloque y confundía); el siguiente se inicia desde ahí
   const bfs=S._bfs||[], kg=bkKgBloque(b); let kgHoy=0, sh=0, stt=0; bfs.forEach(x=>{ kgHoy+=bkKgBloque(x); sh+=bkSetsHechos(x); stt+=(x.sets||0) }); const st=[sh,stt]
   const prim=bkPrimerPendiente(bfs), ult=prim<0, nomV=(b.etiqueta?b.etiqueta.toUpperCase():bkNom(b,BK.bi))
   const el=document.createElement('div'); el.className='bk__fin'; el.setAttribute('role','status'); el.setAttribute('aria-live','polite')

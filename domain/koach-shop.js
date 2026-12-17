@@ -26,6 +26,20 @@
     if (document.getElementById('kshCss')) return
     const st = document.createElement('style'); st.id = 'kshCss'
     st.textContent = `
+.kshPop{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .25s}
+.kshPop.on{opacity:1}
+.kshPop__c{width:100%;max-width:520px;margin:0 10px calc(10px + env(safe-area-inset-bottom));background:#121212;border:1px solid #434649;border-radius:22px;padding:20px 18px 16px;transform:translateY(24px);transition:transform .3s cubic-bezier(.2,.8,.2,1);color:#fff}
+.kshPop.on .kshPop__c{transform:none}
+.kshPop__k{font:700 10px/1.2 'Space Mono',monospace;letter-spacing:.16em;color:#979C9F;text-transform:uppercase}
+.kshPop__t{margin:10px 0 0;font:800 26px/1.05 'Archivo',system-ui,sans-serif;letter-spacing:-.01em;color:#fff}
+.kshPop__t span{display:block;font-weight:300;color:#979C9F}
+.kshPop__p{margin:12px 0 0;font:400 14px/1.45 system-ui,sans-serif;color:#D4D5D7}
+.kshPop__r{display:flex;gap:8px;margin:14px 0 0}
+.kshPop__r button{flex:1;aspect-ratio:1;border:0;padding:0;border-radius:14px;background:linear-gradient(160deg,#FAFAFA 0%,#D7DADD 100%);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.kshPop__r img{width:84%;height:84%;object-fit:contain;mix-blend-mode:multiply;pointer-events:none}
+.kshPop__go{margin:14px 0 0;width:100%;height:52px;border:0;border-radius:14px;background:#E3E3E3;color:#121212;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font:700 11px/1 'Space Mono',monospace;letter-spacing:.14em;cursor:pointer}
+.kshPop__go svg{width:20px;height:20px;stroke:#121212;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kshPop__no{display:block;margin:6px auto 0;border:0;background:none;padding:12px 16px;font:700 10px/1 'Space Mono',monospace;letter-spacing:.16em;color:#6F7377;cursor:pointer}
 .kshHm{margin:0 0 var(--k2-s4,14px)}
 .kshHm__h{display:flex;justify-content:space-between;align-items:center;margin:0 4px 10px;font:700 10px/1.2 'Space Mono',monospace;letter-spacing:.16em;color:#434649;text-transform:uppercase}
 .kshHm__h button{border:0;background:none;padding:6px 0;font:inherit;letter-spacing:inherit;color:#111;text-transform:inherit}
@@ -356,6 +370,35 @@
       '<div class="kshHm__r">' + ps.map(p => '<button type="button" class="kshHm__p" onclick="KSHOP.ficha(\'' + p.id + '\')" aria-label="' + esc(p.nombre) + '"><img src="' + esc(p.imagen) + '" alt="" loading="lazy"></button>').join('') +
       '<button type="button" class="kshHm__v" onclick="' + irShop + '"><span>VER<br>SHOP</span>' + ICO.bag + '</button></div></section>'
   }
+  /** Pop-up tras terminar el primer bloque: invita a armar el stack. Máx. 1 vez al día; "AHORA NO" lo calla 3 días; una compra pagada lo apaga. */
+  async function popupPostBloque(){
+    try{
+      const L = k => { try{ return localStorage.getItem(k) }catch(_){ return null } }, W = (k, v) => { try{ localStorage.setItem(k, v) }catch(_){} }
+      const hoy = new Date().toISOString().slice(0, 10), dias = d => d ? (new Date(hoy) - new Date(d)) / 864e5 : 99
+      if (L('k_shop_pop_off') || dias(L('k_shop_pop_ult')) < 1 || dias(L('k_shop_pop_no')) < 3 || document.querySelector('.kshPop')) return
+      if (!SH._init) await init()
+      if (!SH.beta || !SH.cargado) return
+      const pick = (re) => (SH.cat || []).find(p => p && p.imagen && re.test(p.nombre || ''))
+      let ps = [pick(/whey/i), pick(/creatina/i), pick(/barra/i)].filter(Boolean)
+      ps = ps.filter((p, i) => ps.indexOf(p) === i)
+      if (ps.length < 3) (SH.cat || []).filter(p => p && p.imagen && !ps.includes(p)).slice(0, 3 - ps.length).forEach(p => ps.push(p))
+      if (!ps.length) return
+      try{ const { data } = await sb.rpc('shop_mis_pedidos'); if ((data || []).some(o => o.pagado)){ W('k_shop_pop_off', '1'); return } }catch(_){}
+      W('k_shop_pop_ult', hoy); css()
+      const el = document.createElement('div'); el.className = 'kshPop'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Shop de suplementos')
+      el.innerHTML = '<div class="kshPop__c"><div class="kshPop__k">BLOQUE 1 · COMPLETO</div><h2 class="kshPop__t">ARMA TU STACK<span>PARA RENDIR MÁS</span></h2>' +
+        '<p class="kshPop__p">Recuerda que para mejorar tu rendimiento entras al Shop y armas tu stack de suplementos para tu nutrición.</p>' +
+        '<div class="kshPop__r">' + ps.map(p => '<button type="button" data-id="' + esc(p.id) + '" aria-label="' + esc(p.nombre) + '"><img src="' + esc(p.imagen) + '" alt=""></button>').join('') + '</div>' +
+        '<button type="button" class="kshPop__go"><span>VER EL SHOP</span>' + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>' +
+        '<button type="button" class="kshPop__no">AHORA NO</button></div>'
+      const cerrar = () => { el.classList.remove('on'); setTimeout(() => el.remove(), 300) }
+      el.querySelector('.kshPop__no').onclick = () => { W('k_shop_pop_no', hoy); cerrar() }
+      el.onclick = e => { if (e.target === el){ W('k_shop_pop_no', hoy); cerrar() } }
+      el.querySelector('.kshPop__go').onclick = () => { cerrar(); snd('menu'); try{ tab('vNutri'); setTimeout(() => nuPane('shop'), 120) }catch(_){} }
+      el.querySelectorAll('.kshPop__r button').forEach(b => { b.onclick = () => { cerrar(); try{ tab('vNutri'); setTimeout(() => { nuPane('shop'); ficha(b.dataset.id) }, 150) }catch(_){} } })
+      document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('on')); snd('appear')
+    }catch(_){}
+  }
   function pintarHome(){ const el = document.getElementById('kshHm'); if (el) el.outerHTML = homeHTML() }
 
   async function init(){
@@ -374,7 +417,7 @@
   document.addEventListener('click', () => setTimeout(pintarBarra, 0), true)
 
   window.KSHOP = {
-    init, homeHTML, pintarHome, pintar, pintarBarra, ficha, agregar, carro, compras, cerrar, pagar, cobrar, retorno, cantCarro,
+    init, homeHTML, pintarHome, popupPostBloque, pintar, pintarBarra, ficha, agregar, carro, compras, cerrar, pagar, cobrar, retorno, cantCarro,
     filtrar: c => { SH.filtro = c; snd('menu'); pintar() },
     variante: v => { F.v = v; snd('menu'); pintarFicha() },
     cant: d => { F.q = Math.max(1, Math.min(20, F.q + d)); pintarFicha() },
