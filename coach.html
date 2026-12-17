@@ -11127,7 +11127,7 @@ function fPintarCtx(id){
   const el=document.getElementById('fCtx'); if(!el) return
   const x=ctxEnt(id)
   if (!C.asig[id]){ el.innerHTML='<div class="kc"><div class="kcOp"><div class="kcK">ENTRENAMIENTO</div><b class="kcNo">SIN PROGRAMA ACTIVO</b>'+
-    '<div class="kcBtns"><button class="eBtn eBtn--ink" onclick="gpAbrir()">ASIGNAR PROGRAMA</button></div></div></div>'; return }
+    '<div class="kcBtns"><button class="eBtn eBtn--ink" onclick="incAbrir()">INICIAR CICLO · EVALUAR</button><button class="eBtn" onclick="gpAbrir()">ASIGNAR PROGRAMA</button></div></div></div>'; return }   // c370 · socio nuevo: primero evaluación y estrategia
   const so=(C.socios||[]).find(function(s){return s.id===id})||{}, a=C.asig[id]||{}, pr=a.protocolos||{}
   const chip=function(k,v){ return '<span class="kcChip"><small>'+k+'</small><b>'+v+'</b></span>' }
   const url=x&&x.abrir?urlRutina(id):urlPlan(id)
