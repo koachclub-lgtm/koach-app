@@ -1556,7 +1556,7 @@ html[data-rol="recepcion"] .fPlanBtn, html[data-rol="nutricionista"] .fPlanBtn{d
 .inc__sum{flex:1;font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;color:#F4F3F0;text-transform:uppercase}
 .inc__sum em{display:block;font-style:normal;color:#FF4200;margin-top:3px}
 .inc__b1,.inc__b2{border-radius:999px;padding:13px 18px;font-family:var(--font-mono);letter-spacing:.12em;cursor:pointer;white-space:nowrap}
-.inc__b1{background:#F4F3F0;color:#000;border:1px solid #F4F3F0}.inc__b2{background:transparent;color:#F4F3F0;border:1px solid rgba(244,243,240,.5)}
+.inc__b1{background:#F4F3F0;color:#000;border:1px solid #F4F3F0}.inc__b3{background:transparent;border:0;color:#979C9F;font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;cursor:pointer;padding:13px 6px;text-decoration:underline}.inc__b2{background:transparent;color:#F4F3F0;border:1px solid rgba(244,243,240,.5)}
 @media (max-width:860px){.mPia .inc__grid{grid-template-columns:1fr;overflow-y:auto}.mPia .inc__grid .pia__cfg,.mPia .inc__grid .pia__out{overflow:visible;border-right:0}.inc__f{flex-wrap:wrap}.inc__sum{flex-basis:100%}.inc__b1,.inc__b2{flex:1}.inc__v{grid-template-columns:84px minmax(0,1fr) 80px}.inc__v small{display:none}}
 /* c364 · PLANIFICADOR IA a pantalla completa con el diseño actual del dashboard: negro→grafito, título en dos pesos,
    etiquetas Space Mono en mayúsculas, tarjetas con borde fino. Izquierda: qué cambiar · derecha: situación actual / propuesta */
@@ -11256,7 +11256,7 @@ function incPintar(){
   b.innerHTML='<div class="pia__hd"><small>INICIAR CICLO · '+nom+(INC.st.activo?' · HOY '+plEsc(INC.st.programa||'')+' CICLO '+(INC.st.ciclo||'')+' SEM '+(INC.st.semana||''):' · SIN PROGRAMA ACTIVO')+'</small><h2><b>EVALUACIÓN</b><span>Y ESTRATEGIA</span></h2></div>'+
     '<div class="pia__grid inc__grid"><div class="pia__cfg">'+L+'</div><div class="pia__out">'+R+'</div></div>'+
     '<div class="inc__f"><div class="inc__sum">'+(niv?INC_NIV[niv]:'NIVEL —')+' · '+e.frecuencia+' DÍAS · '+plEsc(e.tipo_semana)+' · '+nAn+'/6 ANCLAS · '+tot+' SERIES'+(falta.length?'<em>FALTA: '+plEsc(falta.join(' · '))+'</em>':'')+'</div>'+
-    '<button type="button" class="inc__b2" data-a="guardarEst">GUARDAR ESTRATEGIA</button><button type="button" class="inc__b1" data-a="asignar">ASIGNAR BASE →</button></div>'
+    (Object.keys(INC.ev[1]).length||Object.keys(INC.ev[2]).length?'':'<button type="button" class="inc__b3" data-a="omitir">OMITIR EVALUACIÓN</button>')+'<button type="button" class="inc__b2" data-a="guardarEst">GUARDAR ESTRATEGIA</button><button type="button" class="inc__b1" data-a="asignar">ASIGNAR BASE →</button></div>'
 }
 function incClick(ev){ const t=ev.target.closest('[data-a]'); if(!t) return
   const a=t.dataset.a, v=t.dataset.v||'', e=INC.e, it=function(p){ return INC.ev[INC.ses][p]=INC.ev[INC.ses][p]||{patron:p} }
@@ -11275,6 +11275,7 @@ function incClick(ev){ const t=ev.target.closest('[data-a]'); if(!t) return
   else if (a==='guardarEv'){ incGuardarEv(); return }
   else if (a==='guardarEst'){ incGuardarEst().then(function(ok){ if(ok) toast('Estrategia guardada ✓') }); return }
   else if (a==='asignar'){ incAsignar(); return }
+  else if (a==='omitir'){ incCerrar(); gpAbrir({ skip:true }); return }
   else return
   const sc=document.querySelector('#incBody .pia__cfg'), so=document.querySelector('#incBody .pia__out'), y1=sc&&sc.scrollTop, y2=so&&so.scrollTop
   incPintar(); const a1=document.querySelector('#incBody .pia__cfg'), a2=document.querySelector('#incBody .pia__out'); if(a1) a1.scrollTop=y1; if(a2) a2.scrollTop=y2
@@ -11302,6 +11303,10 @@ const GP_NIV={ BASICO:'BÁSICO', INTERMEDIO:'INTERMEDIO', AVANZADO:'AVANZADO', S
 function gpCerrar(){ document.getElementById('mGP').style.display='none' }
 async function gpAbrir(pre){ GP.sem=null
   if (!F) return; const id=F.id
+  // c371 · socio nuevo (sin programa o sin entrenamientos) y sin evaluación de ingreso: primero el panel de evaluación, después se construye el plan
+  if (!pre){ try{ const [rq, rv] = await Promise.all([ sb.rpc('koach_programa_estado',{p_socio:id}), sb.from('evaluaciones_ingreso').select('id',{count:'exact',head:true}).eq('socio_id',id) ])
+    const st0=(rq&&rq.data)||{}
+    if (!rq.error && !rv.error && !rv.count && (!st0.activo || !st0.tiene_ejecucion)){ if(!F||F.id!==id) return; incAbrir(); toast('Primero la evaluación de ingreso'); return } }catch(_e){} }
   document.getElementById('mGP').style.display='flex'; document.getElementById('gpBody').innerHTML=kLd('Cargando')
   const [re, rb] = await Promise.all([ sb.rpc('koach_programa_estado',{p_socio:id}), sb.from('protocolos').select('id,programa,nivel,sexo,variante,ciclo_semanas').is('socio_id',null).neq('estado','biblioteca').neq('estado','extras_personales').neq('estado','demo') ])
   if (!F || F.id!==id) return
