@@ -1558,7 +1558,7 @@ html[data-rol="recepcion"] .fPlanBtn, html[data-rol="nutricionista"] .fPlanBtn{d
 .inc__b1,.inc__b2{border-radius:999px;padding:13px 18px;font-family:var(--font-mono);letter-spacing:.12em;cursor:pointer;white-space:nowrap}
 .inc__b1{background:#F4F3F0;color:#000;border:1px solid #F4F3F0}.inc__tb{width:100%;border-radius:999px;padding:13px;background:#F4F3F0;color:#000;border:1px solid #F4F3F0;font-family:var(--font-mono);letter-spacing:.12em;cursor:pointer}.inc__tb.warn{background:#FF4200;border-color:#FF4200;color:#fff}
 .inc__tn{font-size:12px;color:#979C9F;margin:6px 0 24px}
-.inc__tst{border:1px solid rgba(244,243,240,.3);border-radius:14px;padding:12px 14px;margin-bottom:24px;display:flex;flex-direction:column;gap:4px}.inc__tst b{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em}.inc__tst span{font-size:13px;color:#979C9F}
+.inc__tst{border:1px solid rgba(244,243,240,.3);border-radius:14px;padding:10px 14px;margin-bottom:24px;display:flex;flex-direction:column;gap:4px}.inc__tst b{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em}.inc__tst span{font-size:13px;color:#979C9F}
 .inc__app{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.12em;color:#0B0B0C;background:#C9CCCE;border-radius:4px;padding:3px 6px}
 .inc__fz{display:flex;gap:6px;margin-top:10px}.inc__nt{font-size:12.5px;color:#979C9F;margin:0 0 6px}.inc__b1.warn{background:#FF4200;border-color:#FF4200;color:#fff}
 .inc__b3{background:transparent;border:0;color:#979C9F;font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;cursor:pointer;padding:13px 6px;text-decoration:underline}.inc__b2{background:transparent;color:#F4F3F0;border:1px solid rgba(244,243,240,.5)}
@@ -11243,18 +11243,18 @@ function incHd(nom){ const d=INC.fase==='dir'
     '<div class="inc__fz">'+incChip('fase','dir',d,'1 · DIRECCIÓN')+incChip('fase','conc',!d,'2 · CONCLUSIONES')+'</div></div>' }
 function incPintarDir(nom){
   const e=INC.e, b=document.getElementById('incBody')
-  let L='<div class="pia__g"><div class="pia__k">EJERCICIOS DEL TEST · UNO POR PATRÓN</div><p class="inc__nt">Elige lo que va a probar según lo que viste en la clase de prueba. Si no eliges, el test usa la variante BASE.</p>'
+  let L='<div class="pia__g"><div class="pia__k">EJERCICIOS DEL TEST</div><p class="inc__nt">Uno por patrón, según lo que viste en la clase de prueba; si no eliges, va la variante BASE.</p>'
   INC_PAT.forEach(function(p){ const it=INC.ev[1][p]||{}
     L+='<div class="inc__p"><div class="pia__k">'+INC_PATN[p]+'</div><div class="inc__ch">'+incEsc(p).map(function(x){ return incChip('ej',p+'|'+x.ejercicio_id,it.ejercicio_id===x.ejercicio_id,plEsc(x.ejercicios?x.ejercicios.nombre:'—')+' <i>'+x.nivel+'</i>') }).join('')+'</div></div>' })
   const hecho = INC.tx ? INC.tx.estado==='usada' : (INC.test && INC.st.tiene_ejecucion)
-  if (INC.test || INC.tx) L+='<div class="inc__tst"><b>'+(hecho?'TEST DE INGRESO HECHO':'TEST DE INGRESO ACTIVO EN SU APP'+(INC.tx?' · COMO SESIÓN EXTRA':''))+'</b><span>'+(hecho?'Pasa a CONCLUSIONES para revisar sus kilos y definir el plan.':'Cuando lo registre, sus kilos aparecen en CONCLUSIONES.'+(INC.tx?' Su ciclo actual no se toca.':''))+'</span></div>'
-  else if (INC.st.tiene_ejecucion) L+='<div class="inc__tst"><b>SOCIO CON HISTORIAL</b><span>El test se agrega como sesión EXTRA: su ciclo actual sigue igual. Al terminar, asignas el ciclo nuevo desde CONCLUSIONES.</span></div>'
+  if (INC.test || INC.tx) L+='<div class="inc__tst"><span>'+(hecho?'Ya hizo el test de ingreso: revisa sus kilos en Conclusiones y define el plan.':'El test de ingreso está activo en su app'+(INC.tx?' como sesión extra, sin tocar su ciclo':'')+'; sus kilos aparecen en Conclusiones cuando lo registre.')+'</span></div>'
+  else if (INC.st.tiene_ejecucion) L+='<div class="inc__tst"><span>Como ya tiene historial, el test entra como sesión extra y su ciclo actual no cambia.</span></div>'
   L+='</div>'
   const progs=['STRONG','BURN','HEALTHY'].filter(function(p){ return INC.bases.some(function(x){ return x.programa===p&&(!INC.sexo||x.sexo===INC.sexo) }) })
   let R='<div class="pia__g"><div class="pia__k">PROGRAMA</div>'+progs.map(function(p){ return incChip('prog',p,e.programa===p,p) }).join('')+'</div>'
   R+='<div class="pia__g"><div class="pia__k">FRECUENCIA DISPONIBLE</div>'+[2,3,4,5].map(function(n){ return incChip('fr',n,+e.frecuencia===n,n+' DÍAS') }).join('')+'</div>'
   R+='<div class="pia__g"><div class="pia__k">OBJETIVO · FOCO</div>'+INC_GR.map(function(g){ return incChip('foco',g,(e.foco||[]).indexOf(g)>-1,g) }).join('')+'</div>'
-  R+='<div class="inc__tst" style="margin-top:18px"><b>DESPUÉS DEL TEST</b><span>Nivel, dificultad, tipo de semana, anclas y volumen se definen en CONCLUSIONES, con lo que veas en el socio y sus kilos registrados.</span></div>'
+  R+='<div class="inc__tst" style="margin-top:18px"><span>Nivel, dificultad, tipo de semana, anclas y volumen se definen después del test, en Conclusiones.</span></div>'
   let main=''
   if (INC.test || INC.tx) main='<button type="button" class="inc__b1" data-a="fase" data-v="conc">CONCLUSIONES →</button>'
   else main='<button type="button" class="inc__b1'+(INC.conf?' warn':'')+'" data-a="test">'+(INC.conf?'CONFIRMAR · SE QUITA SU PLAN SIN ENTRENAR':'ACTIVAR TEST EN SU APP →')+'</button>'
@@ -11274,7 +11274,7 @@ function incPintar(){
       ['BUENA','AJUSTAR','NO APTO'].map(function(t){ return incChip('tec',p+'|'+t,it.tecnica===t,t,t==='NO APTO'?' data-w="1"':'') }).join('')+incChip('mol',p,!!it.molestia,'MOLESTIA',' data-w="1"')+'</div>'
     L+='</div>' })
   L+='<button type="button" class="inc__sv" data-a="guardarEv">GUARDAR EVALUACIÓN '+INC.ses+'</button>'
-  if (INC.test) L+='<div class="inc__tst"><b>'+(INC.st.tiene_ejecucion?'TEST DE INGRESO HECHO':'TEST DE INGRESO ACTIVO EN SU APP')+'</b><span>'+(INC.st.tiene_ejecucion?'Los kilos y repeticiones que registró ya están en la evaluación. Marca técnica y molestia, define la estrategia y asigna la base.':'Una sola sesión con los ejercicios de la evaluación. Cuando la registre, sus kilos aparecen aquí.')+'</span></div>'
+  if (INC.test) L+='<div class="inc__tst"><span>'+(INC.st.tiene_ejecucion?'Sus kilos del test ya están cargados: marca técnica y molestia, define la estrategia y asigna la base.':'El test está activo en su app; sus kilos aparecen aquí cuando lo registre.')+'</span></div>'
   else if (false) L+='<button type="button" class="inc__tb'+(INC.conf?' warn':'')+'" data-a="test">'+(INC.conf?'CONFIRMAR · SE QUITA SU PLAN SIN ENTRENAR':'ACTIVAR TEST DE INGRESO EN SU APP')+'</button><div class="inc__tn">Una sola sesión con los ejercicios de esta evaluación, antes de construir la primera semana.</div>'
   L+='</div>'
   const sug=incNivelSug(), niv=e.nivel||sug
