@@ -1240,6 +1240,13 @@ html.nu-hoja{overflow:hidden}
 .nuTk__ls>li{border-radius:14px;background:linear-gradient(180deg,#FFFFFF,#F2F2F0);border:1px solid rgba(18,18,18,.07);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 4px 10px rgba(18,18,18,.05);padding:0 10px}
 .nuTk__ls>li.ok{background:linear-gradient(180deg,#E3E4E3,#D7D8D6);border-color:rgba(43,179,192,.35)}
 .nuTk__ls>li.ab{background:#FFFFFF;border-color:rgba(18,18,18,.18)}
+.nuTk__ls>li.g1{background:linear-gradient(180deg,#FBFBFA,#F1F1F0)}
+.nuTk__ls>li.g2{background:linear-gradient(180deg,#EFEFEE,#E4E4E3)}
+.nuTk__ls>li.g3{background:linear-gradient(180deg,#E3E3E2,#D7D8D8)}
+.nuTk__ls>li.g4{background:linear-gradient(180deg,#D8D9D9,#CBCCCD)}
+.nuTk__ls>li.ok{border-color:rgba(18,18,18,.55)}
+.nuTk__ls>li.ab{background:#FFFFFF}
+.nuTk__ln .nuTk__mx{margin-top:4px;font:700 9px var(--nM);letter-spacing:.08em;color:var(--nG3)}
 .nuTk__ls>li>button{min-height:54px;padding:6px 0}
 .nuTk__ls .nuP{width:34px;height:34px}
 .nuTk__ls>li>button{grid-template-columns:34px auto minmax(12px,1fr) auto 14px;gap:10px}
@@ -10376,8 +10383,9 @@ function pintarNuHoy(){
   const ad = W.adherencia!=null ? W.adherencia : null
   const lineas=com.map((m,i)=>{ const num=i+1, r=H.porNum[num], e=r&&r.estado, ab=NU.abierta===num
     const val = r ? (r.kcal?n0(r.kcal):'≈ '+n0(MC.kcal))+' KCAL' : n0(MC.kcal)+' KCAL'
-    let li='<li class="'+(e?(e==='cheat'?'ch':'ok'):'')+(ab?' ab':'')+'"><button type="button" onclick="nuToggle('+num+')" aria-expanded="'+ab+'" aria-controls="nuDd'+num+'">'+NU_PLATO(num,e)+
-      '<span class="nuTk__ln"><b>COMIDA '+num+'</b><small>'+plEscA(m.hora||'')+(e==='cheat'?' · CHEAT MEAL':e?' · REGISTRADA':'')+'</small></span><i class="nuTk__dt"></i><span class="nuTk__kc">'+val+'</span><i class="nuTk__cv" aria-hidden="true"></i></button>'
+    const MX=[r&&r.proteina_g!=null?r.proteina_g:MC.proteina_g, r&&r.carbohidrato_g!=null?r.carbohidrato_g:MC.carbohidrato_g, r&&r.grasa_g!=null?r.grasa_g:MC.grasa_g]
+    let li='<li class="g'+Math.min(num,4)+(e?(e==='cheat'?' ch':' ok'):'')+(ab?' ab':'')+'"><button type="button" onclick="nuToggle('+num+')" aria-expanded="'+ab+'" aria-controls="nuDd'+num+'">'+NU_PLATO(num,e)+
+      '<span class="nuTk__ln"><b>COMIDA '+num+'</b><small>'+plEscA(m.hora||'')+(e==='cheat'?' · CHEAT MEAL':e?' · REGISTRADA':'')+'</small><small class="nuTk__mx">P '+n0(MX[0])+' · C '+n0(MX[1])+' · G '+n0(MX[2])+'</small></span><i class="nuTk__dt"></i><span class="nuTk__kc">'+val+'</span><i class="nuTk__cv" aria-hidden="true"></i></button>'
     if (ab){ const op=Math.min((NU.op&&NU.op[num])||0, m.opciones.length-1), o=m.opciones[op]
       const P=[['P',r&&r.proteina_g!=null?r.proteina_g:MC.proteina_g],['C',r&&r.carbohidrato_g!=null?r.carbohidrato_g:MC.carbohidrato_g],['G',r&&r.grasa_g!=null?r.grasa_g:MC.grasa_g]]
       li+='<div class="nuDd" id="nuDd'+num+'"><div class="nuDd__d"><span>'+(r&&r.kcal?'REGISTRADO':'META')+' <b>'+(r&&r.kcal?n0(r.kcal):'≈ '+n0(MC.kcal))+'</b> KCAL</span>'+P.map(([l,v])=>'<span>'+l+' <b>'+n0(v)+'</b> G</span>').join('')+'</div>'+
