@@ -1530,7 +1530,7 @@ html[data-rol="recepcion"] .fPlanBtn, html[data-rol="nutricionista"] .fPlanBtn{d
 .pia__e{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0;border-top:1px solid #F1EFEB}.pia__e:first-of-type{border-top:0}
 .pia__e span{font-family:var(--font-mono);font-size:11px;color:#5E5D59;white-space:nowrap}
 /* c369 · INICIAR CICLO · evaluación y estrategia */
-.inc{display:flex;flex-direction:column;height:100%;min-height:0}
+.inc{display:flex;flex-direction:column;height:100%;min-height:0;position:relative}
 .mPia .inc__grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .inc__tabs{display:flex;gap:6px;margin-bottom:6px}
 .inc__p{border-top:1px solid rgba(244,243,240,.12);padding:10px 0 8px}
@@ -1566,6 +1566,13 @@ html[data-rol="recepcion"] .fPlanBtn, html[data-rol="nutricionista"] .fPlanBtn{d
 .inc__dia{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px 14px;border-radius:12px;border:1px solid rgba(244,243,240,.28);background:#26282B;color:#F4F3F0;text-align:left;cursor:pointer}
 .inc__dia small{font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;color:#979C9F}.inc__dia b{font-family:var(--font-mono);font-size:13px;letter-spacing:.08em;font-weight:500}
 .inc__fq{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.12em;color:#979C9F}.inc__fq .w{color:#FF4200}
+.inc__ov{position:absolute;inset:0;background:rgba(10,11,12,.72);display:flex;align-items:center;justify-content:center;z-index:5;padding:20px}
+.inc__ovc{width:min(640px,100%);background:#2E3034;border:1px solid rgba(244,243,240,.3);border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:12px}
+.inc__ovc small{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;color:#C3C7CA}.inc__ovc h3{margin:0 0 6px;font-family:'KOACH Display','Archivo',Arial,sans-serif;font-size:26px;font-weight:900;text-transform:uppercase;color:#fff}
+.inc__op{display:flex;flex-direction:column;gap:6px;text-align:left;padding:18px 20px;border-radius:16px;border:1.5px solid rgba(244,243,240,.45);background:rgba(244,243,240,.05);color:#F4F3F0;cursor:pointer}
+.inc__op b{font-family:var(--font-mono);font-size:14px;letter-spacing:.1em}.inc__op b i{font-style:normal;font-size:10px;letter-spacing:.12em;margin-left:8px;opacity:.75}.inc__op span{font-size:14px;color:#C3C7CA;line-height:1.35}
+.inc__op.rec{background:#F4F3F0;border-color:#F4F3F0;color:#000}.inc__op.rec span{color:#434649}.inc__op:disabled{opacity:.5}
+.inc__opx{align-self:center;background:none;border:0;color:#C3C7CA;font-family:var(--font-mono);font-size:12px;letter-spacing:.14em;padding:10px;cursor:pointer}
 .inc__vp{display:grid;grid-template-columns:minmax(150px,200px) minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid rgba(244,243,240,.12)}
 .inc__vp b{display:block;font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;font-weight:500;color:#F4F3F0}.inc__vp small{display:block;margin-top:3px;font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;color:#B5B9BC}
 .inc__vp>div:last-child{display:flex;flex-wrap:wrap;gap:6px}
@@ -11431,7 +11438,7 @@ function incPintarPlan(nom){
     '<div class="inc__nt" style="margin:12px 0 6px">Objetivo de cada día · toca un día para cambiarlo</div><div class="inc__dias">'+d.map(function(t,i){ return '<button type="button" class="inc__dia" data-a="dia" data-v="'+i+'"><small>DÍA '+(i+1)+'</small><b>'+t+'</b></button>' }).join('')+'</div>'+
     '<div class="inc__fq">'+INC_GR.filter(function(g){ return g!=='CORE' }).map(function(g){ const w=fq[g]<2&&(obj.length?obj.indexOf(g)>-1:true); return '<span class="'+(w?'w':'')+'">'+g+' '+fq[g]+'×</span>' }).join('')+'</div>'
   const m=incBaseMatch()
-  L+='<div class="inc__tst" style="margin-top:14px"><span>'+(m.ok?'La base '+plEsc(m.b.programa)+' '+plEsc(INC_NIV[m.b.nivel]||m.b.nivel)+' V'+(m.b.variante||1)+' ya trae esta estructura.':'Ninguna base trae esta estructura todavía: se asigna la base de 3 días y el PLANIFICADOR IA arma la semana con este objetivo por día.')+'</span></div></div>'
+  L+='<div class="inc__tst" style="margin-top:14px"><span>'+(m.ok?'La base '+plEsc(m.b.programa)+' '+plEsc(INC_NIV[m.b.nivel]||m.b.nivel)+' V'+(m.b.variante||1)+' ya trae esta estructura.':'Ninguna base trae esta estructura: en CONSTRUIR PLAN elige DISEÑAR CON IA y el mastermind arma la semana con este objetivo por día.')+'</span></div></div>'
   L+='<div class="pia__g"><div class="pia__k">FOCO · DEFINE LA ESTRUCTURA RECOMENDADA Y LAS PRIORIDADES</div>'+INC_GR.map(function(g){ return incChip('foco',g,(e.foco||[]).indexOf(g)>-1,g) }).join('')+'</div>'
   let R='<div class="pia__g"><div class="pia__k">ANCLAS · FIJAS DESDE LA SEMANA 3</div>'
   INC_PAT.forEach(function(p){ const ev=incCands(p).length, c=incCandsAll(p), sg=incAnclaSug(p), cur=e.anclas[p]||sg
@@ -11446,8 +11453,48 @@ function incPintarPlan(nom){
   b.innerHTML=incHd(nom)+
     '<div class="pia__grid inc__grid"><div class="pia__cfg">'+L+'</div><div class="pia__out">'+R+'</div></div>'+
     '<div class="inc__f"><div class="inc__sum">'+(niv?INC_NIV[niv]:'NIVEL —')+' · '+plEsc(d.join(' / '))+' · '+nAn+'/6 ANCLAS · '+nPri+' PRIORIDAD'+(nPri===1?'':'ES')+(falta.length?'<em>FALTA: '+plEsc(falta.join(' · '))+'</em>':'')+'</div>'+
-    '<button type="button" class="inc__b2" data-a="guardarEst">GUARDAR ESTRATEGIA</button><button type="button" class="inc__b1" data-a="asignar">ASIGNAR BASE →</button></div>'
+    '<button type="button" class="inc__b2" data-a="guardarEst">GUARDAR ESTRATEGIA</button><button type="button" class="inc__b1" data-a="elegir">CONSTRUIR PLAN →</button></div>'+
+    (INC.elegir?incElegirHtml(m):'')
 }
+// c385 · ¿CÓMO SE ARMA? protocolo base estandarizado o diseño con IA (sin pasar por GESTIONAR PROGRAMA)
+function incElegirHtml(m){ const e=INC.e, bn=m.b?(m.b.programa+' '+(INC_NIV[m.b.nivel]||m.b.nivel)+' V'+(m.b.variante||1)):'—'
+  return '<div class="inc__ov" data-a="cerrarElegir"><div class="inc__ovc" data-a="nada"><small>CONSTRUIR PLAN · '+plEsc((e.estructura||[]).join(' / '))+'</small><h3>¿Cómo se arma?</h3>'+
+    '<button type="button" class="inc__op'+(m.ok?'':' rec')+'" data-a="construir" data-v="IA"'+(INC.bRun?' disabled':'')+'><b>DISEÑAR CON IA'+(m.ok?'':' <i>RECOMENDADO</i>')+'</b><span>El mastermind arma la semana 1 con esta estructura, las anclas y las prioridades de volumen. Revisas la propuesta y la aplicas; las semanas siguientes se proyectan solas.</span></button>'+
+    '<button type="button" class="inc__op'+(m.ok?' rec':'')+'" data-a="construir" data-v="BASE"'+(INC.bRun?' disabled':'')+'><b>PROTOCOLO BASE · '+plEsc(bn)+(m.ok?' <i>CALZA CON LA ESTRUCTURA</i>':'')+'</b><span>'+(m.ok?'El protocolo estandarizado tal cual, con las anclas de la estrategia.':'Ojo: esta base no trae la estructura elegida ('+plEsc((e.estructura||[]).length+' días')+'). Se asigna igual, con las anclas de la estrategia.')+'</span></button>'+
+    '<button type="button" class="inc__opx" data-a="cerrarElegir">VOLVER</button></div></div>' }
+async function incConstruir(modo){ const e=INC.e, niv=e.nivel||incNivelSug(), id=INC.id
+  if (INC.bRun) return; if (!niv){ toast('Define el nivel antes de construir el plan'); return }
+  const ok=await incGuardarEst(); if(!ok) return
+  if (!e.nivel) e.nivel=niv
+  const m=incBaseMatch(); if (!m.b){ toast('No hay protocolo base para '+e.programa+' '+niv); return }
+  INC.bRun=true; incPintar()
+  try{
+    const r=await sb.rpc('koach_cambiar_programa',{ p_socio:id, p_base:m.b.id, p_asig_actual:INC.st.asig_id||null, p_quitar:false })
+    if (r.error) throw r.error
+    const d=r.data||{}
+    if (d.protocolo_id && e.anclas && Object.keys(e.anclas).length){ const ra=await sb.rpc('koach_aplicar_anclas',{ p_protocolo:d.protocolo_id, p_anclas:e.anclas }); if (ra.error) console.warn(ra.error) }
+    if (e.id) await sb.from('estrategias_ciclo').update({ estado:'aplicada', protocolo_id:d.protocolo_id }).eq('id',e.id)
+    INC.bRun=false; INC.elegir=false; incCerrar()
+    if (typeof SCY!=='undefined') delete SCY[id]; await loadSala()
+    location.hash='#/socio/'+id+'/plan?w=1'
+    if (modo==='IA'){ incIaEsperar(d.protocolo_id); toast('Plan creado · el mastermind está diseñando la semana 1') }
+    else toast((d.modo==='nuevo_ciclo'?'Ciclo '+d.ciclo+' iniciado':'Programa asignado')+' con el protocolo base · anclas aplicadas ✓')
+  }catch(err){ INC.bRun=false; toast('No se pudo construir: '+(err.message||err)); incPintar() }
+}
+function incIaTexto(){ const e=INC.e, an=INC_PAT.map(function(p){ const x=e.anclas[p]||incAnclaSug(p); return x?INC_PATN[p]+': '+incEjNom(x):null }).filter(Boolean)
+  const pri=Object.keys(e.volumen||{}).filter(function(g){ return (e.volumen[g]||{}).p==='PRIORIZAR' }), man=Object.keys(e.volumen||{}).filter(function(g){ return (e.volumen[g]||{}).p==='MANTENER' })
+  const vr=incVolGuardar(), rg=Object.keys(vr).map(function(g){ return g+' '+vr[g].min+'-'+vr[g].max }).join(', ')
+  return 'Diseña la semana 1 desde cero con la estrategia de esta persona. Estructura (objetivo de cada día, en este orden): '+(e.estructura||[]).join(' · ')+'. '+
+    'Anclas fijas en B2: '+an.join('; ')+'. '+(pri.length?'Priorizar: '+pri.join(', ')+'. ':'')+(man.length?'Mantener (vía indirecta, sin aislados): '+man.join(', ')+'. ':'')+
+    'Series semanales por grupo contando directas e indirectas (sinergistas x0,5): '+rg+'. Dificultad '+(e.dificultad||'MEDIA')+'.'+((e.restricciones||[]).length?' Dolor o lesión en: '+e.restricciones.join(', ')+'; evita cargar esa zona.':'') }
+function incIaEsperar(pid){ const txt=incIaTexto(); let n=0
+  const t=setInterval(async function(){ n++
+    if (typeof P!=='undefined' && P && P.pid===pid && P.sesiones && P.sesiones.length){ clearInterval(t)
+      piaAbrir(); await piaEstrategia(); if(!PIA.c) return
+      PIA.c.alcance='SEMANA'; PIA.txt=txt; PIA.plan=null
+      if (typeof piaVista==='function') piaVista('cfg'); const ta=document.getElementById('piaTxt'); if(ta) ta.value=txt
+      piaGenerar() }
+    else if (n>50){ clearInterval(t); toast('Abre PLANIFICADOR IA: la estrategia viene precargada') } }, 300) }
 function incClick(ev){ const t=ev.target.closest('[data-a]'); if(!t) return
   const a=t.dataset.a, v=t.dataset.v||'', e=INC.e, it=function(p){ return INC.ev[INC.ses][p]=INC.ev[INC.ses][p]||{patron:p} }
   if (a==='fase'){ INC.fase=v; INC.conf=false; if(v==='dir') INC.ses=1; incPintar(); return }
@@ -11474,6 +11521,9 @@ function incClick(ev){ const t=ev.target.closest('[data-a]'); if(!t) return
   else if (a==='guardarEv'){ incGuardarEv(); return }
   else if (a==='guardarEst'){ incGuardarEst().then(function(ok){ if(ok) toast('Estrategia guardada ✓') }); return }
   else if (a==='asignar'){ incAsignar(); return }
+  else if (a==='elegir'){ INC.elegir=true; incPintar(); return }
+  else if (a==='cerrarElegir'){ if(INC.bRun) return; INC.elegir=false; incPintar(); return }
+  else if (a==='construir'){ incConstruir(v); return }
   else if (a==='omitir'){ incCerrar(); gpAbrir({ skip:true }); return }
   else if (a==='test'){ if (INC.st.activo && !INC.st.tiene_ejecucion && !INC.conf){ INC.conf=true; incPintar(); return } incTest(); return }
   else return
