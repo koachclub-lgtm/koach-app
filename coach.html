@@ -1561,6 +1561,7 @@ html[data-rol="recepcion"] .fPlanBtn, html[data-rol="nutricionista"] .fPlanBtn{d
 .inc__tst{border:1px solid rgba(244,243,240,.3);border-radius:14px;padding:10px 14px;margin-bottom:24px;display:flex;flex-direction:column;gap:4px}.inc__tst b{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em}.inc__tst span{font-size:13px;color:#979C9F}
 .inc__app{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.12em;color:#0B0B0C;background:#C9CCCE;border-radius:4px;padding:3px 6px}
 .inc__fz{display:flex;gap:6px;margin-top:10px}.inc__nt{font-size:12.5px;color:#979C9F;margin:0 0 6px}.inc__b1.warn{background:#FF4200;border-color:#FF4200;color:#fff}
+.inc__ses{margin:18px 0 2px;padding:6px 10px;border-radius:6px;background:#2E3034;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.14em;color:#F4F3F0;display:inline-block}
 .inc__b3{background:transparent;border:0;color:#979C9F;font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;cursor:pointer;padding:13px 6px;text-decoration:underline}.inc__b2{background:transparent;color:#F4F3F0;border:1px solid rgba(244,243,240,.5)}
 @media (max-width:860px){.mPia .inc__grid{grid-template-columns:1fr;overflow-y:auto}.mPia .inc__grid .pia__cfg,.mPia .inc__grid .pia__out{overflow:visible;border-right:0}.inc__f{flex-wrap:wrap}.inc__sum{flex-basis:100%}.inc__b1,.inc__b2{flex:1}.inc__v{grid-template-columns:84px minmax(0,1fr) 80px}.inc__v small{display:none}}
 /* c364 · PLANIFICADOR IA a pantalla completa con el diseño actual del dashboard: negro→grafito, título en dos pesos,
@@ -6751,12 +6752,13 @@ const KEV_FIX = {
   INF:'Infaltable del head koach: agrégalo en la semana (leg curl en máquina para isquios; core en B1 de cada sesión con su volumen mínimo).',
   PISO:'El PISO 1 (pendulum, abducción, hip thrust standing y hip thrust con barra) está separado: complétalo solo con PISO 1 o portátiles (mancuerna, banco, suelo, polea de pie) y deja seguidos los bloques del mismo piso.',
   MAQ:'Máximo 1 máquina por bloque: el socio no puede ocupar dos máquinas en el circuito.',
+  FATIGA:'Dentro del bloque, lo exigente va primero: nada de alta demanda, multiarticular pesado ni ancla después de core, cardio o metabólico.',
   R01:'Deja la sesión con exactamente 3 bloques: B1 activación, B2 fuerza principal, B3 cierre.',
   R02:'Cambia el ejercicio de B1 por uno de demanda MEDIA o BAJA, o muévelo a B2.',
   R04:'B3 es solo demanda BAJA: muévelo a B2 o reemplázalo por un aislado.',
   R60:'B2 necesita demanda ALTA o MEDIA: sube un compuesto al bloque.',
   R05:'CORE y movilidad van solo en B1.',
-  R16:'En B1, CORE va penúltimo y movilidad al final.',
+  R16:'En B1, el core va al final. La movilidad no se programa: la agrega el koach cuando la necesita (y si la agrega, va después del core).',
   CORE:'Agrega 1 ejercicio de CORE en B1 (penúltimo).',
   R13:'No mezcles bilateral y unilateral del mismo segmento en un bloque: cambia uno de los dos.',
   R15:'En básico, cada bloque lleva al menos un ejercicio de tren superior y uno de tren inferior.',
@@ -6818,13 +6820,16 @@ function kevEvaluar(w){
       { const zs=ex.map(function(e){return e.zona}).filter(Boolean).filter(function(z,i,a){return a.indexOf(z)===i})
         if (zs.length>1) E('reglas','PISO',sn,b.tag+': mezcla '+zs.join(' y ')+' ('+ex.filter(function(e){return e.zona}).map(function(e){return e.nombre}).join(' + ')+')'); else if (zs.length===1) secZ.push(zs[0])
         const mq=ex.filter(function(e){return e.implemento==='MACHINE'}); if (mq.length>1) E('reglas','MAQ',sn,b.tag+': '+mq.length+' máquinas en el bloque ('+mq.map(function(e){return e.nombre}).join(' + ')+')') }
+      { const FAT=/ski|bike|erg|burpee|jump|assault|treadmill|air runner|stair/i   // c380 · regla dura de orden dentro del bloque
+        const fi=ex.findIndex(function(e){ return e.estimulo==='CORE'||e.estimulo==='CARDIO'||FAT.test(e.nombre) })
+        if (fi>-1) ex.forEach(function(e,i){ if(i>fi&&(e.demanda==='ALTA'||items[i].ancla)) E('reglas','FATIGA',sn,b.tag+': '+e.nombre+' ('+(items[i].ancla?'ancla':'demanda ALTA')+') va después de '+ex[fi].nombre) }) }
       const rg=REST[b.tag]; if (rg && (b.desc<rg[0]||b.desc>rg[1])) E('dosis','DESC',sn,b.tag+': descanso '+b.desc+' s (rango '+prog+': '+rg[0]+'–'+rg[1]+' s)')
       ex.forEach(function(e){ if(e.estimulo==='CORE'||e.estimulo==='MOB'||e.estimulo==='CARDIO') return
         if(b.tag==='B1'&&e.demanda==='ALTA') E('reglas','R02',sn,'B1: '+e.nombre+' es demanda ALTA')
         if(b.tag==='B2'&&e.demanda==='BAJA') E('reglas','R60',sn,'B2: '+e.nombre+' es demanda BAJA')
         if(b.tag==='B3'&&e.demanda!=='BAJA') E('reglas','R04',sn,'B3: '+e.nombre+' es demanda '+e.demanda) })
       const sinCardio=ex.filter(function(e){ return e.estimulo!=='CARDIO' })
-      if (b.tag==='B1'){ const n=sinCardio.length; if(n<2||sinCardio[n-1].estimulo!=='MOB'||sinCardio[n-2].estimulo!=='CORE') E('reglas','R16',sn,'B1: CORE debe ir penúltimo y movilidad al final') }
+      if (b.tag==='B1'){ const sm=sinCardio.filter(function(e){ return e.estimulo!=='MOB' }); if(!sm.length||sm[sm.length-1].estimulo!=='CORE') E('reglas','R16',sn,'B1: el core debe ir al final del bloque') }   // c381 · movilidad opcional del koach
       ex.forEach(function(e){ if(e.estimulo==='CORE') core=true; if((e.estimulo==='CORE'||e.estimulo==='MOB')&&b.tag!=='B1') E('reglas','R05',sn,b.tag+': '+e.nombre+' (CORE/movilidad fuera de B1)') })
       ;[KEV_UP,KEV_LO].forEach(function(seg){ const p={}; ex.forEach(function(e){ if(seg.indexOf(e.estimulo)>=0&&(e.patron==='bilateral'||e.patron==='unilateral')) p[e.patron]=1 }); if(p.bilateral&&p.unilateral) E('reglas','R13',sn,b.tag+': mezcla bilateral y unilateral del mismo segmento') })
       const cr=ex.filter(function(e){ return ['CORE','MOB','CARDIO'].indexOf(e.estimulo)<0 })
@@ -11211,13 +11216,32 @@ async function incAbrir(){
     const best={}; (rr.data||[]).forEach(function(x){ const b=best[x.ejercicio_id]; if(!b || (+x.peso||0)>(+b.peso||0) || ((+x.peso||0)===(+b.peso||0) && (+x.reps||0)>(+b.reps||0))) best[x.ejercicio_id]=x })
     INC.reg=best; [1,2].forEach(function(s){ Object.keys(INC.ev[s]).forEach(function(p){ const it=INC.ev[s][p], b=best[it.ejercicio_id]; if(b && it.kg==null){ it.kg=+b.peso||null; it.reps=+b.reps||null; it.app=true } }) })
   }catch(_e){ INC.reg={} }
-  const hay=[1,2].some(function(s){ return Object.keys(INC.ev[s]).some(function(p){ const it=INC.ev[s][p]; return it&&(it.kg!=null||it.tecnica) }) })
+  const hay=[1,2].some(function(s){ return Object.keys(INC.ev[s]).some(function(p){ const it=INC.ev[s][p]; return it&&it.tecnica }) })   // c382 · solo pasa a Conclusiones con técnica marcada o test hecho (los kilos de sesiones normales no cuentan)
   INC.fase = (hay || (INC.test && INC.st.tiene_ejecucion) || (INC.tx && INC.tx.estado==='usada')) ? 'conc' : 'dir'   // c374 · primero DIRECCIÓN (antes del test), después CONCLUSIONES
   const e0=(rst.data||[])[0]
-  INC.e = e0 ? { id:e0.id, programa:e0.programa, nivel:e0.nivel, dificultad:e0.dificultad||'MEDIA', frecuencia:e0.frecuencia||3, tipo_semana:e0.tipo_semana||'FULL BODY', foco:e0.foco||[], anclas:(e0.anclas&&!Array.isArray(e0.anclas))?e0.anclas:{}, volumen:(e0.volumen&&Object.keys(e0.volumen).length)?e0.volumen:null }
-    : { id:null, programa:INC.st.programa||'STRONG', nivel:null, dificultad:'MEDIA', frecuencia:3, tipo_semana:'FULL BODY', foco:[], anclas:{}, volumen:null }
+  INC.e = e0 ? { id:e0.id, programa:e0.programa, nivel:e0.nivel, dificultad:e0.dificultad||'MEDIA', frecuencia:e0.frecuencia||3, tipo_semana:e0.tipo_semana||'FULL BODY', foco:e0.foco||[], anclas:(e0.anclas&&!Array.isArray(e0.anclas))?e0.anclas:{}, volumen:(e0.volumen&&Object.keys(e0.volumen).length)?e0.volumen:null, experiencia:e0.experiencia||null, minutos:e0.minutos||null, restricciones:e0.restricciones||[], observacion:e0.observacion||{} }
+    : { id:null, programa:INC.st.programa||'STRONG', nivel:null, dificultad:'MEDIA', frecuencia:3, tipo_semana:'FULL BODY', foco:[], anclas:{}, volumen:null, experiencia:null, minutos:null, restricciones:[], observacion:{} }
+  try{ const ra=await sb.from('anamnesis_prueba').select('respuestas,protocolo_propuesto').eq('socio_id',id).maybeSingle(); INC.an=(ra.data)||null }catch(_e){ INC.an=null }
+  if (INC.an && !INC.e.id) incDeAnamnesis()   // c378 · la anamnesis llena la dirección (el koach confirma)
   await incVolBase(); incPintar()
 }
+function incDeAnamnesis(){ const r=(INC.an&&INC.an.respuestas)||{}, e=INC.e
+  const d=String((r.tiempo&&r.tiempo.dias)||'').replace(/\D/g,''); if (d) e.frecuencia=Math.min(5,Math.max(2,+d))
+  const ZG={ABDOMEN:['CORE'],BRAZOS:['BÍCEPS','TRÍCEPS'],ESPALDA:['ESPALDA'],'GLÚTEO':['GLÚTEOS'],HOMBROS:['HOMBROS'],PECHO:['PECHO'],PIERNAS:['CUÁDRICEPS','ISQUIOS']}
+  const zs=((r.zona&&r.zona.m)||[]); if (zs.length){ const f=[]; zs.forEach(function(z){ (ZG[String(z).toUpperCase()]||[]).forEach(function(g){ if(f.indexOf(g)<0) f.push(g) }) }); if(f.length) e.foco=f }
+  const DZ=[[/cadera/i,'CADERA'],[/cuello/i,'CUELLO'],[/espalda|lumbar/i,'LUMBAR'],[/hombro/i,'HOMBRO'],[/rodilla/i,'RODILLA'],[/mu[ñn]eca|codo/i,'CODO / MUÑECA']]
+  const sel=[].concat((r.dolor&&r.dolor.sel)||[],(r.lesiones&&r.lesiones.sel)||[]), rs=[]
+  sel.forEach(function(x){ DZ.forEach(function(m){ if(m[0].test(x)&&rs.indexOf(m[1])<0) rs.push(m[1]) }) }); if (rs.length) e.restricciones=rs
+  const u=r.ultima, h=(r.historial||[]).map(function(x){ return String(x.disc||'') }).join(' ')
+  if (u==='nunca') e.experiencia='NUNCA'; else if (u==='ahora'||u==='m1') e.experiencia=/pesas|crossfit|funcional|entrenador/i.test(h)?'CONSTANTE':'RETOMA'; else if (u) e.experiencia='RETOMA'
+  const pb=INC.an.protocolo_propuesto&&INC.bases.find(function(b){ return b.id===INC.an.protocolo_propuesto }); if (pb) e.programa=pb.programa
+  e.deAnamnesis=true }
+function incAnTexto(){ const r=(INC.an&&INC.an.respuestas)||{}, t=[]
+  const OB={fuerza:'ganar fuerza',grasa:'bajar grasa',masa:'ganar masa muscular',salud:'salud',tonificar:'tonificar'}
+  if (r.objetivo) t.push('Busca '+(OB[r.objetivo]||r.objetivo)+(r.espera?' ('+r.espera+')':''))
+  const les=[r.lesiones&&r.lesiones.txt, r.dolor&&r.dolor.txt].filter(Boolean); if (les.length) t.push('Dolor o lesión: '+les.join('; '))
+  if (r.tiempo&&r.tiempo.hor) t.push('Entrena en la '+String(r.tiempo.hor).toLowerCase())
+  return t.join('. ') }
 function incBase(){ const niv=INC.e.nivel||incNivelSug()||'INTERMEDIO'
   const c=INC.bases.filter(function(b){ return b.programa===INC.e.programa && (!INC.sexo||b.sexo===INC.sexo) })
   return c.find(function(b){ return b.nivel===niv && (+b.variante||1)===1 }) || c.find(function(b){ return b.nivel===niv }) || c[0] || null }
@@ -11241,27 +11265,47 @@ function incHd(nom){ const d=INC.fase==='dir'
   return '<div class="pia__hd"><small>INICIAR CICLO · '+nom+(INC.st.activo?' · HOY '+plEsc(INC.st.programa||'')+' CICLO '+(INC.st.ciclo||'0')+' SEM '+(INC.st.semana||''):' · SIN PROGRAMA ACTIVO')+'</small>'+
     '<h2><b>'+(d?'DIRECCIÓN':'CONCLUSIONES')+'</b><span>'+(d?'ANTES DEL TEST':'DESPUÉS DEL TEST')+'</span></h2>'+
     '<div class="inc__fz">'+incChip('fase','dir',d,'1 · DIRECCIÓN')+incChip('fase','conc',!d,'2 · CONCLUSIONES')+'</div></div>' }
+// c377 · PRIMER CONTACTO: perfil, disponibilidad, restricciones y lo observado en la clase de prueba sugieren la variante de partida del test
+const INC_ZONAS={ RODILLA:['RODILLA EXT','RODILLA FLEX'], CADERA:['EXT CADERA','BISAGRA'], LUMBAR:['BISAGRA'], HOMBRO:['EMPUJE','TRACCIÓN'], 'CODO / MUÑECA':['EMPUJE','TRACCIÓN'] }
+function incPartida(p){ const e=INC.e, ob=e.observacion||{}
+  if (!e.experiencia && !ob.tecnica) return null
+  const sc={NUNCA:0,RETOMA:1,CONSTANTE:2}[e.experiencia]||0, tc={AJUSTAR:-1,REGULAR:0,BUENA:1}[ob.tecnica]||0
+  let nv=(sc+tc)>=3?'ALTA':(sc+tc)>=2?'MEDIA':'BASE'
+  if ((e.restricciones||[]).some(function(z){ return (INC_ZONAS[z]||[]).indexOf(p)>-1 })) nv='BASE'
+  const x=incEsc(p).filter(function(y){ return y.nivel===nv })[0] || incEsc(p)[0]; return x?x.ejercicio_id:null }
+function incEdad(){ const f=F&&F.fecha_nacimiento; return f?Math.floor((Date.now()-new Date(f+'T12:00:00'))/31557600000):null }
 function incPintarDir(nom){
-  const e=INC.e, b=document.getElementById('incBody')
-  let L='<div class="pia__g"><div class="pia__k">EJERCICIOS DEL TEST</div><p class="inc__nt">Uno por patrón, según lo que viste en la clase de prueba; si no eliges, va la variante BASE.</p>'
-  INC_PAT.forEach(function(p){ const it=INC.ev[1][p]||{}
-    L+='<div class="inc__p"><div class="pia__k">'+INC_PATN[p]+'</div><div class="inc__ch">'+incEsc(p).map(function(x){ return incChip('ej',p+'|'+x.ejercicio_id,it.ejercicio_id===x.ejercicio_id,plEsc(x.ejercicios?x.ejercicios.nombre:'—')+' <i>'+x.nivel+'</i>') }).join('')+'</div></div>' })
-  const hecho = INC.tx ? INC.tx.estado==='usada' : (INC.test && INC.st.tiene_ejecucion)
-  if (INC.test || INC.tx) L+='<div class="inc__tst"><span>'+(hecho?'Ya hizo el test de ingreso: revisa sus kilos en Conclusiones y define el plan.':'El test de ingreso está activo en su app'+(INC.tx?' como sesión extra, sin tocar su ciclo':'')+'; sus kilos aparecen en Conclusiones cuando lo registre.')+'</span></div>'
-  else if (INC.st.tiene_ejecucion) L+='<div class="inc__tst"><span>Como ya tiene historial, el test entra como sesión extra y su ciclo actual no cambia.</span></div>'
-  L+='</div>'
+  const e=INC.e, b=document.getElementById('incBody'), ob=e.observacion||{}, ed=incEdad()
   const progs=['STRONG','BURN','HEALTHY'].filter(function(p){ return INC.bases.some(function(x){ return x.programa===p&&(!INC.sexo||x.sexo===INC.sexo) }) })
-  let R='<div class="pia__g"><div class="pia__k">PROGRAMA</div>'+progs.map(function(p){ return incChip('prog',p,e.programa===p,p) }).join('')+'</div>'
-  R+='<div class="pia__g"><div class="pia__k">FRECUENCIA DISPONIBLE</div>'+[2,3,4,5].map(function(n){ return incChip('fr',n,+e.frecuencia===n,n+' DÍAS') }).join('')+'</div>'
-  R+='<div class="pia__g"><div class="pia__k">OBJETIVO · FOCO</div>'+INC_GR.map(function(g){ return incChip('foco',g,(e.foco||[]).indexOf(g)>-1,g) }).join('')+'</div>'
-  R+='<div class="inc__tst" style="margin-top:18px"><span>Nivel, dificultad, tipo de semana, anclas y volumen se definen después del test, en Conclusiones.</span></div>'
+  const anT=incAnTexto()
+  let L=(INC.an?'<div class="inc__tst"><span>'+(anT?plEsc(anT)+'. ':'')+'Lo marcado abajo viene de su anamnesis; confírmalo con la persona.</span></div>':'<div class="inc__tst"><span>No tiene anamnesis: completa los datos con la persona.</span></div>')+'<div class="pia__g"><div class="pia__k">PERFIL · '+(INC.sexo?INC.sexo.toUpperCase():'SEXO SIN DEFINIR')+(ed?' · '+ed+' AÑOS':'')+'</div><div class="inc__nt">Experiencia entrenando</div>'+
+    [['NUNCA','NUNCA HA ENTRENADO'],['RETOMA','RETOMA'],['CONSTANTE','ENTRENA CONSTANTE']].map(function(x){ return incChip('exp',x[0],e.experiencia===x[0],x[1]) }).join('')+'</div>'
+  L+='<div class="pia__g"><div class="pia__k">DISPONIBILIDAD</div>'+[2,3,4,5].map(function(n){ return incChip('fr',n,+e.frecuencia===n,n+' DÍAS') }).join('')+
+    '<div style="height:6px"></div>'+[45,60,75,90].map(function(n){ return incChip('min',n,+e.minutos===n,n+' MIN') }).join('')+'</div>'
+  L+='<div class="pia__g"><div class="pia__k">DOLOR O LESIÓN ACTUAL</div>'+incChip('res','NINGUNA',!(e.restricciones||[]).length,'NINGUNA')+
+    Object.keys(INC_ZONAS).concat(['CUELLO']).map(function(z){ return incChip('res',z,(e.restricciones||[]).indexOf(z)>-1,z) }).join('')+'</div>'
+  L+='<div class="pia__g"><div class="pia__k">CLASE DE PRUEBA · LO QUE VISTE</div><div class="inc__nt">Técnica general</div>'+['AJUSTAR','REGULAR','BUENA'].map(function(t){ return incChip('obT',t,ob.tecnica===t,t) }).join('')+
+    '<div class="inc__nt" style="margin-top:8px">Condición física</div>'+['BAJA','MEDIA','ALTA'].map(function(t){ return incChip('obC',t,ob.condicion===t,t) }).join('')+'</div>'
+  L+='<div class="pia__g"><div class="pia__k">PROGRAMA</div>'+progs.map(function(p){ return incChip('prog',p,e.programa===p,p) }).join('')+'</div>'
+  L+='<div class="pia__g"><div class="pia__k">OBJETIVO · FOCO</div>'+INC_GR.map(function(g){ return incChip('foco',g,(e.foco||[]).indexOf(g)>-1,g) }).join('')+'</div>'
+  const conSug=!!(e.experiencia||ob.tecnica)
+  let R='<div class="pia__g"><div class="pia__k">TEST DE INGRESO</div><p class="inc__nt">'+(conSug?'La variante de partida se sugiere con su experiencia, la técnica que viste y sus dolores; cámbiala con un toque.':'Completa experiencia y técnica a la izquierda para sugerir la variante de partida de cada patrón.')+'</p>'
+  ;[['SESIÓN 1 DEL TEST',['RODILLA EXT','EMPUJE','BISAGRA']],['SESIÓN 2 DEL TEST',['TRACCIÓN','EXT CADERA','RODILLA FLEX']]].forEach(function(gr){   // c379 · test de ingreso en 2 sesiones (calentamiento + 3 patrones)
+    R+='<div class="inc__ses">'+gr[0]+' · CALENTAMIENTO + 3 PATRONES</div>'
+    gr[1].forEach(function(p){ const it=INC.ev[1][p]||{}, sg=incPartida(p), cur=it.ejercicio_id||sg, dol=(e.restricciones||[]).some(function(z){ return (INC_ZONAS[z]||[]).indexOf(p)>-1 })
+    R+='<div class="inc__p"><div class="pia__k">'+INC_PATN[p]+(dol?' · CON DOLOR: VARIANTE BASE':'')+'</div><div class="inc__ch">'+incEsc(p).map(function(x){ return incChip('ej',p+'|'+x.ejercicio_id,cur===x.ejercicio_id,plEsc(x.ejercicios?x.ejercicios.nombre:'—')+' <i>'+(x.ejercicio_id===sg&&!it.ejercicio_id?'SUGERIDA':x.nivel)+'</i>') }).join('')+'</div></div>' }) })
+  const hecho = INC.tx ? INC.tx.estado==='usada' : (INC.test && INC.st.tiene_ejecucion)
+  if (INC.test || INC.tx) R+='<div class="inc__tst"><span>'+(hecho?'Ya hizo el test de ingreso: revisa sus kilos en Conclusiones y define el plan.':'El test de ingreso está activo en su app'+(INC.tx?' como sesión extra, sin tocar su ciclo':'')+'; sus kilos aparecen en Conclusiones cuando lo registre.')+'</span></div>'
+  else if (INC.st.tiene_ejecucion) R+='<div class="inc__tst"><span>Como ya tiene historial, el test entra como sesión extra y su ciclo actual no cambia.</span></div>'
+  R+='</div>'
   let main=''
   if (INC.test || INC.tx) main='<button type="button" class="inc__b1" data-a="fase" data-v="conc">CONCLUSIONES →</button>'
   else main='<button type="button" class="inc__b1'+(INC.conf?' warn':'')+'" data-a="test">'+(INC.conf?'CONFIRMAR · SE QUITA SU PLAN SIN ENTRENAR':'ACTIVAR TEST EN SU APP →')+'</button>'
+  const falta=[]; if(!e.experiencia) falta.push('EXPERIENCIA'); if(!ob.tecnica) falta.push('TÉCNICA'); if(!e.minutos) falta.push('MINUTOS')
   b.innerHTML=incHd(nom)+'<div class="pia__grid inc__grid"><div class="pia__cfg">'+L+'</div><div class="pia__out">'+R+'</div></div>'+
-    '<div class="inc__f"><div class="inc__sum">DIRECCIÓN · '+plEsc(e.programa||'')+' · '+e.frecuencia+' DÍAS'+((e.foco||[]).length?' · FOCO '+plEsc(e.foco.join(', ')):'')+'</div>'+
-    (Object.keys(INC.ev[1]).length||Object.keys(INC.ev[2]).length||INC.test?'':'<button type="button" class="inc__b3" data-a="omitir">OMITIR EVALUACIÓN</button>')+
-    '<button type="button" class="inc__b2" data-a="guardarDir">GUARDAR DIRECCIÓN</button>'+main+'</div>'
+    '<div class="inc__f"><div class="inc__sum">'+plEsc(e.programa||'')+' · '+e.frecuencia+' DÍAS'+(e.minutos?' · '+e.minutos+' MIN':'')+((e.foco||[]).length?' · FOCO '+plEsc(e.foco.join(', ')):'')+(falta.length?'<em>FALTA: '+falta.join(' · ')+'</em>':'')+'</div>'+
+    (Object.keys(INC.ev[1]).length||Object.keys(INC.ev[2]).length||INC.test||INC.tx?'':'<button type="button" class="inc__b3" data-a="omitir">OMITIR EVALUACIÓN</button>')+
+    '<button type="button" class="inc__b2" data-a="guardarDir">GUARDAR</button>'+main+'</div>'
 }
 function incPintar(){
   const e=INC.e, b=document.getElementById('incBody'); if(!b) return
@@ -11314,6 +11358,11 @@ function incClick(ev){ const t=ev.target.closest('[data-a]'); if(!t) return
   else if (a==='prog'){ e.programa=v; e.volumen=null; incVolBase().then(incPintar); return }
   else if (a==='niv'){ e.nivel=v; e.volumen=null; incVolBase().then(incPintar); return }
   else if (a==='dif') e.dificultad=v
+  else if (a==='exp') e.experiencia=v
+  else if (a==='min') e.minutos=+v
+  else if (a==='res'){ if(v==='NINGUNA') e.restricciones=[]; else { const r=e.restricciones||[], k=r.indexOf(v); if(k>-1) r.splice(k,1); else r.push(v); e.restricciones=r } }
+  else if (a==='obT'){ e.observacion=Object.assign({},e.observacion,{tecnica:v}) }
+  else if (a==='obC'){ e.observacion=Object.assign({},e.observacion,{condicion:v}) }
   else if (a==='fr') e.frecuencia=+v
   else if (a==='tipo') e.tipo_semana=v
   else if (a==='foco'){ const f=e.foco||[], i=f.indexOf(v); if(i>-1) f.splice(i,1); else f.push(v); e.foco=f }
@@ -11337,13 +11386,14 @@ async function incGuardarEv(silencio){ if(INC.run) return; INC.run=true
   if(!silencio){ toast('Evaluación '+INC.ses+' guardada ✓'); incPintar() } }
 async function incGuardarEst(){ if(INC.run) return false; INC.run=true
   const e=INC.e, an={}; INC_PAT.forEach(function(p){ const id=e.anclas[p]||incAnclaSug(p); if(id) an[p]=id })
-  const row={ socio_id:INC.id, programa:e.programa, nivel:e.nivel||incNivelSug(), dificultad:e.dificultad, frecuencia:e.frecuencia, tipo_semana:e.tipo_semana, foco:e.foco||[], anclas:an, volumen:e.volumen||{}, updated_at:new Date().toISOString() }
+  const row={ socio_id:INC.id, programa:e.programa, nivel:e.nivel||incNivelSug(), dificultad:e.dificultad, frecuencia:e.frecuencia, tipo_semana:e.tipo_semana, foco:e.foco||[], anclas:an, volumen:e.volumen||{}, experiencia:e.experiencia, minutos:e.minutos, restricciones:e.restricciones||[], observacion:e.observacion||{}, updated_at:new Date().toISOString() }
   const r = e.id ? await sb.from('estrategias_ciclo').update(row).eq('id',e.id).select('id').single() : await sb.from('estrategias_ciclo').insert(row).select('id').single()
   INC.run=false; if(r.error){ toast('No se pudo guardar: '+r.error.message); return false }
   e.id=r.data.id; e.anclas=an; return true }
 async function incTest(){ if(INC.run||INC.tsRun) return; INC.tsRun=true
+  INC_PAT.forEach(function(p){ const cur=INC.ev[INC.ses][p]; if(cur&&cur.ejercicio_id) return; const sg=incPartida(p)||((incEsc(p)[0]||{}).ejercicio_id); if(sg) INC.ev[INC.ses][p]={ patron:p, ejercicio_id:sg, nombre:incEjNom(sg), kg:null, reps:null, tecnica:null, molestia:false } })   // c377 · el test queda registrado con las variantes sugeridas
   const ids=['RODILLA EXT','EMPUJE','BISAGRA','TRACCIÓN','EXT CADERA','RODILLA FLEX'].map(function(p){   // pares tren inferior + superior por bloque
- const it=INC.ev[INC.ses][p]; if(it&&it.ejercicio_id) return it.ejercicio_id; const e=incEsc(p)[0]; return e&&e.ejercicio_id }).filter(Boolean)
+ const it=INC.ev[INC.ses][p]; if(it&&it.ejercicio_id) return it.ejercicio_id; const sg=incPartida(p); if(sg) return sg; const e=incEsc(p)[0]; return e&&e.ejercicio_id }).filter(Boolean)
   await incGuardarEv(true); INC.run=true
   const r=await sb.rpc('koach_test_ingreso_activar',{ p_socio:INC.id, p_ejercicios:ids, p_programa:INC.e.programa||'STRONG' })
   INC.run=false; INC.conf=false; INC.tsRun=false

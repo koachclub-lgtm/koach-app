@@ -33,7 +33,7 @@ const ESQUEMA = {
 
 const METODO = `MÉTODO KOACH (estructura, obligatorio salvo que el koach dicte otra cosa):
 - Cada sesión: B1 activación (demanda MEDIA/BAJA; CORE penúltimo y MOVILIDAD al final) · B2 fuerza principal con el ancla liderando (demanda ALTA/MEDIA) · B3 cierre accesorio (solo demanda BAJA). Un B4 solo si el koach lo pide o el tiempo lo exige.
-- Orden en cada bloque: demanda ALTA → MEDIA → BAJA; compuesto antes que aislado; bíceps/tríceps al final del bloque. Nunca un ejercicio técnico complejo después de aislados.
+- Orden en cada bloque: demanda ALTA → MEDIA → BAJA; compuesto antes que aislado; bíceps/tríceps al final del bloque. Nunca un ejercicio técnico complejo después de aislados. Dentro de un mismo bloque, nada de alta demanda, multiarticular pesado ni ancla después de core, cardio o metabólico (ski erg, bike, burpees): lo exigente va primero. Entre bloques sí puede ir core al final del B1 antes del ancla del B2.
 - No mezclar bilateral + unilateral del mismo segmento en un bloque. Un mismo músculo no lidera 2 bloques el mismo día. ≥1 dominante de cadera por sesión. Tracción ≥ empuje en la semana.
 - Leg curl en máquina (sentado o prono): VOLUMEN = isquio puro (cuenta completo para isquios, sin glúteo); DEMANDA ARTICULAR = rodilla en flexión (no cadera). Es el único que aísla el isquio sin cadera; es infaltable.
 - Hombre: bíceps y tríceps nunca el mismo día; isquios ≥ glúteo. Mujer: volumen de cadena posterior (glúteo + isquio) > cuádriceps; glúteo con un ejercicio en largo (RDL/sentadilla), uno en acortado (hip thrust/puente) y abducción.
@@ -152,7 +152,7 @@ ${dos}${combos ? '\n- Combinaciones del PISO 1 que usan los koaches en un mismo 
     const blAct = (sObj.bloques || []).find(x => x.bloque === blTag), vacio = !blAct || !(blAct.ejercicios || []).length
     alcTxt = (mantener ? 'OBJETIVO: MANTENER el rol del bloque (' + blTag + ') y su volumen por músculo; cambia los ejercicios con el criterio de los koaches (mismo patrón, otro implemento).' : 'OBJETIVO: VARIANTE ' + objetivo + ' para este bloque, respetando el rol del ' + blTag + ' en el Método (demanda y orden).') +
       ' Los otros bloques de la sesión no cambian: no repitas sus ejercicios y respeta piso y máquinas del bloque.' +
-      (vacio ? ' El ' + blTag + ' está VACÍO: diséñalo según su rol en el Método (B1 activación con core y movilidad, B2 principal con anclas, B3 finisher de demanda baja) y úsalo para cubrir lo que le falta a la semana (volumen bajo el mínimo, infaltables, frecuencia), sin pasar el tiempo de la sesión.' : '')
+      (vacio ? ' El ' + blTag + ' está VACÍO: diséñalo según su rol en el Método (B1 activación que cierra con core (sin movilidad: la agrega el koach si la necesita), B2 principal con anclas, B3 finisher de demanda baja) y úsalo para cubrir lo que le falta a la semana (volumen bajo el mínimo, infaltables, frecuencia), sin pasar el tiempo de la sesión.' : '')
     salidaTxt = '- Devuelve 1 sesión (mismo nombre) con un solo bloque ' + blTag + '.'
   } else if (ALC === 'CICLO') {
     tarea = 'Diseña la SEMANA 1 del NUEVO CICLO del socio (progresión del ciclo actual, listado abajo).'
@@ -203,7 +203,8 @@ LOGÍSTICA DE SALA (obligatorio — los bloques se hacen como circuito, el socio
 REGLAS DE SALIDA:
 ${salidaTxt}
 - Usa SOLO ejercicios de la BIBLIOTECA, con el nombre EXACTO (sin la ★). Respeta el nivel mínimo y el implemento que pida el koach.
-- Core y movilidad con tiempo=true (segundos). Cardio de BURN con tiempo=true.
+- No programes ejercicios de movilidad: los agrega el koach cuando los necesita. El B1 cierra con core.
+- Core con tiempo=true (segundos). Cardio de BURN con tiempo=true.
 - En "decisiones" explica en frases cortas el volumen semanal logrado por músculo grande y secundario y cualquier regla que no se pudo cumplir por pedido del koach.
 
 BIBLIOTECA KOACH DISPONIBLE (nombre | estímulo | demanda | nivel mínimo | patrón | implemento | zona):
@@ -249,6 +250,10 @@ ${catalogo}`
         const maq = es.filter(e => e.implemento === 'MACHINE'); if (maq.length > 1) E.push(`${sn} ${bl.bloque}: ${maq.length} máquinas (${maq.map(e => e.nombre).join(' + ')}); máximo 1 por bloque`)
         const zonas = [...new Set(es.map(e => e.zona).filter(Boolean))]; if (zonas.length > 1) E.push(`${sn} ${bl.bloque}: mezcla zonas ${zonas.join(' y ')} (el PISO 1 solo combina con PISO 1 o portátiles)`)
         if (zonas.length === 1) secZ.push(zonas[0])
+        // c380 · regla dura de orden: dentro del bloque, nada de alta demanda, multiarticular pesado ni ancla después de core, cardio o metabólico
+        { const FAT = /ski|bike|erg|burpee|jump|assault|treadmill|air runner|stair/i
+          const fi = es.findIndex(e => e && (e.estimulo === 'CORE' || e.estimulo === 'CARDIO' || FAT.test(e.nombre)))
+          if (fi > -1) es.forEach((e, i) => { if (i > fi && e && (e.demanda === 'ALTA' || ex[i].ancla)) E.push(`${sn} ${bl.bloque}: ${e.nombre} (${ex[i].ancla ? 'ancla' : 'demanda ALTA'}) va después de ${es[fi].nombre}; lo exigente va primero en el bloque`) }) }
         es.forEach((e, i) => {
           if (vistos[e.nombre]) E.push(`${sn}: ${e.nombre} repetido en la sesión`); vistos[e.nombre] = 1
           if (e.estimulo === 'CORE') core = true; if (e.estimulo === 'BIS') bis = true; if (e.estimulo === 'TRIS') tris = true
@@ -263,7 +268,7 @@ ${catalogo}`
         const cr = es.filter(e => !['CORE', 'MOB', 'CARDIO'].includes(e.estimulo))
         for (let i = 0; i + 1 < cr.length; i++) if ((DEM[cr[i].demanda] || 0) < (DEM[cr[i + 1].demanda] || 0)) E.push(`${sn} ${bl.bloque}: ${cr[i + 1].nombre} (${cr[i + 1].demanda}) va después de ${cr[i].nombre} (${cr[i].demanda})`)
         ;[UP, LO].forEach(seg => { const pt = new Set(es.filter(e => seg.includes(e.estimulo) && ['bilateral', 'unilateral'].includes(e.patron)).map(e => e.patron)); if (pt.size === 2) E.push(`${sn} ${bl.bloque}: mezcla bilateral y unilateral del mismo segmento`) })
-        if (bl.bloque === 'B1') { const n = es.length; if (n >= 2 && (es[n - 1].estimulo !== 'MOB' || es[n - 2].estimulo !== 'CORE')) E.push(`${sn} B1: CORE penúltimo y movilidad al final`) }
+        if (bl.bloque === 'B1') { const sm = es.filter(e => e.estimulo !== 'MOB' && e.estimulo !== 'CARDIO'); if (es.some(e => e.estimulo === 'MOB')) E.push(`${sn} B1: sin movilidad programada (la agrega el koach)`); if (sm.length && sm[sm.length - 1].estimulo !== 'CORE') E.push(`${sn} B1: el core va al final del B1`) }   // c381 · movilidad solo por decisión del koach
       })
       // volumen fraccional por músculo en la sesión (sinergistas con su peso)
       const vs = {}
