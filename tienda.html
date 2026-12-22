@@ -123,12 +123,13 @@ const nCarro=()=>valido().reduce((a,x)=>a+x.cantidad,0)
 const tCarro=()=>valido().reduce((a,x)=>a+x.cantidad*prod(x.id).precio,0)
 async function rpc(fn,args){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});const d=await r.json().catch(()=>null);if(!r.ok)throw new Error((d&&d.message)||('HTTP '+r.status));return d}
 async function pagar(pid){const r=await fetch(SB+'/functions/v1/flow-shop',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({pedido_id:pid})});const d=await r.json().catch(()=>({}));
-  if(d.url){location.href=d.url;return}if(d.estado==='pagado'){location.href='tienda.html?pedido='+pid+'&r=pagado';return}throw new Error(d.error||'No pudimos abrir el pago.')}
+  if(d.url){location.href=d.url;return}if(d.estado==='pagado'){location.href='/tienda.html?pedido='+pid+'&r=pagado';return}throw new Error(d.error||'No pudimos abrir el pago.')}
 function nav(back){return `<header class="nav"><div class="w">${back?`<button class="ib" id="bk" aria-label="Volver">${ICO.back}</button>`:'<span></span>'}<img src="${LOGO}" alt="KOACH" id="lg"><button class="cart" id="cr" aria-label="Carrito">${ICO.bag}<span id="nC">${nCarro()}</span></button></div></header>`}
 function bindNav(){const b=$('#bk');if(b)b.onclick=()=>ir(null);$('#lg').onclick=()=>ir(null);$('#cr').onclick=abrirCarro}
-function ir(id){const u=new URL(location.href);u.search=id?'?p='+id:'';history.pushState({},'',u);render()}
+function ir(id){const u=new URL(location.href);if(/^\/s\//.test(u.pathname)||u.pathname==='/shop')u.pathname='/tienda.html';u.search=id?'?p='+id:'';history.pushState({},'',u);render()}
 addEventListener('popstate',render)
-function render(){const id=new URLSearchParams(location.search).get('p');if(id&&prod(id))ficha(prod(id));else catalogo();scrollTo(0,0)}
+const idUrl=()=>new URLSearchParams(location.search).get('p')||(location.pathname.match(/^\/s\/([0-9a-f-]{36})/i)||[])[1]||null
+function render(){const id=idUrl();if(id&&prod(id))ficha(prod(id));else catalogo();scrollTo(0,0)}
 
 // Catálogo
 function catalogo(){document.title='KOACH Shop'
@@ -170,7 +171,7 @@ function ficha(p){document.title=p.nombre+' · KOACH Shop'
 function cerrar(){const s=$('#sh');s.classList.remove('on');s.setAttribute('aria-hidden','true')}
 $('#sh').onclick=e=>{if(e.target.id==='sh')cerrar()}
 function abrirCarro(){const s=$('#sh');s.classList.add('on');s.setAttribute('aria-hidden','false');pintarCarro()}
-function refrescarFondo(){const nc=$('#nC');if(nc)nc.textContent=nCarro();if(!new URLSearchParams(location.search).get('p'))catalogo()}
+function refrescarFondo(){const nc=$('#nC');if(nc)nc.textContent=nCarro();if(!idUrl())catalogo()}
 function pintarCarro(){const v=valido(),B=$('#shB')
   if(!v.length){B.innerHTML=`<div class="hd"></div><h3 id="shT">Tu carrito</h3><p>Está vacío.</p><button class="pay" id="sg">VER PRODUCTOS</button>`;$('#sg').onclick=()=>{cerrar();ir(null)};return}
   B.innerHTML=`<div class="hd"></div><h3 id="shT">Tu carrito</h3>${v.map((x,i)=>{const p=prod(x.id);const im=((p.variantes||[]).find(q=>q.nombre===x.variante)||{}).img||p.imagen
@@ -206,13 +207,13 @@ async function vuelta(pid){
     try{localStorage.removeItem(CK)}catch(_){}
     $('#root').innerHTML=`<div class="res"><img class="l" src="${LOGO}" alt="KOACH"><span class="mono" style="font-size:10px;color:var(--mu)">Pago confirmado · ${pesos(e.total)}</span>
     <div class="big">Gracias${e.nombre?', '+esc(e.nombre):''}.</div><p>${it}</p><span class="mono" style="font-size:10px;color:var(--mu)">Tu código de retiro</span><div class="cod">${esc(e.codigo)}</div>
-    <p>Muéstralo en recepción de KOACH Club, Serrano 489, Concepción. Guarda una captura de esta pantalla.</p><a class="lnk" href="tienda.html">VOLVER AL SHOP</a></div>`
+    <p>Muéstralo en recepción de KOACH Club, Serrano 489, Concepción. Guarda una captura de esta pantalla.</p><a class="lnk" href="/tienda.html">VOLVER AL SHOP</a></div>`
     return}
   $('#root').innerHTML=`<div class="res"><img class="l" src="${LOGO}" alt="KOACH"><div class="big">${e.estado==='pendiente_pago'?'Pago en proceso':'El pago no se completó'}</div><p>${it} · ${pesos(e.total)}</p>
-    <button class="pay" id="re" style="max-width:340px">${e.estado==='pendiente_pago'?'VOLVER A REVISAR':'INTENTAR DE NUEVO'}</button><p class="err" id="err2"></p><a class="lnk" href="tienda.html">VOLVER AL SHOP</a></div>`
+    <button class="pay" id="re" style="max-width:340px">${e.estado==='pendiente_pago'?'VOLVER A REVISAR':'INTENTAR DE NUEVO'}</button><p class="err" id="err2"></p><a class="lnk" href="/tienda.html">VOLVER AL SHOP</a></div>`
   $('#re').onclick=async()=>{if(e.estado==='pendiente_pago'){location.reload();return}$('#re').disabled=true;try{await pagar(pid)}catch(x){$('#err2').textContent=msgErr(x);$('#re').disabled=false}}
 }
-function fin(t){$('#root').innerHTML=`<div class="res"><img class="l" src="${LOGO}" alt="KOACH"><p>${esc(t)}</p><a class="lnk" href="tienda.html">VOLVER AL SHOP</a></div>`}
+function fin(t){$('#root').innerHTML=`<div class="res"><img class="l" src="${LOGO}" alt="KOACH"><p>${esc(t)}</p><a class="lnk" href="/tienda.html">VOLVER AL SHOP</a></div>`}
 
 (async()=>{
   const q=new URLSearchParams(location.search),pid=q.get('pedido')
