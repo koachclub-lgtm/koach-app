@@ -150,6 +150,40 @@ input:focus{outline:2px solid #111;outline-offset:1px}
 .tk-1 p{margin:10px auto 0;max-width:330px;font:300 clamp(17px,4.8vw,20px)/1.25 Archivo,sans-serif;font-stretch:112%;text-transform:uppercase;color:#B9BDC0}
 .tk-hint{margin-top:22px;font:700 9.5px 'Space Mono',monospace;letter-spacing:.18em;color:#797D80;text-align:center;opacity:0;animation:tkF .5s 5s forwards}
 .tk-wrap .lnk{color:#C9CCCE;margin-top:16px;opacity:0;animation:tkF .5s 5.1s forwards}
+/* c388b · todo en una pantalla */
+.tk-wrap{min-height:100svh;justify-content:center;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(14px + env(safe-area-inset-bottom,0px))}
+.tk-top{display:flex;align-items:center;gap:10px}
+.tk-ok{width:30px;height:30px;margin:0}
+.tk-st{font-size:10px}
+.tk-slot{height:10px;margin-top:12px}
+.tk-clip{margin-top:-5px;padding-bottom:14px}
+.tk{padding:14px 16px 16px}
+.tk-hd img{height:13px}
+.tk-m{font-size:8.5px}
+.tk-meta{margin-top:8px}.tk-meta b{font-size:10px}
+.tk-hi{font-size:clamp(26px,8vw,32px);margin:10px 0 0}
+.tk-hi span{display:inline;margin-left:.25em}
+.tk-cut{margin:10px -16px}
+.tk-it{grid-template-columns:42px 1fr auto;gap:10px;padding:0}
+.tk-it img{width:42px;height:42px;border-radius:9px;padding:3px}
+.tk-it b{font-size:13px}.tk-it small{font-size:8.5px;margin-top:3px}.tk-it .p{font-size:12.5px}
+.tk-k{font-size:8.5px;margin:0 0 7px}
+.tk-pw{flex-direction:row;gap:6px}
+.tk-row{flex:1;grid-template-columns:1fr;justify-items:center;text-align:center;gap:5px;padding:9px 4px 8px;transform:translateY(8px)}
+.tk-row svg{width:30px;height:30px;padding:6px}
+.tk-row b{font-size:10px;font-stretch:100%;letter-spacing:-.01em}
+.tk-row em{font-size:8.5px;padding:3px 8px}
+.tk-stamp{font-size:10.5px;padding:5px 8px;bottom:-16px;right:-4px}
+.tk-tot{margin-top:18px}.tk-tot b{font-size:20px}
+.tk-cod b{font-size:clamp(30px,9.5vw,38px);margin:4px 0 6px}
+.tk-bc{height:30px}
+.tk-ad{margin-top:6px;font-size:10px;line-height:1.4}
+.tk-1{margin-top:0}
+.tk-1 .k{font-size:8.5px}
+.tk-1 h2{font-size:clamp(19px,5.8vw,24px);margin-top:5px}
+.tk-1 p{font-size:clamp(12px,3.4vw,14px);margin-top:4px}
+.tk-wrap .lnk{margin-top:12px}
+@media (max-height:720px){.tk-meta{display:none}.tk-cut{margin:8px -16px}.tk-tot{margin-top:14px}.tk-bc{height:24px}.tk-wrap .lnk{margin-top:6px}}
 @keyframes tkF{to{opacity:1}}
 @keyframes tkD{to{stroke-dashoffset:0}}
 @keyframes tkP{0%{clip-path:inset(0 0 100% 0);transform:translateY(-40px)}50%{clip-path:inset(0 0 45% 0)}62%{clip-path:inset(0 0 48% 0)}100%{clip-path:inset(0 0 -40px 0);transform:none}}
@@ -291,9 +325,8 @@ function ticket(e){
   const pot=enf.length?`<div class="tk-cut"></div><div class="tk-k">LO QUE POTENCIAS</div><div class="tk-pw">${ganc?`<span class="tk-stamp" style="animation-delay:${3.1+enf.length*.35}s">${esc(ganc)}</span>`:''}
     ${enf.map((k,i)=>`<div class="tk-row" data-i="${i}" style="animation-delay:${2.6+i*.35}s"><svg viewBox="0 0 24 24">${TK_IC[k]||TK_DEF}</svg><b>${esc(k)}</b><em>OFF</em></div>`).join('')}</div>`:''
   $('#root').innerHTML=`<div class="tk-wrap">
-    <img class="tk-logo" src="${LOGO}" alt="KOACH">
-    <svg class="tk-ok" viewBox="0 0 80 80"><defs><linearGradient id="tkSil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#9A9EA1"/><stop offset="1" stop-color="#E3E3E3"/></linearGradient></defs><circle cx="40" cy="40" r="36"/><path d="M26 41l9 9 19-20"/></svg>
-    <div class="tk-st">PAGO CONFIRMADO</div>
+    <div class="tk-top"><svg class="tk-ok" viewBox="0 0 80 80" style="overflow:visible"><defs><linearGradient id="tkSil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#9A9EA1"/><stop offset="1" stop-color="#E3E3E3"/></linearGradient></defs><circle cx="40" cy="40" r="36"/><path d="M26 41l9 9 19-20"/></svg>
+    <div class="tk-st">PAGO CONFIRMADO</div></div>
     <div class="tk-slot"></div>
     <div class="tk-clip"><div class="tk">
       <div class="tk-hd"><img src="${LOGO}" alt="KOACH"><span class="tk-m">Ticket de compra · Shop</span></div>
@@ -304,10 +337,9 @@ function ticket(e){
       <div class="tk-tot"><span class="tk-m">Total pagado</span><b>${pesos(e.total)}</b></div>
       <div class="tk-cut"></div>
       <div class="tk-cod"><span class="tk-m">Tu código de retiro</span><b>${esc(e.codigo)}</b>${tkBarras(e.codigo)}</div>
-      <div class="tk-ad">Muéstralo en recepción de KOACH Club · Serrano 489, Concepción.</div>
+      <div class="tk-ad">Muéstralo en recepción · Serrano 489, Concepción. Guarda una captura.</div>
     </div></div>
     <div class="tk-1"><div class="k">1% CLUB</div><h2>El 1% no solo entrena.</h2><p>Piensa en su bienestar físico y mental.</p></div>
-    <div class="tk-hint">GUARDA UNA CAPTURA DE TU TICKET</div>
     <a class="lnk" href="/tienda.html">VOLVER AL SHOP</a></div>`
   const red=matchMedia('(prefers-reduced-motion: reduce)').matches
   document.querySelectorAll('.tk-row').forEach((r,i)=>setTimeout(()=>{r.classList.add('on');r.querySelector('em').textContent='ON';try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}},red?0:(2600+i*350+380)))
