@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KOACH Shop</title>
+<meta name="description" content="Suplementos y biohacking seleccionados por KOACH Club. Compra online con Flow y retira en Serrano 489, Concepción.">
+<meta property="og:title" content="KOACH Shop">
+<meta property="og:description" content="Compra online y retira en KOACH Club · Serrano 489, Concepción.">
+<meta property="og:image" content="https://app.koachclub.cl/icon-512.png">
+<meta name="theme-color" content="#E4E6E8">
+<link rel="icon" href="/favicon-32.png">
+<style>
+@font-face{font-family:'Archivo';src:url('/fonts/Archivo-Var.woff2') format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:'Space Mono';src:url('/fonts/SpaceMono-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Space Mono';src:url('/fonts/SpaceMono-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+:root{color-scheme:light;--ink:#111213;--mu:#4A4D50;--ln:rgba(17,18,19,.14);--bg:#D6D8DA}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Archivo,system-ui,sans-serif}
+button{font:inherit;color:inherit}
+.mono{font-family:'Space Mono',ui-monospace,monospace;text-transform:uppercase;letter-spacing:.16em}
+.w{max-width:1100px;margin:0 auto;padding:0 18px}
+.nav{position:sticky;top:0;z-index:6;background:rgba(228,230,232,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
+.nav .w{display:grid;grid-template-columns:52px 1fr auto;align-items:center;height:64px}
+.nav img{height:20px;justify-self:center;cursor:pointer;filter:brightness(0)}
+.ib{all:unset;width:46px;height:46px;border-radius:14px;border:1.5px solid var(--ln);display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,.5)}
+.ib svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cart{all:unset;justify-self:end;display:flex;align-items:center;gap:8px;height:46px;padding:0 14px;border-radius:14px;background:#111213;color:#fff;cursor:pointer;font:700 14px 'Space Mono',monospace}
+.cart svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:1.8}
+.hh{padding:34px 0 10px}
+.hh .k{font-size:10px;color:var(--mu)}
+.hh h1{font-weight:900;font-stretch:118%;font-size:clamp(56px,17vw,120px);line-height:.86;letter-spacing:-.02em;margin:10px 0 12px;text-transform:uppercase}
+.hh p{max-width:520px;margin:0;color:var(--mu)}
+.ch{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:14px 0 18px;position:sticky;top:64px;z-index:5;background:var(--bg)}
+.ch::-webkit-scrollbar{display:none}
+.ch button{all:unset;flex:none;font:700 11px 'Space Mono',monospace;letter-spacing:.14em;padding:10px 16px;border-radius:999px;border:1.5px solid var(--mu);cursor:pointer}
+.ch button.on{background:#111213;color:#fff;border-color:#111213}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,240px),1fr));gap:12px}
+.cd{all:unset;cursor:pointer;display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.25));border:1px solid rgba(255,255,255,.7)}
+.cd .im{aspect-ratio:1;background:linear-gradient(160deg,#FAFAFA,#D7DADD);display:grid;place-items:center;position:relative}
+.cd .im img{width:82%;height:82%;object-fit:contain;mix-blend-mode:multiply}
+.cd .im i{position:absolute;left:10px;top:10px;font:700 9px 'Space Mono',monospace;letter-spacing:.14em;font-style:normal;background:#111213;color:#fff;padding:5px 8px;border-radius:6px}
+.cd .tx{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px}
+.cd .tx small{font:700 9px 'Space Mono',monospace;letter-spacing:.14em;color:var(--mu)}
+.cd .tx b{font-weight:800;font-stretch:108%;font-size:16px;line-height:1.15;text-transform:uppercase}
+.cd .tx span{font:700 16px 'Space Mono',monospace;margin-top:2px}
+.dt{display:grid;grid-template-columns:1fr;gap:0;padding-bottom:150px}
+@media(min-width:860px){.dt{grid-template-columns:1fr 1fr;gap:40px;align-items:start;padding-top:20px}.dt .ph{position:sticky;top:90px;border-radius:26px}}
+.dt .ph{aspect-ratio:1;max-height:62vh;background:linear-gradient(160deg,#F6F7F7 0%,#DADDE0 60%,#B9BCBF 100%);display:grid;place-items:center;margin:0 -18px;width:calc(100% + 36px)}
+@media(min-width:860px){.dt .ph{margin:0;width:100%}}
+.dt .ph img{max-width:80%;max-height:88%;object-fit:contain;mix-blend-mode:multiply}
+.inf{padding-top:20px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:10px;color:var(--mu)}
+.st{font-weight:700;color:var(--ink);border:1.5px solid var(--ink);border-radius:999px;padding:5px 10px;white-space:nowrap}.st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ink);margin-right:7px;vertical-align:1px}
+.inf h2{font-weight:900;font-stretch:115%;font-size:clamp(32px,9.5vw,52px);line-height:.92;letter-spacing:-.01em;text-transform:uppercase;margin:14px 0 8px;text-wrap:balance}
+.pr{font:700 28px 'Space Mono',monospace;margin:0 0 18px}
+.gh{font-weight:900;font-stretch:112%;font-size:24px;text-transform:uppercase;margin:0 0 12px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.tags span{font:700 11px 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;border:1.5px solid var(--mu);border-radius:999px;padding:7px 13px}
+.vr{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.vr button{all:unset;cursor:pointer;font:700 11px 'Space Mono',monospace;letter-spacing:.12em;padding:12px 16px;border-radius:14px;border:1.5px solid var(--mu)}.vr button.on{background:#111213;color:#fff;border-color:#111213}
+.ds{color:#2B2D30;margin:0 0 18px}
+.sub{font:700 10px 'Space Mono',monospace;letter-spacing:.16em;color:var(--mu);margin:18px 0 4px;text-transform:uppercase}
+.bf{list-style:none;margin:0;padding:0}.bf li{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--ln)}.bf li::before{content:"✓";font-weight:900}
+.tb{display:grid;grid-template-columns:1fr auto;border-top:1px solid var(--ln)}.tb span{padding:10px 0;border-bottom:1px solid var(--ln);font:700 11px 'Space Mono',monospace;letter-spacing:.12em}.tb span:nth-child(even){text-align:right}
+.ret{margin-top:22px;padding:14px 16px;border:1.5px solid var(--ln);border-radius:16px;font-size:10px;color:var(--mu);line-height:1.8}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#111213;border-radius:26px 26px 0 0;padding:16px 0 calc(16px + env(safe-area-inset-bottom,0px));z-index:7}
+.bar .w{display:flex;gap:12px;max-width:640px}
+.qty{display:flex;align-items:center;border:1.5px solid #4A4D50;border-radius:16px;color:#fff;flex:none}.qty button{all:unset;width:44px;height:54px;text-align:center;font-size:24px;cursor:pointer}.qty b{min-width:26px;text-align:center;font:700 20px 'Space Mono',monospace}
+.go{all:unset;box-sizing:border-box;flex:1;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 20px;min-height:58px;border-radius:16px;background:#E6E7E8;color:#111;cursor:pointer}
+.go span{font:700 12px 'Space Mono',monospace;letter-spacing:.16em}.go b{font:700 19px 'Space Mono',monospace}
+.go:disabled{opacity:.5;cursor:default}
+.sh{position:fixed;inset:0;background:rgba(10,10,11,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}.sh.on{display:flex}
+.sh>div{width:100%;max-width:560px;max-height:92vh;overflow-y:auto;background:#ECEDEE;border-radius:26px 26px 0 0;padding:14px 18px calc(18px + env(safe-area-inset-bottom,0px));animation:up .3s ease both}
+@keyframes up{from{transform:translateY(100%)}}
+.hd{width:44px;height:5px;border-radius:3px;background:#B9BCBF;margin:0 auto 14px}
+.sh h3{font-weight:900;font-stretch:112%;font-size:24px;text-transform:uppercase;margin:0 0 4px}
+.sh p{margin:0 0 14px;font-size:12px;color:var(--mu)}
+.ci{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ln)}
+.ci img{width:64px;height:64px;border-radius:12px;object-fit:contain;background:linear-gradient(160deg,#FAFAFA,#D7DADD)}
+.ci b{display:block;font-weight:800;font-size:14px;text-transform:uppercase;line-height:1.2}.ci small{font:700 9px 'Space Mono',monospace;letter-spacing:.12em;color:var(--mu)}
+.ci .q{display:flex;align-items:center;gap:4px}.ci .q button{all:unset;width:34px;height:34px;border-radius:10px;border:1.5px solid var(--ln);text-align:center;cursor:pointer}.ci .q span{min-width:22px;text-align:center;font:700 14px 'Space Mono',monospace}
+.tt{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0 6px}.tt b{font:700 24px 'Space Mono',monospace}
+label{display:block;font:700 10px 'Space Mono',monospace;letter-spacing:.16em;color:var(--mu);margin:12px 0 6px}
+input[type=text],input[type=email],input[type=tel]{width:100%;font:16px Archivo,sans-serif;padding:14px;border-radius:14px;border:1.5px solid var(--ln);background:#fff;color:var(--ink)}
+input:focus{outline:2px solid #111;outline-offset:1px}
+.ck{display:flex;gap:10px;align-items:flex-start;font-size:13px;margin-top:14px}.ck[hidden]{display:none}.ck input{width:20px;height:20px;margin:2px 0 0;flex:none}
+.err{color:#FF4200;font-size:13px;min-height:20px;margin:10px 0 0}
+.pay{all:unset;box-sizing:border-box;width:100%;text-align:center;margin-top:8px;padding:18px;border-radius:999px;background:#111213;color:#fff;font:700 13px 'Space Mono',monospace;letter-spacing:.16em;cursor:pointer}
+.pay:disabled{opacity:.5}
+.lnk{all:unset;display:block;text-align:center;margin-top:12px;font:700 10px 'Space Mono',monospace;letter-spacing:.16em;color:var(--mu);cursor:pointer}
+.res{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 22px;gap:14px;background:radial-gradient(130% 80% at 50% 40%,#F3F4F5,#C9CBCD 70%,#A3A6A9)}
+.res img.l{height:22px;filter:brightness(0)}
+.res .big{font-weight:900;font-stretch:115%;font-size:clamp(36px,11vw,56px);line-height:.92;text-transform:uppercase}
+.res .cod{font:700 clamp(40px,14vw,64px) 'Space Mono',monospace;letter-spacing:.08em;border:2.5px solid #111;border-radius:18px;padding:12px 22px}
+.res p{max-width:380px;margin:0;color:var(--mu)}
+.toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,10px);background:#111213;color:#fff;font:700 11px 'Space Mono',monospace;letter-spacing:.14em;padding:12px 18px;border-radius:999px;opacity:0;transition:all .25s;z-index:10;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.msg{padding:120px 24px;text-align:center;font-size:11px}
+.foot{padding:30px 0 140px;font-size:10px;color:var(--mu);text-align:center;line-height:2}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="root"><p class="msg mono">Cargando…</p></div>
+<div class="sh" id="sh" aria-hidden="true"><div role="dialog" aria-labelledby="shT" id="shB"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const SB='https://siecbdatfgmqbpxqtvsl.supabase.co', KEY='sb_publishable_ffGsmagqocuP1n1jvKUVGw_hVzdojas'
+const LOGO='/img/brand/logotipo-koach.png', CK='ksh_web_carro', DK='ksh_dat'
+const $=s=>document.querySelector(s)
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const pesos=n=>'$'+Math.round(+n||0).toLocaleString('es-CL')
+const ICO={bag:'<svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>',back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>'}
+const ERR={carrito_vacio:'Tu carrito está vacío.',falta_nombre:'Escribe tu nombre y apellido.',email_no_valido:'Revisa tu correo.',telefono_no_valido:'Revisa tu número de WhatsApp.',producto_no_disponible:'Un producto del carrito ya no está disponible.',sin_stock:'No queda stock de un producto del carrito.',producto_solo_adultos:'Tu carrito tiene un producto solo para mayores de 18 años.',demasiados_intentos:'Demasiados intentos. Espera unos minutos.'}
+const msgErr=e=>{const m=String(e&&e.message||'');for(const k in ERR)if(m.includes(k))return ERR[k];return 'No pudimos continuar. Inténtalo de nuevo o escríbenos por WhatsApp.'}
+let CAT=[],filtro='TODO',carro=[],tid=null
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tid);tid=setTimeout(()=>e.classList.remove('on'),1600)}
+function leer(){try{carro=JSON.parse(localStorage.getItem(CK)||'[]').filter(x=>x&&x.id&&x.cantidad>0)}catch(_){carro=[]}}
+function guardar(){try{localStorage.setItem(CK,JSON.stringify(carro))}catch(_){}}
+const prod=id=>CAT.find(p=>p.id===id)
+const valido=()=>carro.filter(x=>prod(x.id))
+const nCarro=()=>valido().reduce((a,x)=>a+x.cantidad,0)
+const tCarro=()=>valido().reduce((a,x)=>a+x.cantidad*prod(x.id).precio,0)
+async function rpc(fn,args){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});const d=await r.json().catch(()=>null);if(!r.ok)throw new Error((d&&d.message)||('HTTP '+r.status));return d}
+async function pagar(pid){const r=await fetch(SB+'/functions/v1/flow-shop',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({pedido_id:pid})});const d=await r.json().catch(()=>({}));
+  if(d.url){location.href=d.url;return}if(d.estado==='pagado'){location.href='tienda.html?pedido='+pid+'&r=pagado';return}throw new Error(d.error||'No pudimos abrir el pago.')}
+function nav(back){return `<header class="nav"><div class="w">${back?`<button class="ib" id="bk" aria-label="Volver">${ICO.back}</button>`:'<span></span>'}<img src="${LOGO}" alt="KOACH" id="lg"><button class="cart" id="cr" aria-label="Carrito">${ICO.bag}<span id="nC">${nCarro()}</span></button></div></header>`}
+function bindNav(){const b=$('#bk');if(b)b.onclick=()=>ir(null);$('#lg').onclick=()=>ir(null);$('#cr').onclick=abrirCarro}
+function ir(id){const u=new URL(location.href);u.search=id?'?p='+id:'';history.pushState({},'',u);render()}
+addEventListener('popstate',render)
+function render(){const id=new URLSearchParams(location.search).get('p');if(id&&prod(id))ficha(prod(id));else catalogo();scrollTo(0,0)}
+
+// Catálogo
+function catalogo(){document.title='KOACH Shop'
+  const cats=['TODO',...new Set(CAT.map(p=>p.categoria).filter(Boolean))]
+  const lista=CAT.filter(p=>filtro==='TODO'||p.categoria===filtro)
+  $('#root').innerHTML=nav(false)+`<main class="w"><section class="hh"><span class="k mono">KOACH Club · Shop</span><h1>Shop</h1><p>Suplementos y biohacking que usamos en el club. Compra aquí, paga con Flow y retira en Serrano 489.</p></section>
+  <div class="ch">${cats.map(c=>`<button data-c="${esc(c)}" class="${c===filtro?'on':''}">${esc(c)}</button>`).join('')}</div>
+  <div class="gr">${lista.map(p=>`<button class="cd" data-p="${p.id}"><div class="im">${p.destacado?'<i>DESTACADO</i>':''}<img src="${esc(p.imagen)}" alt="" loading="lazy"></div><div class="tx"><small>${esc(p.categoria||'')}</small><b>${esc(p.nombre)}</b><span>${pesos(p.precio)}</span></div></button>`).join('')}</div>
+  <div class="foot mono">Pago seguro con Flow · Retiro en KOACH Club, Serrano 489, Concepción</div></main>`+(nCarro()?`<div class="bar"><div class="w"><button class="go" id="goC"><span>VER CARRITO · ${nCarro()}</span><b>${pesos(tCarro())}</b></button></div></div>`:'')
+  bindNav();document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{filtro=b.dataset.c;catalogo()})
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>ir(b.dataset.p));const g=$('#goC');if(g)g.onclick=abrirCarro}
+
+// Ficha
+function ficha(p){document.title=p.nombre+' · KOACH Shop'
+  let n=1,vr=((p.variantes||[])[0]||{}).nombre||null
+  const img=()=>((p.variantes||[]).find(v=>v.nombre===vr)||{}).img||p.imagen
+  const meta=[p.categoria,p.marca,p.formato].filter(Boolean).map(esc).join(' · ')
+  $('#root').innerHTML=nav(true)+`<main class="w"><div class="dt"><div class="ph"><img id="pim" src="${esc(img())}" alt="${esc(p.nombre)}"></div><div class="inf">
+  <div class="meta mono"><span>${meta}</span><span class="st">${p.disponible?'En stock':'Sin stock'}</span></div>
+  <h2>${esc(p.nombre)}</h2><div class="pr">${pesos(p.precio)}</div>
+  ${p.gancho?`<div class="gh">${esc(p.gancho)}</div>`:''}
+  ${(p.enfoque||[]).length?`<div class="tags">${p.enfoque.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}
+  ${(p.variantes||[]).length?`<div class="sub">Sabor</div><div class="vr">${p.variantes.map(v=>`<button data-v="${esc(v.nombre)}" class="${v.nombre===vr?'on':''}">${esc(v.nombre)}</button>`).join('')}</div>`:''}
+  ${p.descripcion?`<p class="ds">${esc(p.descripcion)}</p>`:''}
+  ${(p.beneficios||[]).length?`<div class="sub">Beneficios</div><ul class="bf">${p.beneficios.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:''}
+  ${(p.tabla||[]).length?`<div class="sub">Información</div><div class="tb">${p.tabla.map(r=>`<span>${esc(r.k)}</span><span>${esc(r.v)}</span>`).join('')}</div>`:''}
+  ${p.alergenos?`<div class="sub">${esc(p.alergenos)}</div>`:''}${p.adulto?'<div class="sub">Solo para mayores de 18 años</div>':''}
+  <div class="ret mono">Pago seguro con Flow · Retiro en KOACH Club, Serrano 489, Concepción, con tu código</div></div></div></main>
+  <div class="bar"><div class="w"><div class="qty"><button id="mn" aria-label="Menos">−</button><b id="n">1</b><button id="ms" aria-label="Más">+</button></div>
+  <button class="go" id="add" ${p.disponible?'':'disabled'}><span>AGREGAR</span><b id="tot">${pesos(p.precio)}</b></button></div></div>`
+  bindNav()
+  const upd=()=>{$('#n').textContent=n;$('#tot').textContent=pesos(n*p.precio)}
+  $('#mn').onclick=()=>{n=Math.max(1,n-1);upd()};$('#ms').onclick=()=>{n=Math.min(10,n+1);upd()}
+  document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{vr=b.dataset.v;document.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b));$('#pim').src=img()})
+  $('#add').onclick=()=>{const x=carro.find(c=>c.id===p.id&&(c.variante||null)===vr);if(x)x.cantidad=Math.min(20,x.cantidad+n);else carro.push({id:p.id,cantidad:n,variante:vr});guardar();$('#nC').textContent=nCarro();n=1;upd();abrirCarro()}
+}
+
+// Carrito y datos
+function cerrar(){const s=$('#sh');s.classList.remove('on');s.setAttribute('aria-hidden','true')}
+$('#sh').onclick=e=>{if(e.target.id==='sh')cerrar()}
+function abrirCarro(){const s=$('#sh');s.classList.add('on');s.setAttribute('aria-hidden','false');pintarCarro()}
+function refrescarFondo(){const nc=$('#nC');if(nc)nc.textContent=nCarro();if(!new URLSearchParams(location.search).get('p'))catalogo()}
+function pintarCarro(){const v=valido(),B=$('#shB')
+  if(!v.length){B.innerHTML=`<div class="hd"></div><h3 id="shT">Tu carrito</h3><p>Está vacío.</p><button class="pay" id="sg">VER PRODUCTOS</button>`;$('#sg').onclick=()=>{cerrar();ir(null)};return}
+  B.innerHTML=`<div class="hd"></div><h3 id="shT">Tu carrito</h3>${v.map((x,i)=>{const p=prod(x.id);const im=((p.variantes||[]).find(q=>q.nombre===x.variante)||{}).img||p.imagen
+   return `<div class="ci"><img src="${esc(im)}" alt=""><div><b>${esc(p.nombre)}</b><small>${x.variante?esc(x.variante)+' · ':''}${pesos(p.precio)}</small></div><div class="q"><button data-d="${i},-1" aria-label="Menos">−</button><span>${x.cantidad}</span><button data-d="${i},1" aria-label="Más">+</button></div></div>`}).join('')}
+  <div class="tt"><span class="mono" style="font-size:10px">Total</span><b>${pesos(tCarro())}</b></div><button class="pay" id="sig">CONTINUAR</button><button class="lnk" id="seg">SEGUIR COMPRANDO</button>`
+  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const [i,d]=b.dataset.d.split(',').map(Number);const x=valido()[i];x.cantidad=Math.min(20,x.cantidad+d);if(x.cantidad<1)carro=carro.filter(c=>c!==x);guardar();refrescarFondo();pintarCarro()})
+  $('#sig').onclick=pintarDatos;$('#seg').onclick=cerrar}
+function pintarDatos(){const B=$('#shB'),ad=valido().some(x=>prod(x.id).adulto)
+  B.innerHTML=`<div class="hd"></div><h3 id="shT">Tus datos</h3><p>Para enviarte el comprobante y entregarte tu pedido en el club.</p>
+  <form id="fm" novalidate><label for="fNom">NOMBRE Y APELLIDO</label><input type="text" id="fNom" autocomplete="name">
+  <label for="fMail">CORREO</label><input type="email" id="fMail" autocomplete="email" inputmode="email">
+  <label for="fTel">WHATSAPP</label><input type="tel" id="fTel" autocomplete="tel" inputmode="tel" placeholder="+56 9">
+  <div class="ck" ${ad?'':'hidden'}><input type="checkbox" id="fAd"><span>Confirmo que soy mayor de 18 años.</span></div>
+  <div class="err" id="err" role="alert"></div><button class="pay" id="pay" type="submit">PAGAR ${pesos(tCarro())} CON FLOW</button><button class="lnk" type="button" id="vol">‹ VOLVER AL CARRITO</button></form>`
+  try{const g=JSON.parse(localStorage.getItem(DK)||'{}');$('#fNom').value=g.n||'';$('#fMail').value=g.m||'';$('#fTel').value=g.t||''}catch(_){}
+  $('#vol').onclick=pintarCarro
+  $('#fm').onsubmit=async e=>{e.preventDefault();const b=$('#pay'),er=$('#err');er.textContent=''
+    const nom=$('#fNom').value.trim(),mail=$('#fMail').value.trim(),tel=$('#fTel').value.trim()
+    if(nom.length<3){er.textContent=ERR.falta_nombre;return}if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(mail)){er.textContent=ERR.email_no_valido;return}
+    if(tel.replace(/\D/g,'').length<8){er.textContent=ERR.telefono_no_valido;return}if(ad&&!$('#fAd').checked){er.textContent=ERR.producto_solo_adultos;return}
+    try{localStorage.setItem(DK,JSON.stringify({n:nom,m:mail,t:tel}))}catch(_){}
+    b.disabled=true;b.textContent='ABRIENDO FLOW…'
+    try{const o=await rpc('shop_pedido_publico',{p_items:valido().map(x=>({id:x.id,cantidad:x.cantidad,variante:x.variante||''})),p_nombre:nom,p_email:mail,p_telefono:tel,p_mayor_edad:!!(ad&&$('#fAd').checked)});await pagar(o.id)}
+    catch(x){er.textContent=msgErr(x);b.disabled=false;b.textContent='PAGAR '+pesos(tCarro())+' CON FLOW'}}}
+
+// Vuelta del pago
+async function vuelta(pid){
+  let e=null
+  for(let i=0;i<6;i++){try{e=await rpc('shop_pedido_publico_estado',{p_id:pid})}catch(_){e=null}if(e&&e.estado!=='pendiente_pago')break;await new Promise(r=>setTimeout(r,2000))}
+  if(!e){fin('No encontramos este pedido. Escríbenos por WhatsApp.');return}
+  const it=(e.items||[]).map(x=>esc(x.producto)+(x.variante?' '+esc(x.variante):'')+' × '+x.cantidad).join(' · ')
+  if(e.estado==='pagado'||e.estado==='retirado'){
+    try{localStorage.removeItem(CK)}catch(_){}
+    $('#root').innerHTML=`<div class="res"><img class="l" src="${LOGO}" alt="KOACH"><span class="mono" style="font-size:10px;color:var(--mu)">Pago confirmado · ${pesos(e.total)}</span>
+    <div class="big">Gracias${e.nombre?', '+esc(e.nombre):''}.</div><p>${it}</p><span class="mono" style="font-size:10px;color:var(--mu)">Tu código de retiro</span><div class="cod">${esc(e.codigo)}</div>
+    <p>Muéstralo en recepción de KOACH Club, Serrano 489, Concepción. Guarda una captura de esta pantalla.</p><a class="lnk" href="tienda.html">VOLVER AL SHOP</a></div>`
+    return}
+  $('#root').innerHTML=`<div class="res"><img class="l" src="${LOGO}" alt="KOACH"><div class="big">${e.estado==='pendiente_pago'?'Pago en proceso':'El pago no se completó'}</div><p>${it} · ${pesos(e.total)}</p>
+    <button class="pay" id="re" style="max-width:340px">${e.estado==='pendiente_pago'?'VOLVER A REVISAR':'INTENTAR DE NUEVO'}</button><p class="err" id="err2"></p><a class="lnk" href="tienda.html">VOLVER AL SHOP</a></div>`
+  $('#re').onclick=async()=>{if(e.estado==='pendiente_pago'){location.reload();return}$('#re').disabled=true;try{await pagar(pid)}catch(x){$('#err2').textContent=msgErr(x);$('#re').disabled=false}}
+}
+function fin(t){$('#root').innerHTML=`<div class="res"><img class="l" src="${LOGO}" alt="KOACH"><p>${esc(t)}</p><a class="lnk" href="tienda.html">VOLVER AL SHOP</a></div>`}
+
+(async()=>{
+  const q=new URLSearchParams(location.search),pid=q.get('pedido')
+  if(pid&&/^[0-9a-f-]{36}$/i.test(pid)){vuelta(pid);return}
+  try{CAT=await rpc('shop_catalogo_publico')||[]}catch(_){CAT=[]}
+  if(!CAT.length){fin('El Shop no está disponible en este momento.');return}
+  leer();render()
+})()
+}
+</script>
+</body>
+</html>
