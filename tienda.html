@@ -162,7 +162,7 @@ input:focus{outline:2px solid #111;outline-offset:1px}
 .tk-m{font-size:8.5px}
 .tk-meta{margin-top:8px}.tk-meta b{font-size:10px}
 .tk-hi{font-size:clamp(26px,8vw,32px);margin:10px 0 0}
-.tk-hi span{display:inline;margin-left:.25em}
+.tk-hi span{display:inline;margin:0}
 .tk-cut{margin:10px -16px}
 .tk-it{grid-template-columns:42px 1fr auto;gap:10px;padding:0}
 .tk-it img{width:42px;height:42px;border-radius:9px;padding:3px}
@@ -174,7 +174,7 @@ input:focus{outline:2px solid #111;outline-offset:1px}
 .tk-row b{font-size:10px;font-stretch:100%;letter-spacing:-.01em}
 .tk-row em{font-size:8.5px;padding:3px 8px}
 .tk-stamp{font-size:10.5px;padding:5px 8px;bottom:-16px;right:-4px}
-.tk-tot{margin-top:18px}.tk-tot b{font-size:20px}
+.tk-tot{margin-top:12px}.tk-tot b{font-size:20px}
 .tk-cod b{font-size:clamp(30px,9.5vw,38px);margin:4px 0 6px}
 .tk-bc{height:30px}
 .tk-ad{margin-top:6px;font-size:10px;line-height:1.4}
@@ -184,6 +184,7 @@ input:focus{outline:2px solid #111;outline-offset:1px}
 .tk-1 p{font-size:clamp(12px,3.4vw,14px);margin-top:4px}
 .tk-wrap .lnk{margin-top:12px}
 @media (max-height:720px){.tk-meta{display:none}.tk-cut{margin:8px -16px}.tk-tot{margin-top:14px}.tk-bc{height:24px}.tk-wrap .lnk{margin-top:6px}}
+.tk-lista{margin-top:4px;font:500 14px/1.3 Archivo,sans-serif;color:#4A4D50}
 @keyframes tkF{to{opacity:1}}
 @keyframes tkD{to{stroke-dashoffset:0}}
 @keyframes tkP{0%{clip-path:inset(0 0 100% 0);transform:translateY(-40px)}50%{clip-path:inset(0 0 45% 0)}62%{clip-path:inset(0 0 48% 0)}100%{clip-path:inset(0 0 -40px 0);transform:none}}
@@ -322,8 +323,8 @@ function ticket(e){
   let enf=[];its.forEach(x=>(x.enfoque||[]).forEach(k=>{k=String(k).toUpperCase();if(!enf.includes(k))enf.push(k)}));enf=enf.slice(0,3)
   const ganc=(its.find(x=>x.gancho)||{}).gancho||''
   const filas=its.map(x=>`<div class="tk-it"><img src="${esc(x.imagen||'/icon-512.png')}" alt=""><div><b>${esc(x.producto)}</b><small>${esc([x.variante,x.marca,x.formato].filter(Boolean).join(' · '))}</small></div><div class="p">${pesos((x.precio||0)*x.cantidad)}<i>× ${x.cantidad}</i></div></div>`).join('')
-  const pot=enf.length?`<div class="tk-cut"></div><div class="tk-k">LO QUE POTENCIAS</div><div class="tk-pw">${ganc?`<span class="tk-stamp" style="animation-delay:${3.1+enf.length*.35}s">${esc(ganc)}</span>`:''}
-    ${enf.map((k,i)=>`<div class="tk-row" data-i="${i}" style="animation-delay:${2.6+i*.35}s"><svg viewBox="0 0 24 24">${TK_IC[k]||TK_DEF}</svg><b>${esc(k)}</b><em>OFF</em></div>`).join('')}</div>`:''
+  const pot=enf.length?`<div class="tk-cut"></div><div class="tk-k">LO QUE POTENCIAS</div><div class="tk-pw">
+    ${enf.map((k,i)=>`<div class="tk-row" data-i="${i}" style="animation-delay:${2.6+i*.35}s"><svg viewBox="0 0 24 24">${TK_IC[k]||TK_DEF}</svg><b>${esc(k)}</b></div>`).join('')}</div>`:''
   $('#root').innerHTML=`<div class="tk-wrap">
     <div class="tk-top"><svg class="tk-ok" viewBox="0 0 80 80" style="overflow:visible"><defs><linearGradient id="tkSil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#9A9EA1"/><stop offset="1" stop-color="#E3E3E3"/></linearGradient></defs><circle cx="40" cy="40" r="36"/><path d="M26 41l9 9 19-20"/></svg>
     <div class="tk-st">PAGO CONFIRMADO</div></div>
@@ -331,7 +332,7 @@ function ticket(e){
     <div class="tk-clip"><div class="tk">
       <div class="tk-hd"><img src="${LOGO}" alt="KOACH"><span class="tk-m">Ticket de compra · Shop</span></div>
       <div class="tk-meta"><span class="tk-m">Fecha</span><span class="tk-m r">Orden</span><b>${fe}</b><b class="r">${esc(e.orden||'—')}</b></div>
-      <div class="tk-hi">Gracias,<span>${esc(e.nombre||'socio')}.</span></div>
+      <div class="tk-hi"><span>Let's go,</span> ${esc(e.nombre||'socio')}.</div><div class="tk-lista">Tu compra ya está lista.</div>
       <div class="tk-cut"></div>${filas}
       ${pot}
       <div class="tk-tot"><span class="tk-m">Total pagado</span><b>${pesos(e.total)}</b></div>
@@ -342,7 +343,7 @@ function ticket(e){
     <div class="tk-1"><div class="k">1% CLUB</div><h2>El 1% no solo entrena.</h2><p>Piensa en su bienestar físico y mental.</p></div>
     <a class="lnk" href="/tienda.html">VOLVER AL SHOP</a></div>`
   const red=matchMedia('(prefers-reduced-motion: reduce)').matches
-  document.querySelectorAll('.tk-row').forEach((r,i)=>setTimeout(()=>{r.classList.add('on');r.querySelector('em').textContent='ON';try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}},red?0:(2600+i*350+380)))
+  document.querySelectorAll('.tk-row').forEach((r,i)=>setTimeout(()=>{try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}},red?0:(2600+i*350+200)))
   setTimeout(()=>{try{navigator.vibrate&&navigator.vibrate([30,40,60])}catch(_){}},red?0:1300)
 }
 function fin(t){$('#root').innerHTML=`<div class="res"><img class="l" src="${LOGO}" alt="KOACH"><p>${esc(t)}</p><a class="lnk" href="/tienda.html">VOLVER AL SHOP</a></div>`}
