@@ -90,3 +90,15 @@ begin
 end $$;
 drop trigger if exists trg_shop_aviso_venta_publica on mm_pedidos;
 create trigger trg_shop_aviso_venta_publica after update of estado on mm_pedidos for each row execute function public.shop_aviso_venta_publica();
+
+-- c388 · ticket de compra: el estado devuelve fecha, n° de orden y por ítem gancho, enfoque, imagen y precio
+create or replace function public.shop_pedido_publico_estado(p_id uuid) returns json
+language sql stable security definer set search_path to 'public' as $$
+  select json_build_object('estado', p.estado, 'codigo', p.codigo_retiro, 'total', p.total,
+    'nombre', split_part(p.comprador->>'nombre',' ',1),
+    'fecha', coalesce(p.pagado_at, p.created_at), 'orden', p.flow_order,
+    'items', (select json_agg(json_build_object('producto', m.nombre, 'cantidad', i.cantidad, 'variante', i.variante,
+        'precio', i.precio_unit, 'gancho', m.gancho, 'enfoque', m.enfoque, 'imagen', m.imagen_url, 'marca', m.marca, 'formato', m.formato))
+      from mm_pedido_items i join mm_productos m on m.id = i.producto_id where i.pedido_id = p.id))
+  from mm_pedidos p where p.id = p_id and p.socio_id is null
+$$;

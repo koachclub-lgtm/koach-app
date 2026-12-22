@@ -96,6 +96,68 @@ input:focus{outline:2px solid #111;outline-offset:1px}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .msg{padding:120px 24px;text-align:center;font-size:11px}
 .foot{padding:30px 0 140px;font-size:10px;color:var(--mu);text-align:center;line-height:2}
+/* c388 · ticket de compra con animación */
+.tk-wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:calc(34px + env(safe-area-inset-top,0px)) 18px calc(40px + env(safe-area-inset-bottom,0px));color:#fff;overflow:hidden;position:relative;
+ background:radial-gradient(120% 60% at 50% 0%,#5A5E62 0%,#2B2D30 45%,#0E0F10 100%)}
+.tk-wrap::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 1px,transparent 1px 64px)}
+.tk-wrap>*{position:relative}
+.tk-logo{height:20px;opacity:0;animation:tkF .5s .05s forwards}
+.tk-ok{width:76px;height:76px;margin:22px 0 10px}
+.tk-ok circle{fill:none;stroke:url(#tkSil);stroke-width:2.5;stroke-dasharray:226;stroke-dashoffset:226;animation:tkD .8s .25s cubic-bezier(.65,0,.35,1) forwards}
+.tk-ok path{fill:none;stroke:#fff;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:50;stroke-dashoffset:50;animation:tkD .45s .9s ease-out forwards}
+.tk-st{font:700 11px 'Space Mono',monospace;letter-spacing:.22em;color:#C9CCCE;opacity:0;animation:tkF .4s 1s forwards}
+.tk-slot{width:min(100%,400px);height:14px;margin-top:22px;border-radius:8px;background:linear-gradient(180deg,#050505,#2A2C2E);box-shadow:inset 0 2px 4px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.12);z-index:2}
+.tk-clip{width:min(100% - 20px,384px);overflow:hidden;margin-top:-7px;padding-bottom:30px}
+.tk{position:relative;color:#111213;padding:22px 20px 24px;clip-path:inset(0 0 100% 0);transform:translateY(-40px);animation:tkP 1.6s 1.25s cubic-bezier(.3,.9,.3,1) forwards;
+ background:linear-gradient(180deg,#FBFBFA 0%,#F0F1F0 60%,#E3E4E4 100%);box-shadow:0 24px 50px rgba(0,0,0,.55);
+ -webkit-mask:radial-gradient(circle 7px at 50% 100%,#0000 98%,#000) 50% 100%/16px 100% repeat-x;mask:radial-gradient(circle 7px at 50% 100%,#0000 98%,#000) 0 100%/16px 100% repeat-x}
+.tk::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.85) 50%,transparent 65%);background-size:260% 100%;background-position:130% 0;animation:tkS 1.4s 3.6s ease-in-out forwards}
+.tk-hd{display:flex;justify-content:space-between;align-items:center}
+.tk-hd img{height:15px;filter:brightness(0)}
+.tk-m{font:700 9.5px 'Space Mono',monospace;letter-spacing:.16em;color:#55585B;text-transform:uppercase}
+.tk-meta{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-top:14px}
+.tk-meta b{font:700 11px 'Space Mono',monospace;letter-spacing:.06em}
+.tk-meta .r{text-align:right}
+.tk-hi{font:900 clamp(34px,10.5vw,46px)/.9 Archivo,sans-serif;font-stretch:118%;text-transform:uppercase;margin:16px 0 4px;letter-spacing:-.01em}
+.tk-hi span{display:block;font-weight:200;color:#6F7377}
+.tk-cut{border-top:2px dashed rgba(17,18,19,.25);margin:16px -20px;position:relative}
+.tk-cut::before,.tk-cut::after{content:"";position:absolute;top:-10px;width:18px;height:18px;border-radius:50%;background:#1B1C1E;box-shadow:inset 0 2px 3px rgba(0,0,0,.6)}
+.tk-cut::before{left:-9px}.tk-cut::after{right:-9px}
+.tk-it{display:grid;grid-template-columns:58px 1fr auto;gap:12px;align-items:center;padding:6px 0}
+.tk-it img{width:58px;height:58px;object-fit:contain;border-radius:12px;background:linear-gradient(180deg,#DADCDD,#C4C7C9);padding:4px}
+.tk-it b{display:block;font:800 15px/1.05 Archivo,sans-serif;font-stretch:110%;text-transform:uppercase}
+.tk-it small{display:block;margin-top:4px;font:700 9.5px 'Space Mono',monospace;letter-spacing:.12em;color:#55585B;text-transform:uppercase}
+.tk-it .p{font:700 14px 'Space Mono',monospace;text-align:right;white-space:nowrap}
+.tk-it .p i{display:block;font-style:normal;font-weight:400;font-size:10px;color:#55585B}
+.tk-k{display:flex;align-items:center;gap:10px;font:700 9.5px 'Space Mono',monospace;letter-spacing:.18em;color:#111213;margin:2px 0 10px}
+.tk-k::after{content:"";flex:1;height:1px;background:rgba(17,18,19,.2)}
+.tk-pw{position:relative;display:flex;flex-direction:column;gap:7px}
+.tk-row{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:linear-gradient(180deg,#FFFFFF,#ECEDEC);border:1px solid rgba(17,18,19,.08);opacity:0;transform:translateX(-14px);animation:tkR .45s cubic-bezier(.3,.9,.3,1) forwards}
+.tk-row svg{width:34px;height:34px;padding:7px;border-radius:50%;background:#111213;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tk-row b{font:800 14px Archivo,sans-serif;font-stretch:112%;text-transform:uppercase}
+.tk-row em{font:700 10px 'Space Mono',monospace;font-style:normal;letter-spacing:.14em;padding:5px 9px;border-radius:6px;background:#D9DBDC;color:#6F7377;transition:all .3s}
+.tk-row.on em{background:#111213;color:#fff;box-shadow:0 0 0 3px rgba(17,18,19,.08)}
+.tk-stamp{position:absolute;z-index:3;right:-6px;bottom:-22px;box-shadow:0 6px 14px rgba(17,18,19,.12);font:900 13px/1 Archivo,sans-serif;font-stretch:115%;letter-spacing:.02em;text-transform:uppercase;color:#111213;border:2.5px solid #111213;border-radius:8px;padding:7px 10px;background:rgba(251,251,250,.85);transform:rotate(-8deg) scale(2.2);opacity:0;animation:tkSt .35s cubic-bezier(.5,1.8,.5,1) forwards}
+.tk-tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:30px}
+.tk-tot b{font:700 26px 'Space Mono',monospace;letter-spacing:-.02em}
+.tk-cod{text-align:center}
+.tk-cod b{display:block;font:700 clamp(40px,13vw,54px)/1 'Space Mono',monospace;letter-spacing:.08em;margin:8px 0 10px}
+.tk-bc{display:block;width:100%;height:46px}
+.tk-ad{margin-top:10px;font:400 11px/1.55 Archivo,sans-serif;color:#55585B;text-align:center}
+.tk-1{text-align:center;margin-top:6px;opacity:0;animation:tkU .7s 4.4s cubic-bezier(.3,.9,.3,1) forwards}
+.tk-1 .k{font:700 10px 'Space Mono',monospace;letter-spacing:.22em;color:#979C9F}
+.tk-1 h2{margin:10px 0 0;font:900 clamp(30px,9vw,40px)/.95 Archivo,sans-serif;font-stretch:118%;text-transform:uppercase;background:linear-gradient(180deg,#FFFFFF 0%,#D9DCDE 45%,#9A9EA1 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tk-1 p{margin:10px auto 0;max-width:330px;font:300 clamp(17px,4.8vw,20px)/1.25 Archivo,sans-serif;font-stretch:112%;text-transform:uppercase;color:#B9BDC0}
+.tk-hint{margin-top:22px;font:700 9.5px 'Space Mono',monospace;letter-spacing:.18em;color:#797D80;text-align:center;opacity:0;animation:tkF .5s 5s forwards}
+.tk-wrap .lnk{color:#C9CCCE;margin-top:16px;opacity:0;animation:tkF .5s 5.1s forwards}
+@keyframes tkF{to{opacity:1}}
+@keyframes tkD{to{stroke-dashoffset:0}}
+@keyframes tkP{0%{clip-path:inset(0 0 100% 0);transform:translateY(-40px)}50%{clip-path:inset(0 0 45% 0)}62%{clip-path:inset(0 0 48% 0)}100%{clip-path:inset(0 0 -40px 0);transform:none}}
+@keyframes tkS{0%{opacity:1}90%{opacity:1}to{background-position:-130% 0;opacity:0}}
+@keyframes tkR{to{opacity:1;transform:none}}
+@keyframes tkSt{to{opacity:1;transform:rotate(-8deg) scale(1)}}
+@keyframes tkU{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tk{clip-path:none!important}.tk,.tk-row,.tk-stamp,.tk-1,.tk-logo,.tk-st,.tk-hint,.tk-wrap .lnk{opacity:1!important;transform:none!important}.tk-ok circle,.tk-ok path{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -205,13 +267,51 @@ async function vuelta(pid){
   const it=(e.items||[]).map(x=>esc(x.producto)+(x.variante?' '+esc(x.variante):'')+' × '+x.cantidad).join(' · ')
   if(e.estado==='pagado'||e.estado==='retirado'){
     try{localStorage.removeItem(CK)}catch(_){}
-    $('#root').innerHTML=`<div class="res"><img class="l" src="${LOGO}" alt="KOACH"><span class="mono" style="font-size:10px;color:var(--mu)">Pago confirmado · ${pesos(e.total)}</span>
-    <div class="big">Gracias${e.nombre?', '+esc(e.nombre):''}.</div><p>${it}</p><span class="mono" style="font-size:10px;color:var(--mu)">Tu código de retiro</span><div class="cod">${esc(e.codigo)}</div>
-    <p>Muéstralo en recepción de KOACH Club, Serrano 489, Concepción. Guarda una captura de esta pantalla.</p><a class="lnk" href="/tienda.html">VOLVER AL SHOP</a></div>`
-    return}
+    ticket(e);return}
   $('#root').innerHTML=`<div class="res"><img class="l" src="${LOGO}" alt="KOACH"><div class="big">${e.estado==='pendiente_pago'?'Pago en proceso':'El pago no se completó'}</div><p>${it} · ${pesos(e.total)}</p>
     <button class="pay" id="re" style="max-width:340px">${e.estado==='pendiente_pago'?'VOLVER A REVISAR':'INTENTAR DE NUEVO'}</button><p class="err" id="err2"></p><a class="lnk" href="/tienda.html">VOLVER AL SHOP</a></div>`
   $('#re').onclick=async()=>{if(e.estado==='pendiente_pago'){location.reload();return}$('#re').disabled=true;try{await pagar(pid)}catch(x){$('#err2').textContent=msgErr(x);$('#re').disabled=false}}
+}
+// c388 · ticket de compra: imprime, enciende lo que potencias y cierra con el 1%
+const TK_IC={FOCO:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="#fff"/>',
+ MEMORIA:'<path d="M10 4a3.5 3.5 0 0 0-6 2.5A3.5 3.5 0 0 0 3 12a3.5 3.5 0 0 0 2 5 3.5 3.5 0 0 0 5 2.5zM14 4a3.5 3.5 0 0 1 6 2.5 3.5 3.5 0 0 1 1 5.5 3.5 3.5 0 0 1-2 5 3.5 3.5 0 0 1-5 2.5zM10 4v16M14 4v16"/>',
+ 'CONCENTRACIÓN':'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ ENERGÍA:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+ RECUPERACIÓN:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>',
+ FUERZA:'<path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>'}
+const TK_DEF='<path d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z"/>'
+function tkBarras(t){let x=0,r='';const s=String(t||'KOACH');for(let i=0;i<s.length*3;i++){const c=s.charCodeAt(i%s.length)+i*7,w=1+(c%3),g=1+((c>>2)%3);r+=`<rect x="${x}" y="0" width="${w}" height="46"/>`;x+=w+g}
+ return `<svg class="tk-bc" viewBox="0 0 ${x} 46" preserveAspectRatio="none" fill="#111213">${r}</svg>`}
+function ticket(e){
+  const its=e.items||[],f=new Date(e.fecha||Date.now()),p2=n=>String(n).padStart(2,'0')
+  const fe=`${p2(f.getDate())}.${p2(f.getMonth()+1)}.${f.getFullYear()} · ${p2(f.getHours())}:${p2(f.getMinutes())}`
+  let enf=[];its.forEach(x=>(x.enfoque||[]).forEach(k=>{k=String(k).toUpperCase();if(!enf.includes(k))enf.push(k)}));enf=enf.slice(0,3)
+  const ganc=(its.find(x=>x.gancho)||{}).gancho||''
+  const filas=its.map(x=>`<div class="tk-it"><img src="${esc(x.imagen||'/icon-512.png')}" alt=""><div><b>${esc(x.producto)}</b><small>${esc([x.variante,x.marca,x.formato].filter(Boolean).join(' · '))}</small></div><div class="p">${pesos((x.precio||0)*x.cantidad)}<i>× ${x.cantidad}</i></div></div>`).join('')
+  const pot=enf.length?`<div class="tk-cut"></div><div class="tk-k">LO QUE POTENCIAS</div><div class="tk-pw">${ganc?`<span class="tk-stamp" style="animation-delay:${3.1+enf.length*.35}s">${esc(ganc)}</span>`:''}
+    ${enf.map((k,i)=>`<div class="tk-row" data-i="${i}" style="animation-delay:${2.6+i*.35}s"><svg viewBox="0 0 24 24">${TK_IC[k]||TK_DEF}</svg><b>${esc(k)}</b><em>OFF</em></div>`).join('')}</div>`:''
+  $('#root').innerHTML=`<div class="tk-wrap">
+    <img class="tk-logo" src="${LOGO}" alt="KOACH">
+    <svg class="tk-ok" viewBox="0 0 80 80"><defs><linearGradient id="tkSil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#9A9EA1"/><stop offset="1" stop-color="#E3E3E3"/></linearGradient></defs><circle cx="40" cy="40" r="36"/><path d="M26 41l9 9 19-20"/></svg>
+    <div class="tk-st">PAGO CONFIRMADO</div>
+    <div class="tk-slot"></div>
+    <div class="tk-clip"><div class="tk">
+      <div class="tk-hd"><img src="${LOGO}" alt="KOACH"><span class="tk-m">Ticket de compra · Shop</span></div>
+      <div class="tk-meta"><span class="tk-m">Fecha</span><span class="tk-m r">Orden</span><b>${fe}</b><b class="r">${esc(e.orden||'—')}</b></div>
+      <div class="tk-hi">Gracias,<span>${esc(e.nombre||'socio')}.</span></div>
+      <div class="tk-cut"></div>${filas}
+      ${pot}
+      <div class="tk-tot"><span class="tk-m">Total pagado</span><b>${pesos(e.total)}</b></div>
+      <div class="tk-cut"></div>
+      <div class="tk-cod"><span class="tk-m">Tu código de retiro</span><b>${esc(e.codigo)}</b>${tkBarras(e.codigo)}</div>
+      <div class="tk-ad">Muéstralo en recepción de KOACH Club · Serrano 489, Concepción.</div>
+    </div></div>
+    <div class="tk-1"><div class="k">1% CLUB</div><h2>El 1% no solo entrena.</h2><p>Piensa en su bienestar físico y mental.</p></div>
+    <div class="tk-hint">GUARDA UNA CAPTURA DE TU TICKET</div>
+    <a class="lnk" href="/tienda.html">VOLVER AL SHOP</a></div>`
+  const red=matchMedia('(prefers-reduced-motion: reduce)').matches
+  document.querySelectorAll('.tk-row').forEach((r,i)=>setTimeout(()=>{r.classList.add('on');r.querySelector('em').textContent='ON';try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}},red?0:(2600+i*350+380)))
+  setTimeout(()=>{try{navigator.vibrate&&navigator.vibrate([30,40,60])}catch(_){}},red?0:1300)
 }
 function fin(t){$('#root').innerHTML=`<div class="res"><img class="l" src="${LOGO}" alt="KOACH"><p>${esc(t)}</p><a class="lnk" href="/tienda.html">VOLVER AL SHOP</a></div>`}
 
