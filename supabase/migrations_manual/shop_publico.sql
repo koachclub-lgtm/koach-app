@@ -102,3 +102,6 @@ language sql stable security definer set search_path to 'public' as $$
       from mm_pedido_items i join mm_productos m on m.id = i.producto_id where i.pedido_id = p.id))
   from mm_pedidos p where p.id = p_id and p.socio_id is null
 $$;
+
+-- c388e · el ticket también sirve a pedidos de socios (canal shop): nombre del perfil y bandera socio
+-- (ver definición aplicada en producción: where p.canal='shop', left join profiles)

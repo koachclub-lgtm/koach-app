@@ -306,6 +306,8 @@ async function vuelta(pid){
   let e=null
   for(let i=0;i<6;i++){try{e=await rpc('shop_pedido_publico_estado',{p_id:pid})}catch(_){e=null}if(e&&e.estado!=='pendiente_pago')break;await new Promise(r=>setTimeout(r,2000))}
   if(!e){fin('No encontramos este pedido. Escríbenos por WhatsApp.');return}
+  // socio: si no quedó pagado, vuelve a la app (MIS COMPRAS) para pagar con su sesión
+  if(e.socio&&e.estado!=='pagado'&&e.estado!=='retirado'){location.replace('/app.html?shop='+(e.estado==='pendiente_pago'?'pendiente':'rechazado'));return}
   const it=(e.items||[]).map(x=>esc(x.producto)+(x.variante?' '+esc(x.variante):'')+' × '+x.cantidad).join(' · ')
   if(e.estado==='pagado'||e.estado==='retirado'){
     try{localStorage.removeItem(CK)}catch(_){}
@@ -348,7 +350,7 @@ function ticket(e){
       <div class="tk-ad">Muéstralo en recepción · Serrano 489, Concepción. Guarda una captura.</div>
     </div></div>
     <div class="tk-1"><div class="k">1% CLUB</div><h2>El 1% no solo entrena.</h2><p>Piensa en su bienestar físico y mental.</p></div>
-    <a class="lnk" href="/tienda.html">VOLVER AL SHOP</a></div>`
+    ${e.socio?`<a class="lnk" href="/app.html?shop=pagado">VOLVER A LA APP</a>`:`<a class="lnk" href="/tienda.html">VOLVER AL SHOP</a>`}</div>`
   const red=matchMedia('(prefers-reduced-motion: reduce)').matches
   document.querySelectorAll('.tk-row').forEach((r,i)=>setTimeout(()=>{try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}},red?0:(2600+i*350+200)))
   setTimeout(()=>{try{navigator.vibrate&&navigator.vibrate([30,40,60])}catch(_){}},red?0:1300)

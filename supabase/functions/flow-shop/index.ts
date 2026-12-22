@@ -45,7 +45,8 @@ Deno.serve(async (req) => {
   if (t === "confirm") { await conciliar(await tokenDe(req)); return new Response("ok"); }
   if (t === "return") {
     const c = await conciliar(await tokenDe(req));
-    const dest = c.invitado && c.pid ? `${APP}/tienda.html?pedido=${c.pid}&r=${c.r}` : `${APP}/app.html?shop=${c.r}`;
+    // c388 · todo pago vuelve al ticket de compra (socios e invitados); sin pedido, a la app
+    const dest = c.pid ? `${APP}/tienda.html?pedido=${c.pid}&r=${c.r}` : `${APP}/app.html?shop=${c.r}`;
     return new Response(null, { status: 303, headers: { Location: dest } });
   }
   if (req.method !== "POST") return out({ error: "método no permitido" }, 405);

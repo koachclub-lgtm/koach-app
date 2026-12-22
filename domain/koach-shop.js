@@ -335,7 +335,7 @@
       const pagado = !!o.pagado
       const st = o.retirado ? 'RETIRADO ' + f(o.retirado) : pagado ? '✓ PAGADO' : 'PAGO PENDIENTE'
       h += '<div class="ksh__ped' + (o.retirado ? ' ksh__ped--ok' : '') + '"><div class="hd"><span>PEDIDO ' + esc(o.codigo) + ' · ' + f(o.creado) + '</span><span class="st">' + st + '</span></div>' +
-        (o.retirado ? '' : pagado ? '<div class="ksh__k" style="margin-top:14px;color:#979C9F">CÓDIGO DE RETIRO</div><div class="cod" style="margin-top:4px">' + esc(o.codigo) + '</div>' : '<button type="button" class="ksh__cta" style="margin-top:14px;width:100%" onclick="KSHOP.cobrar(\'' + o.id + '\')"><span>PAGAR AHORA</span><b>' + pesos(o.total) + '</b></button>') +
+        (o.retirado ? '' : pagado ? '<div class="ksh__k" style="margin-top:14px;color:#979C9F">CÓDIGO DE RETIRO</div><div class="cod" style="margin-top:4px">' + esc(o.codigo) + '</div><a href="/tienda.html?pedido=' + o.id + '&r=pagado" style="display:block;margin-top:10px;font:700 10px var(--font-mono);letter-spacing:.16em;color:inherit">VER TICKET →</a>' : '<button type="button" class="ksh__cta" style="margin-top:14px;width:100%" onclick="KSHOP.cobrar(\'' + o.id + '\')"><span>PAGAR AHORA</span><b>' + pesos(o.total) + '</b></button>') +
         '<div class="ls">' + (o.items || []).map(i => '<div class="ln"><span>' + esc(String(i.nombre).toUpperCase()) + (i.variante ? ' · ' + esc(i.variante) : '') + ' ×' + i.cantidad + '</span><span>' + pesos(i.cantidad * i.precio) + '</span></div>').join('') +
         '<div class="tot"><span>TOTAL</span><b>' + pesos(o.total) + '</b></div></div></div>'
     })
