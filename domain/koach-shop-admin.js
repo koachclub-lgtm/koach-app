@@ -40,11 +40,13 @@ const CSS = `
 .ksaRow .pg b{color:var(--koach-ink);font-weight:700}
 .ksaRow .der{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .ksaRow .tot{font:700 14px var(--font-mono);color:var(--koach-ink)}
-.ksaSt{font:700 8.5px var(--font-mono);letter-spacing:.1em;border-radius:99px;padding:4px 9px;border:1px solid var(--koach-ink);color:var(--koach-ink)}
+.ksaSt{white-space:nowrap;font:700 8.5px var(--font-mono);letter-spacing:.1em;border-radius:99px;padding:4px 9px;border:1px solid var(--koach-ink);color:var(--koach-ink)}
 .ksaSt--ent{background:var(--koach-ink);color:#F4F3F0}
 .ksaSt--pen{border-color:#FF4200;color:#FF4200}
 .ksaSt--ok{border-color:var(--koach-border-strong);color:var(--koach-text-secondary)}
 .ksaFi{height:34px;max-width:110px;border:1px solid var(--koach-border);border-radius:6px;background:#fff;cursor:zoom-in}
+.ksaRow .d{display:none}
+@media (min-width:1024px){.ksaRow .d{display:block}.ksaRow .m{display:none}.ksaRow .acc.d{display:block}}
 .ksaRow .ent{grid-column:2/4;display:flex;align-items:center;gap:10px;border-top:1px dashed var(--koach-border-strong);padding-top:8px;font:500 9px var(--font-mono);letter-spacing:.06em;color:var(--koach-text-secondary);text-transform:uppercase}
 .ksaRow .ent b{color:var(--koach-ink)}
 .ksaF{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}
@@ -76,6 +78,22 @@ const CSS = `
 .ksaFoot{position:sticky;bottom:calc(-22px - env(safe-area-inset-bottom,0px));background:var(--koach-surface);padding:10px 0 4px;display:flex;gap:8px}
 .ksaFoot .ksaBtn{flex:1;min-height:50px}
 .ksaFalta{font:500 9px var(--font-mono);letter-spacing:.06em;color:#FF4200;margin-top:6px;text-align:center}
+@media (min-width:1024px){
+#vShop .ksaHd{display:grid;grid-template-columns:84px 88px 1.1fr 1.3fr 1.5fr 84px 128px 112px;gap:14px;padding:0 14px 8px;font:700 8.5px var(--font-mono);letter-spacing:.12em;color:var(--koach-text-secondary)}
+.ksaRow{grid-template-columns:84px 88px 1.1fr 1.3fr 1.5fr 84px 128px 112px;gap:14px;align-items:center;padding:12px 14px;margin-bottom:6px}
+.ksaRow .cod small{display:none}
+.ksaRow .fe{font:500 10px var(--font-mono);color:var(--koach-text-secondary)}
+.ksaRow .mid,.ksaRow .der{display:contents}
+.ksaRow .who{font-size:13px}.ksaRow .its{margin:0;font-size:12px}.ksaRow .pg{margin:0}
+.ksaRow .tot{text-align:right}
+.ksaRow .stc{display:flex;flex-direction:column;gap:5px;align-items:flex-start;text-align:left;font:500 9px var(--font-mono);letter-spacing:.04em;color:var(--koach-text-secondary);text-transform:uppercase}
+.ksaRow .stc b{color:var(--koach-ink)}
+.ksaRow .acc{text-align:right}.ksaRow .acc .ksaBtn{width:100%}
+.ksaRow .ent{display:none}
+#mKsa .adSheet{top:50%;bottom:auto;transform:translate(-50%,-50%);border-radius:16px;max-height:90vh;max-width:620px}
+#mKsa .ksaPr{grid-template-columns:repeat(4,1fr)}
+}
+@media (max-width:1023px){#vShop .ksaHd,.ksaRow .fe,.ksaRow .stc .who2{display:none}}
 @media (max-width:640px){#vShop .ksaK{grid-template-columns:repeat(2,1fr)}.ksaRow{grid-template-columns:1fr auto}.ksaRow .cod{grid-column:1/3;display:flex;gap:10px;align-items:baseline}.ksaRow .cod small{margin:0}.ksaRow .ent{grid-column:1/3}}
 `
 function css(){ if ($('ksaCss')) return; const s = document.createElement('style'); s.id = 'ksaCss'; s.textContent = CSS; document.head.appendChild(s) }
@@ -141,12 +159,14 @@ function pagoTxt(x){
 function fila(x){
   const its = (x.items || []).map(i => i.cantidad + '× ' + E(i.nombre) + (i.variante ? ' · ' + E(i.variante) : '')).join('<br>')
   const org = x.pago_tipo === 'presencial' ? 'PRESENCIAL' : x.origen === 'web' ? 'WEB' : 'APP'
+  const ent = x.estado === 'retirado' ? 'ENTREGÓ <b>' + E(x.entrega_koach || x.entrego_cuenta || '—') + '</b><br>' + fh(x.retirado) + (x.entrega_nota ? '<br>' + E(x.entrega_nota) : '') : ''
+  const btn = x.estado === 'pagado' ? '<button type="button" class="ksaBtn" onclick="KSA.entregar(\'' + x.id + '\')">ENTREGAR</button>' : ''
   return '<div class="ksaRow"><div class="cod">' + E(x.codigo || '—') + '<small>' + fh(x.pagado || x.creado) + '</small></div>' +
-    '<div><div class="who">' + E(x.comprador || '—') + '<i>' + org + '</i></div><div class="its">' + its + '</div><div class="pg">' + pagoTxt(x) + '</div></div>' +
-    '<div class="der"><span class="tot">' + pesos(x.total) + '</span>' + stPill(x) +
-      (x.estado === 'pagado' ? '<button type="button" class="ksaBtn" onclick="KSA.entregar(\'' + x.id + '\')">ENTREGAR</button>' : '') + '</div>' +
-    (x.estado === 'retirado' ? '<div class="ent"><span>ENTREGÓ <b>' + E(x.entrega_koach || x.entrego_cuenta || '—') + '</b> · <b>' + fh(x.retirado) + '</b>' + (x.entrega_nota ? ' · ' + E(x.entrega_nota) : '') + '</span>' +
-      (x.entrega_firma ? '<img class="ksaFi" alt="Firma" src="' + x.entrega_firma + '" onclick="KSA.firma(\'' + x.id + '\')">' : '') + '</div>' : '') +
+    '<div class="fe">' + fh(x.pagado || x.creado) + '</div>' +
+    '<div class="mid"><div><div class="who">' + E(x.comprador || '—') + '<i>' + org + '</i></div><div class="its m">' + its + '</div><div class="pg m">' + pagoTxt(x) + '</div></div>' +
+      '<div class="its d">' + its + '</div><div class="pg d">' + pagoTxt(x) + '</div></div>' +
+    '<div class="der"><span class="tot">' + pesos(x.total) + '</span><div class="stc">' + stPill(x) + (ent ? '<span class="d">' + ent + '</span>' : '') + '<span class="m">' + btn + '</span></div><div class="acc d">' + btn + '</div></div>' +
+    (ent ? '<div class="ent"><span>' + ent.replace(/<br>/g, ' · ') + '</span></div>' : '') +
   '</div>'
 }
 function pintar(){
@@ -154,7 +174,7 @@ function pintar(){
   $('ksaK').innerHTML = '<div><b>' + k.entregar + '</b><span>POR ENTREGAR</span></div><div><b>' + pesos(k.hoy) + '</b><span>VENDIDO HOY</span></div><div><b>' + pesos(k.mes) + '</b><span>VENDIDO EN EL MES</span></div><div><b>' + k.entMes + '</b><span>ENTREGADOS EN EL MES</span></div>'
   $('ksaF').innerHTML = FIL.map(f => '<button type="button" class="' + (S.f === f[0] ? 'on' : '') + '" onclick="KSA.fil(\'' + f[0] + '\')">' + f[1] + '</button>').join('')
   const l = filtrar()
-  $('ksaLista').innerHTML = l.length ? l.map(fila).join('') : '<div class="vacio">' + (S.f === 'entregar' ? 'No hay pedidos por entregar' : 'Sin ventas en este filtro') + '</div>'
+  $('ksaLista').innerHTML = l.length ? '<div class="ksaHd"><span>CÓDIGO</span><span>FECHA</span><span>COMPRADOR</span><span>PRODUCTOS</span><span>PAGO</span><span style="text-align:right">TOTAL</span><span>ESTADO · ENTREGA</span><span></span></div>' + l.map(fila).join('') : '<div class="vacio">' + (S.f === 'entregar' ? 'No hay pedidos por entregar' : 'Sin ventas en este filtro') + '</div>'
   $('ksaEq').innerHTML = esAdmin() ? '<div class="ksaF"><label>EQUIPO QUE VENDE Y ENTREGA</label><div class="ksaCh">' +
     S.eq.map(q => '<button type="button" class="' + (q.activo ? 'on' : '') + '" onclick="KSA.eqTog(\'' + E(q.nombre) + '\',' + !q.activo + ')">' + E(q.nombre) + '</button>').join('') +
     '<button type="button" onclick="KSA.eqAdd()">+ AGREGAR</button></div></div>' : ''
