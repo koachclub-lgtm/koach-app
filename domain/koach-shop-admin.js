@@ -82,7 +82,7 @@ function css(){ if ($('ksaCss')) return; const s = document.createElement('style
 
 function vistaHTML(){
   return '<div class="stop"><button class="sback" onclick="verSala()">←</button><div class="stit">Shop</div></div>' +
-    '<div class="ssub">VENTAS · VALIDACIÓN POR CÓDIGO · ENTREGAS FIRMADAS</div>' +
+    '<div class="ssub">VENTAS · VALIDACIÓN POR CÓDIGO · ENTREGAS POR KOACH</div>' +
     '<div class="ksaK" id="ksaK"></div>' +
     '<div class="ksaBar"><form class="ksaVal" onsubmit="event.preventDefault();KSA.validar()"><input id="ksaCod" placeholder="K-0000" autocomplete="off" inputmode="text" aria-label="Código de retiro"><button type="submit">VALIDAR</button></form>' +
     '<button type="button" class="ksaBtn" onclick="KSA.nueva()">+ NUEVA VENTA</button></div>' +
@@ -146,7 +146,7 @@ function fila(x){
     '<div class="der"><span class="tot">' + pesos(x.total) + '</span>' + stPill(x) +
       (x.estado === 'pagado' ? '<button type="button" class="ksaBtn" onclick="KSA.entregar(\'' + x.id + '\')">ENTREGAR</button>' : '') + '</div>' +
     (x.estado === 'retirado' ? '<div class="ent"><span>ENTREGÓ <b>' + E(x.entrega_koach || x.entrego_cuenta || '—') + '</b> · <b>' + fh(x.retirado) + '</b>' + (x.entrega_nota ? ' · ' + E(x.entrega_nota) : '') + '</span>' +
-      (x.entrega_firma ? '<img class="ksaFi" alt="Firma" src="' + x.entrega_firma + '" onclick="KSA.firma(\'' + x.id + '\')">' : '<span>SIN FIRMA (ANTERIOR AL REGISTRO)</span>') + '</div>' : '') +
+      (x.entrega_firma ? '<img class="ksaFi" alt="Firma" src="' + x.entrega_firma + '" onclick="KSA.firma(\'' + x.id + '\')">' : '') + '</div>' : '') +
   '</div>'
 }
 function pintar(){
@@ -190,13 +190,13 @@ function chequear(){
   let falta = []
   if (S.ent){ const e = S.ent
     if (String($('ksaEC').value || '').replace(/\s/g, '').toUpperCase() !== String(e.x.codigo).toUpperCase()) falta.push('CÓDIGO')
-    if (!e.k) falta.push('KOACH'); if (!($('ksaSigE') || {}).dataset || !$('ksaSigE').dataset.ok) falta.push('FIRMA') }
+    if (!e.k) falta.push('KOACH') }
   if (S.v){ const v = S.v
     if (!v.carro.length) falta.push('PRODUCTOS')
     if (v.carro.some(i => i.vars && !i.variante)) falta.push('VARIANTE')
     if (v.tipo === 'socio' ? !v.socio : (String($('ksaVN').value).trim().length < 3 || String($('ksaVT').value).replace(/\D/g, '').length < 8)) falta.push('COMPRADOR')
     if (!v.metodo) falta.push('MÉTODO'); if (String(($('ksaVV') || {}).value || '').trim().length < 3) falta.push(v.metodo ? VOU[v.metodo].replace('N° DE ', '') : 'VOUCHER')
-    if (!v.k) falta.push('KOACH'); if (v.entregar && !(($('ksaSigV') || {}).dataset || {}).ok) falta.push('FIRMA') }
+    if (!v.k) falta.push('KOACH') }
   b.disabled = falta.length > 0
   const f = $('ksaFalta'); if (f) f.textContent = falta.length ? 'FALTA: ' + falta.join(' · ') : ''
 }
@@ -209,17 +209,16 @@ function entregar(id, cod){
     '<div class="ksaRes"><div class="c">' + E(x.codigo) + '</div><div class="l"><b>' + E(x.comprador) + '</b> · ' + pesos(x.total) + '<br>' + (x.items || []).map(i => i.cantidad + '× ' + E(i.nombre) + (i.variante ? ' · ' + E(i.variante) : '')).join('<br>') + '</div><div class="pg" style="font:500 9px var(--font-mono);letter-spacing:.06em;margin-top:8px;text-transform:uppercase">' + pagoTxt(x) + '</div></div>' +
     '<div class="ksaF"><label>CÓDIGO QUE MUESTRA EL CLIENTE <em>*</em></label><input type="text" class="mono" id="ksaEC" placeholder="K-0000" value="' + E(cod || '') + '" oninput="KSA.chq()" autocomplete="off"></div>' +
     '<div class="ksaF"><label>KOACH QUE ENTREGA <em>*</em></label><div id="ksaEK">' + koaches(null, 'KSA.eK') + '</div></div>' +
-    '<div class="ksaF"><label>FIRMA DEL KOACH <em>*</em></label>' + sigHTML('ksaSigE') + '</div>' +
     '<div class="ksaF"><label>HORA DE ENTREGA · SE REGISTRA AL CONFIRMAR</label><div class="ksaHora" id="ksaHora"></div></div>' +
     '<div class="ksaF"><label>NOTA (OPCIONAL)</label><input type="text" id="ksaEN" maxlength="200" placeholder="Ej.: retiró su pareja con el código"></div>' +
     '<div class="ksaFoot"><button type="button" class="ksaBtn" id="ksaOk" disabled onclick="KSA.okEnt()">CONFIRMAR ENTREGA</button></div><div class="ksaFalta" id="ksaFalta"></div>')
-  requestAnimationFrame(() => { firmaPad('ksaSigE'); reloj(); chequear() })
+  requestAnimationFrame(() => { reloj(); chequear() })
 }
 function eK(n){ if (!S.ent) return; S.ent.k = n; $('ksaEK').innerHTML = koaches(n, 'KSA.eK'); chequear() }
 async function okEnt(){
   const e = S.ent, b = $('ksaOk'); if (!e || b.disabled) return
   b.disabled = true; b.textContent = 'GUARDANDO…'
-  const { error } = await sb.rpc('shop_admin_entregar', { p_id: e.x.id, p_codigo: $('ksaEC').value, p_koach: e.k, p_firma: firmaData('ksaSigE'), p_nota: $('ksaEN').value || null })
+  const { error } = await sb.rpc('shop_admin_entregar', { p_id: e.x.id, p_codigo: $('ksaEC').value, p_koach: e.k, p_firma: null, p_nota: $('ksaEN').value || null })
   if (error){ toast(msg(error)); b.textContent = 'CONFIRMAR ENTREGA'; chequear(); return }
   toast('ENTREGADO · ' + e.x.codigo + ' · ' + e.k); cerrar(); await cargar()
 }
@@ -242,7 +241,6 @@ async function nueva(){
 function pintarVenta(){
   const v = S.v, vv = id => ($(id) || {}).value || ''
   const keep = { n: vv('ksaVN'), t: vv('ksaVT'), vo: vv('ksaVV') }
-  const sb0 = $('ksaSigV'); if (sb0 && sb0.dataset.ok) v.sig = sb0.querySelector('canvas').toDataURL('image/png'); else if (sb0) v.sig = null
   const tot = v.carro.reduce((s, i) => s + i.precio * i.q, 0)
   const soc = (window.C && C.socios || []), qs = v.qs.toLowerCase()
   const lista = qs.length >= 2 ? soc.filter(s => (String(s.nombre || '') + ' ' + String(s.apellido || '')).toLowerCase().includes(qs)).slice(0, 6) : []
@@ -261,11 +259,11 @@ function pintarVenta(){
         : '<input type="text" id="ksaVN" placeholder="Nombre y apellido" value="' + E(keep.n) + '" oninput="KSA.chq()"><input type="tel" id="ksaVT" placeholder="Teléfono · +56 9 …" value="' + E(keep.t) + '" oninput="KSA.chq()">') + '</div>' +
     '<div class="ksaF"><label>PAGO PRESENCIAL · MÉTODO <em>*</em></label><div class="ksaCh">' + ['debito', 'credito', 'efectivo', 'transferencia'].map(m => '<button type="button" class="' + (v.metodo === m ? 'on' : '') + '" onclick="KSA.met(\'' + m + '\')">' + MET[m] + '</button>').join('') + '</div></div>' +
     '<div class="ksaF"><label>' + (v.metodo ? VOU[v.metodo] : 'N° DE VOUCHER') + ' <em>*</em></label><input type="text" class="mono" id="ksaVV" maxlength="40" placeholder="' + (v.metodo === 'efectivo' ? 'N° de la boleta' : v.metodo === 'transferencia' ? 'N° de operación' : 'N° de operación del voucher') + '" value="' + E(keep.vo) + '" oninput="KSA.chq()"></div>' +
-    '<div class="ksaF"><label>KOACH QUE VENDE <em>*</em></label>' + koaches(v.k, 'KSA.vK') + '</div>' +
+    '<div class="ksaF"><label>KOACH QUE VENDE Y ENTREGA <em>*</em></label>' + koaches(v.k, 'KSA.vK') + '</div>' +
     '<div class="ksaF"><label>ENTREGA</label><div class="ksaCh"><button type="button" class="' + (v.entregar ? 'on' : '') + '" onclick="KSA.entr(true)">SE ENTREGA AHORA</button><button type="button" class="' + (!v.entregar ? 'on' : '') + '" onclick="KSA.entr(false)">QUEDA POR ENTREGAR</button></div></div>' +
-    (v.entregar ? '<div class="ksaF"><label>FIRMA DEL KOACH QUE ENTREGA <em>*</em></label>' + sigHTML('ksaSigV') + '</div><div class="ksaF"><label>HORA · SE REGISTRA AL CONFIRMAR</label><div class="ksaHora" id="ksaHora"></div></div>' : '<div class="ksaF"><label>SE GENERA UN CÓDIGO DE RETIRO PARA ENTREGARLO DESPUÉS</label></div>') +
+    (v.entregar ? '<div class="ksaF"><label>LO ENTREGA ' + E(v.k ? v.k.toUpperCase() : 'EL KOACH QUE VENDE') + ' · HORA AL CONFIRMAR</label><div class="ksaHora" id="ksaHora"></div></div>' : '<div class="ksaF"><label>SE GENERA UN CÓDIGO DE RETIRO PARA ENTREGARLO DESPUÉS</label></div>') +
     '<div class="ksaFoot"><button type="button" class="ksaBtn" id="ksaOk" disabled onclick="KSA.okVenta()">REGISTRAR VENTA · ' + pesos(tot) + '</button></div><div class="ksaFalta" id="ksaFalta"></div>')
-  requestAnimationFrame(() => { if (v.entregar){ firmaPad('ksaSigV'); reloj(); if (v.sig){ const bx = $('ksaSigV'), cv = bx.querySelector('canvas'), im = new Image(); im.onload = () => { cv.getContext('2d').drawImage(im, 0, 0, cv.width / Math.max(1, Math.min(2, devicePixelRatio || 1)), cv.height / Math.max(1, Math.min(2, devicePixelRatio || 1))); bx.dataset.ok = '1'; chequear() }; im.src = v.sig } } chequear(); const s = $('ksaVS'); if (s && document.activeElement !== s && v._foco){ s.focus(); s.setSelectionRange(s.value.length, s.value.length) } })
+  requestAnimationFrame(() => { if (v.entregar) reloj(); chequear(); const s = $('ksaVS'); if (s && document.activeElement !== s && v._foco){ s.focus(); s.setSelectionRange(s.value.length, s.value.length) } })
 }
 const up = fn => (...a) => { if (!S.v) return; fn(...a); pintarVenta() }
 const add = up(id => { const p = S.cat.find(x => x.id === id); if (!p) return; const vars = (p.variantes || []).map(x => x.nombre).filter(Boolean)
@@ -284,7 +282,7 @@ async function okVenta(){
   const { data, error } = await sb.rpc('shop_admin_venta', {
     p_items: v.carro.map(i => ({ id: i.id, cantidad: i.q, variante: i.variante })), p_socio: v.tipo === 'socio' ? v.socio : null,
     p_nombre: v.tipo === 'ext' ? $('ksaVN').value : null, p_telefono: v.tipo === 'ext' ? $('ksaVT').value : null,
-    p_metodo: v.metodo, p_voucher: $('ksaVV').value, p_vendedor: v.k, p_entregar: v.entregar, p_firma: v.entregar ? firmaData('ksaSigV') : null })
+    p_metodo: v.metodo, p_voucher: $('ksaVV').value, p_vendedor: v.k, p_entregar: v.entregar, p_firma: null })
   if (error){ toast(msg(error)); pintarVenta(); return }
   toast('VENTA REGISTRADA · ' + data.codigo + ' · ' + pesos(data.total) + (v.entregar ? ' · ENTREGADA' : ' · POR ENTREGAR')); cerrar()
   S.f = v.entregar ? 'entregados' : 'entregar'; await cargar()

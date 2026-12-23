@@ -133,3 +133,5 @@ revoke all on function public.shop_admin_pedidos(int), public.shop_admin_entrega
   public.shop_admin_venta(jsonb,uuid,text,text,text,text,text,boolean,text), public.shop_admin_koach(text,boolean), public.shop_staff_ok() from public, anon;
 grant execute on function public.shop_admin_pedidos(int), public.shop_admin_entregar(uuid,text,text,text,text),
   public.shop_admin_venta(jsonb,uuid,text,text,text,text,text,boolean,text), public.shop_admin_koach(text,boolean), public.shop_staff_ok() to authenticated;
+
+-- c389b · sin firma: la entrega y la venta solo exigen el koach (la firma ya no se pide ni se guarda)
