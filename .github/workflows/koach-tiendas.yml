@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21 }
       - name: Dependencias
         working-directory: native
@@ -57,7 +57,7 @@ jobs:
           APK=$(ls native/android/app/build/outputs/apk/release/*.apk | head -1)
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/aapt2" dump badging "$APK" | grep -E "^package:|targetSdkVersion|sdkVersion"
-          jarsigner -verify "$AAB" >/dev/null 2>&1 && echo "AAB firmado" || echo "AAB sin firma"
+          jarsigner -verify "$AAB" 2>/dev/null | grep -q "jar verified" && echo "AAB firmado" || echo "AAB sin firma"
       - uses: actions/upload-artifact@v4
         with:
           name: koach-play-aab-${{ github.run_number }}
@@ -81,10 +81,10 @@ jobs:
       - name: Empaquetar web + sincronizar iOS
         working-directory: native
         run: npm run web && npx cap sync ios
-      - name: Compilar (simulador, sin firma)
+      - name: Compilar para iPhone (sin firma)
         working-directory: native/ios/App
         run: |
           set -o pipefail
           xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
             CODE_SIGNING_ALLOWED=NO build | tail -40
