@@ -74,10 +74,11 @@ create table if not exists public.salud_entrenamientos (
 );
 create index if not exists salud_entrenamientos_perfil_inicio on public.salud_entrenamientos (perfil_id, inicio desc);
 
--- Lectura del staff: datos de salud = datos sensibles (Ley 21.719). Solo admin, koach y nutricionista; recepción no.
+-- Lectura del staff: datos de salud = datos sensibles (Ley 21.719). Decisión de Matías (25-dic-2026): todo el equipo
+-- (admin, koach, recepción, nutricionista) puede leerlos. Para restringir, cambiar solo esta función.
 create or replace function public.salud_staff_lee() returns boolean
 language sql stable security definer set search_path = public
-as $$ select coalesce(public.koach_rol() in ('admin','coach','nutricionista'), false) $$;
+as $$ select public.es_staff() $$;
 
 alter table public.dispositivos         enable row level security;
 alter table public.salud_conexiones     enable row level security;
