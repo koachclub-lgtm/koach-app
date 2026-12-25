@@ -5267,13 +5267,16 @@ const SB_KEY = 'sb_publishable_ffGsmagqocuP1n1jvKUVGw_hVzdojas'
 // la cookie es la fuente de verdad del refresh token y re-hidrata la sesión sin pedir clave.
 const SB_STORE_KEY = 'sb-'+SB_URL.replace(/^https?:\/\//,'').split('.')[0]+'-auth-token'
 const KC_CK = 'kc_rt'
-function kcCkGet(){ try{ const m=document.cookie.match(/(?:^|;\s*)kc_rt=([^;]*)/); return m?decodeURIComponent(m[1]):null }catch(_e){ return null } }
-function kcCkTodos(){ try{ return (document.cookie.match(/(?:^|;\s*)kc_rt=([^;]*)/g)||[]).map(function(x){ return decodeURIComponent(x.replace(/^;?\s*kc_rt=/,'')) }) }catch(_e){ return [] } }
+function kcNat(){ return !!(window.KN && window.KN.nativo) }   // app nativa: el token vive en Preferences (koach-native.js)
+function kcCkGet(){ if (kcNat()) return window.KN.rt||null; try{ const m=document.cookie.match(/(?:^|;\s*)kc_rt=([^;]*)/); return m?decodeURIComponent(m[1]):null }catch(_e){ return null } }
+function kcCkTodos(){ if (kcNat()) return window.KN.rt?[window.KN.rt]:[]; try{ return (document.cookie.match(/(?:^|;\s*)kc_rt=([^;]*)/g)||[]).map(function(x){ return decodeURIComponent(x.replace(/^;?\s*kc_rt=/,'')) }) }catch(_e){ return [] } }
 function kcCkDom(){ return /(^|\.)koachclub\.cl$/i.test(location.hostname) ? '; Domain=.koachclub.cl' : '' }
-function kcCkSet(v){ try{ document.cookie=KC_CK+'='+encodeURIComponent(v)+'; Max-Age=34560000; Path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')+kcCkDom() }catch(_e){} }
-function kcCkDel(){ try{ document.cookie=KC_CK+'=; Max-Age=0; Path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')+kcCkDom() }catch(_e){} }
+function kcCkSet(v){ if (kcNat()) return window.KN.rtGuardar(v); try{ document.cookie=KC_CK+'='+encodeURIComponent(v)+'; Max-Age=34560000; Path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')+kcCkDom() }catch(_e){} }
+function kcCkDel(){ if (kcNat()) return window.KN.rtBorrar(); try{ document.cookie=KC_CK+'=; Max-Age=0; Path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')+kcCkDom() }catch(_e){} }
 const kcStorage = {
-  getItem: function(k){
+  // app nativa: espera a que el respaldo nativo esté leído (supabase-js acepta un storage asíncrono)
+  getItem: function(k){ if (k===SB_STORE_KEY && kcNat() && window.KN.rtListo) return window.KN.rtListo.then(function(){ return kcStorage._get(k) }); return kcStorage._get(k) },
+  _get: function(k){
     let v=null; try{ v=localStorage.getItem(k) }catch(_e){}
     if (k!==SB_STORE_KEY) return v
     const rt=kcCkGet(); if (!rt) return v

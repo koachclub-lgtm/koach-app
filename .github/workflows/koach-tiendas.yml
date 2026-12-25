@@ -1,0 +1,88 @@
+# KOACH nativa · compilaciones para las tiendas (no toca producción ni Vercel)
+#  · android-aab: Android App Bundle (.aab) para Google Play, firmado con la llave de subida si están los secretos
+#  · ios: compila la app de iPhone con Xcode 26 (sin firma; la firma y TestFlight se activan con la cuenta Apple Developer)
+# Secretos de GitHub para firmar el AAB: KOACH_UPLOAD_KEYSTORE_B64, KOACH_UPLOAD_STORE_PASSWORD,
+#   KOACH_UPLOAD_KEY_ALIAS, KOACH_UPLOAD_KEY_PASSWORD
+name: KOACH tiendas (AAB Play + build iOS)
+on:
+  workflow_dispatch:
+    inputs:
+      version_name: { description: 'Versión visible (ej. 1.0.0)', required: false, default: '1.0.0' }
+      ios: { description: 'Compilar iOS (macOS consume 10× minutos de CI)', type: boolean, default: true }
+  push:
+    branches: [tiendas-v1]
+    paths: ['native/**', '.github/workflows/koach-tiendas.yml']
+concurrency: { group: koach-tiendas-${{ github.ref }}, cancel-in-progress: true }
+jobs:
+  android-aab:
+    runs-on: ubuntu-latest
+    env:
+      KOACH_VERSION_CODE: ${{ github.run_number }}
+      KOACH_VERSION_NAME: ${{ inputs.version_name || '1.0.0' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Dependencias
+        working-directory: native
+        run: npm ci
+      - name: Empaquetar web + sincronizar Android
+        working-directory: native
+        run: npm run web && npx cap sync android
+      - name: Llave de subida (si existe el secreto)
+        env: { KS: "${{ secrets.KOACH_UPLOAD_KEYSTORE_B64 }}" }
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/koach-upload.jks"
+            echo "KOACH_UPLOAD_KEYSTORE=$RUNNER_TEMP/koach-upload.jks" >> "$GITHUB_ENV"
+            echo "Firmado: sí"
+          else
+            echo "::warning::Sin secreto KOACH_UPLOAD_KEYSTORE_B64: el AAB sale sin firma (Play no lo acepta)."
+          fi
+      - name: Compilar AAB y APK de release
+        working-directory: native/android
+        env:
+          KOACH_UPLOAD_STORE_PASSWORD: ${{ secrets.KOACH_UPLOAD_STORE_PASSWORD }}
+          KOACH_UPLOAD_KEY_ALIAS: ${{ secrets.KOACH_UPLOAD_KEY_ALIAS }}
+          KOACH_UPLOAD_KEY_PASSWORD: ${{ secrets.KOACH_UPLOAD_KEY_PASSWORD }}
+        run: chmod +x gradlew && ./gradlew bundleRelease assembleRelease --no-daemon
+      - name: Verificar target API y firma
+        run: |
+          AAB=native/android/app/build/outputs/bundle/release/app-release.aab
+          ls -la "$AAB"
+          APK=$(ls native/android/app/build/outputs/apk/release/*.apk | head -1)
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/aapt2" dump badging "$APK" | grep -E "^package:|targetSdkVersion|sdkVersion"
+          jarsigner -verify "$AAB" >/dev/null 2>&1 && echo "AAB firmado" || echo "AAB sin firma"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: koach-play-aab-${{ github.run_number }}
+          path: native/android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
+
+  ios:
+    if: github.event_name == 'push' || inputs.ios
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Xcode 26 (exigido por App Store Connect desde el 28-abr-2026)
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          echo "Usando $X"; sudo xcode-select -s "$X/Contents/Developer"; xcodebuild -version
+      - name: Dependencias
+        working-directory: native
+        run: npm ci
+      - name: Empaquetar web + sincronizar iOS
+        working-directory: native
+        run: npm run web && npx cap sync ios
+      - name: Compilar (simulador, sin firma)
+        working-directory: native/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tail -40

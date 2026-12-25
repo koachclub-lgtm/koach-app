@@ -34,12 +34,16 @@ function ajustar(txt) {
     .replace(/location\.origin\s*\+\s*'\/app\.html'/g, `'${APP}/app.html'`)
     // el equipo (koach, recepción, admin) no usa la app nativa: va al Dashboard web
     .replace(": '/coach.html')", ": 'https://dashboard.koachclub.cl/coach.html')")
+    // Android 15/16 (borde a borde): en WebView < 140 env(safe-area-inset-*) vale 0; Capacitor 8 (SystemBars)
+    // inyecta --safe-area-inset-*. Se usa la variable y env() queda de respaldo (iOS y WebView nuevos).
+    .replace(/env\(\s*safe-area-inset-(top|right|bottom|left)(\s*,\s*[^()]*)?\)/g,
+      (_m, lado, resp) => `var(--safe-area-inset-${lado},env(safe-area-inset-${lado}${resp || ''}))`)
 }
 function recorrer(dir) {
   for (const n of readdirSync(dir)) {
     const p = join(dir, n)
     if (statSync(p).isDirectory()) recorrer(p)
-    else if (['.html', '.js'].includes(extname(p)) && n !== 'koach-native.js') {
+    else if (['.html', '.js', '.css'].includes(extname(p)) && n !== 'koach-native.js') {
       const a = readFileSync(p, 'utf8'), b = ajustar(a)
       if (a !== b) writeFileSync(p, b)
     }
@@ -50,7 +54,7 @@ recorrer(WWW)
 // Puente nativo: primer script del <head>, antes de que se cree el cliente de Supabase
 const appHtml = join(WWW, 'app.html')
 let h = readFileSync(appHtml, 'utf8')
-if (!h.includes('koach-native.js')) h = h.replace(/<head([^>]*)>/i, '<head$1>\n<script src="/koach-native.js"></script>')
+if (!h.includes('src="/koach-native.js"')) h = h.replace(/<head([^>]*)>/i, '<head$1>\n<script src="/koach-native.js"></script>')
 writeFileSync(appHtml, h)
 
 let n = 0; (function c(d) { for (const x of readdirSync(d)) { const p = join(d, x); statSync(p).isDirectory() ? c(p) : n++ } })(WWW)

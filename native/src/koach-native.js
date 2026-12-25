@@ -14,6 +14,7 @@ import { Health } from 'capacitor-health'
 import { App } from '@capacitor/app'
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera'
 import { Network } from '@capacitor/network'
+import { Preferences } from '@capacitor/preferences'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { PushNotifications } from '@capacitor/push-notifications'
 import { SplashScreen } from '@capacitor/splash-screen'
@@ -21,12 +22,24 @@ import { StatusBar, Style } from '@capacitor/status-bar'
 import { BarcodeScanner, BarcodeFormat } from '@capacitor-mlkit/barcode-scanning'
 
 const nativo = Capacitor.isNativePlatform()
-const KN = (window.KN = { nativo, plataforma: Capacitor.getPlatform(), version: 'koach-native@1.0.0' })
+const KN = (window.KN = { nativo, plataforma: Capacitor.getPlatform(), version: 'koach-native@1.1.0' })
+
+/* ───────── Sesión siempre abierta ─────────
+   iOS puede vaciar el localStorage del WebView y las cookies de capacitor://localhost no son confiables.
+   El token de renovación de Supabase se respalda en el almacenamiento nativo (Preferences), que sí persiste;
+   app.html (kcStorage) lo lee en lugar de la cookie kc_rt cuando corre dentro de la app. */
+const RT = 'kc_rt'
+KN.rt = null
+KN.rtListo = nativo ? Preferences.get({ key: RT }).then((r) => { KN.rt = (r && r.value) || null }).catch(() => {}) : Promise.resolve()
+KN.rtGuardar = function (v) { if (!nativo || !v || v === KN.rt) return; KN.rt = v; Preferences.set({ key: RT, value: v }).catch(() => {}) }
+KN.rtBorrar = function () { if (!nativo) return; KN.rt = null; Preferences.remove({ key: RT }).catch(() => {}) }
 
 if (nativo) {
   document.documentElement.classList.add('k-nativo', 'k-' + KN.plataforma)
   iniciarSinConexion()
   iniciarSistema()
+  // App Store 5.1.1(v) · Google Play: eliminar la cuenta desde la app (Perfil → Eliminar mi cuenta)
+  document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('kElimFila'); if (f) f.style.display = '' })
 }
 
 /* ───────── QR ───────── */
@@ -90,8 +103,8 @@ KN.push = {
 
 /* ───────── Sistema ───────── */
 function iniciarSistema() {
+  // Android 15/16 dibuja borde a borde: el color de la barra no se fija (lo resuelve SystemBars), solo el estilo
   StatusBar.setStyle({ style: Style.Dark }).catch(() => {})
-  if (KN.plataforma === 'android') StatusBar.setBackgroundColor({ color: '#000000' }).catch(() => {})
   window.addEventListener('load', () => setTimeout(() => SplashScreen.hide().catch(() => {}), 150))
 
   App.addListener('backButton', ({ canGoBack }) => {
@@ -169,7 +182,7 @@ function iniciarSinConexion() {
 
   // aviso en pantalla (gris, sin colores de fondo; rojo naranjo solo en el contorno)
   const css = document.createElement('style')
-  css.textContent = '#kOff{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:99999;' +
+  css.textContent = '#kOff{position:fixed;left:12px;right:12px;top:calc(var(--safe-area-inset-top,env(safe-area-inset-top,0px)) + 8px);z-index:99999;' +
     'padding:10px 14px;border-radius:12px;background:rgba(67,70,73,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);' +
     'border:1px solid #FF4200;color:#fff;font:600 12px/1.35 "Space Mono",ui-monospace,monospace;letter-spacing:.02em;' +
     'transform:translateY(-140%);transition:transform .35s ease}#kOff.on{transform:none}'
