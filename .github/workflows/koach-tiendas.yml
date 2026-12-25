@@ -12,7 +12,9 @@ on:
   push:
     branches: [tiendas-v1]
     paths: ['native/**', '.github/workflows/koach-tiendas.yml']
-concurrency: { group: koach-tiendas-${{ github.ref }}, cancel-in-progress: true }
+concurrency:
+  group: koach-tiendas-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   android-aab:
     runs-on: ubuntu-latest
