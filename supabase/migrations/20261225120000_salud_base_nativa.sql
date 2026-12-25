@@ -1,4 +1,5 @@
 -- KOACH · base de datos de salud para la app nativa (Apple Salud / Health Connect / dispositivos)
+-- APLICADA en Supabase el 25-dic-2026 tras prueba revertible en verde (idempotencia, aislamiento, staff solo lee, anon bloqueado, validaciones, purga).
 -- Se crea vacía: la web no escribe aquí. La app nativa la llena por fases (pasos, kcal, sueño, FC, entrenamientos).
 -- Principios: resumen diario (no muestras crudas), una fila por socio·día·fuente, escrituras idempotentes,
 -- el socio solo ve y escribe lo suyo, el staff solo lee (roles definidos abajo), todo se borra con la cuenta.
@@ -79,6 +80,8 @@ create index if not exists salud_entrenamientos_perfil_inicio on public.salud_en
 create or replace function public.salud_staff_lee() returns boolean
 language sql stable security definer set search_path = public
 as $$ select public.es_staff() $$;
+revoke execute on function public.salud_staff_lee() from public, anon;
+grant execute on function public.salud_staff_lee() to authenticated;
 
 alter table public.dispositivos         enable row level security;
 alter table public.salud_conexiones     enable row level security;
