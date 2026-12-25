@@ -22,7 +22,7 @@ import { StatusBar, Style } from '@capacitor/status-bar'
 import { BarcodeScanner, BarcodeFormat } from '@capacitor-mlkit/barcode-scanning'
 
 const nativo = Capacitor.isNativePlatform()
-const KN = (window.KN = { nativo, plataforma: Capacitor.getPlatform(), version: 'koach-native@1.1.0' })
+const KN = (window.KN = { nativo, plataforma: Capacitor.getPlatform(), version: 'koach-native@1.2.0' })
 
 /* ───────── Sesión siempre abierta ─────────
    iOS puede vaciar el localStorage del WebView y las cookies de capacitor://localhost no son confiables.
@@ -82,7 +82,7 @@ async function programarDescanso() {
 }
 function cancelarDescanso() { LocalNotifications.cancel({ notifications: [{ id: ID_DESCANSO }] }).catch(() => {}) }
 
-/* ───────── Push remoto (token; el guardado en base queda para cuando exista la tabla) ───────── */
+/* ───────── Push remoto (token → public.dispositivos vía koach_push_registrar, desde app.html) ───────── */
 KN.push = {
   async registrar() {
     if (!nativo) return null
@@ -125,7 +125,7 @@ function iniciarSistema() {
     const salirOrig = window.salir
     if (typeof salirOrig === 'function') window.salir = function () {
       try { indexedDB.deleteDatabase('koach-offline') } catch (_) {}
-      try { localStorage.removeItem('k_push_token') } catch (_) {}
+      try { window._kPushTok = localStorage.getItem('k_push_token'); localStorage.removeItem('k_push_token') } catch (_) {}
       return salirOrig.apply(this, arguments)
     }
     const orig = window.kAvisoPreparar

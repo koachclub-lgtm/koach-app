@@ -6775,6 +6775,13 @@ function kDispositivoRegistrar(){ try{ const d=kDispositivo(); if(!S.perfil||!S.
   if (localStorage.getItem(k)===hoy) return
   sb.rpc('koach_registrar_dispositivo',{ p:d }).then(r=>{ if(!r.error) try{ localStorage.setItem(k,hoy) }catch(_e){} },()=>{})
 }catch(_e){} }
+// c-push · app nativa: el token del teléfono queda en public.dispositivos para poder enviarle avisos (FCM/APNs)
+let _kPushPedido=false
+function kPushNativo(){ try{ if(_kPushPedido || !kcNat() || !window.KN.push || !S.perfil) return; _kPushPedido=true
+  window.KN.push.registrar().catch(function(){}) }catch(_e){} }
+window.addEventListener('koach:push-token', function(e){ try{ const d=(e&&e.detail)||{}; if(!d.token || !S.perfil) return
+  sb.rpc('koach_push_registrar',{ p_token:d.token, p_plataforma:d.plataforma, p_app_version:(window.KN&&window.KN.version)||null,
+    p_os_version:null, p_modelo:null }).then(function(r){ if(r&&r.error) klog('PUSH_REG_ERR',{ m:r.error.message }) },function(){}) }catch(_e){} })
 try{ kDispositivo(); addEventListener('resize',()=>{ clearTimeout(window._kdT); window._kdT=setTimeout(()=>{ kDispositivo(); kDispositivoRegistrar() },400) }) }catch(_e){}
 // ═══ v11.2 · INVITACIÓN A AGREGAR KOACH A INICIO (una sola vez, nunca bloquea) ═══
 let _instEvt=null
@@ -6883,6 +6890,7 @@ window.addEventListener('online', function(){ const o=document.getElementById('o
 async function salir(){ window._saliendo=true
   try{ clearInterval(BK._t); BK._t=null; BK.rest=null; bkOverFin(); localStorage.removeItem('k_rest') }catch(_e){}
   try{ if (S.perfil) localStorage.removeItem('kc_snap_'+S.perfil.id); localStorage.removeItem('koach_rol') }catch(_e){}
+  try{ const tk=window._kPushTok||localStorage.getItem('k_push_token'); if(tk) await Promise.race([ sb.rpc('koach_push_olvidar',{ p_token:tk }), new Promise(function(r){ setTimeout(r,2500) }) ]) }catch(_e){}
   try{ await sb.auth.signOut({ scope:'local' }) }catch(_e){}
   location.reload() }
 sb.auth.onAuthStateChange(function(ev, ses){
@@ -6913,6 +6921,7 @@ async function entrar(opts){
     authListo(); rtPlanSuscribir(user.id); klog('ROUTE_RESOLVED', { destino:'home' })
     if (!(opts && opts.silent)) setTimeout(invitarInstalar, 2500)
     setTimeout(kDispositivoRegistrar, 3000)
+    setTimeout(kPushNativo, 4000)
     // F-PERF · caché-primero: pintar al instante, revalidar en silencio
     try{
       const snap = JSON.parse(localStorage.getItem('kc_snap_'+user.id)||'null')
