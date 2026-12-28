@@ -6973,6 +6973,10 @@ async function entrar(opts){
     const asig = rAsig.data
     if (!asig){ await memP; sinPrograma(perfil.estado==='clase_prueba' ? 'Tu koach está preparando tu <b>clase demo</b>. En unos minutos aparece aquí.' : undefined); return }
     S.asig = asig; S.proto = asig.protocolos
+    // c390 · socio sin acceso (membresía vencida): RLS oculta el protocolo → antes reventaba en S.proto.id y caía a
+    //        "NO PUDIMOS CONECTAR". Ahora se muestra la pantalla de acceso restringido con PAGAR EN LÍNEA.
+    if (!S.proto){ klog('PROTOCOL_HIDDEN', { acceso:false }); await memP; try{ cargandoOff() }catch(_e){}
+      sinPrograma(S.memBloqueo ? 'Tu membresía no está vigente. <b>Renuévala para volver a ver tu rutina.</b>' : undefined); return }
     S.semanaActual = (asig && asig.semana_actual) || 1
 
     // Oleada 2: depende del protocolo
