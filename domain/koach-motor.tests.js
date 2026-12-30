@@ -12,6 +12,10 @@ ok('1RM con 1 rep = la carga', KM.rm1(140, 1) === 140)
 ok('1RM reps "8-10" usa 8', casi(KM.rm1(60, '8-10'), 76, 0.05))
 ok('1RM sobre 12 reps = null', KM.rm1(40, 15) === null)
 ok('1RM sin peso = null', KM.rm1(null, 10) === null && KM.rm1(0, 10) === null)
+ok('1RM v2 100 kg × 5 = 117,5', casi(KM.rm1v2(100, 5), 117.5, 0.05))
+ok('1RM v2 con 1 rep = la carga', KM.rm1v2(100, 1) === 100)
+ok('1RM v2 bajo 5 kg = null', KM.rm1v2(4, 10) === null)
+ok('1RM v2 sobre 30 reps = null', KM.rm1v2(40, 31) === null)
 
 // ── Tonelaje y mejor 1RM
 const sets = [

@@ -21,6 +21,7 @@ const I = {
   cam: '<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.7l1.3-2h5l1.3 2h1.7A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.3" r="3.4"/>',
   gal: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9.5" cy="9.5" r="1.6"/><path d="M20 15l-4.5-4.5L6 20"/>',
   txt: '<path d="M5 7h14M5 12h14M5 17h9"/>',
+  bar: '<path d="M4 7V5.5A1.5 1.5 0 0 1 5.5 4H7M17 4h1.5A1.5 1.5 0 0 1 20 5.5V7M20 17v1.5a1.5 1.5 0 0 1-1.5 1.5H17M7 20H5.5A1.5 1.5 0 0 1 4 18.5V17"/><path d="M8 8v8M11 8v8M13.5 8v8M16 8v8"/>',
   top: '<path d="M12 3v4M12 3l-2.5 2.5M12 3l2.5 2.5"/><ellipse cx="12" cy="15" rx="8" ry="4.5"/>',
   sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
   plato: '<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><circle cx="12" cy="12" r="4.5"/>',
@@ -688,7 +689,8 @@ function guia(num){
     '<p class="keu__nota">La foto no se guarda: solo se usa para reconocer tu comida.</p>' +
     '<div class="keu__bt"><button type="button" class="keu__cta" onclick="KEU.camara()">' + ico(I.cam) + 'Tomar foto</button>' +
     '<div class="keu__dos"><button type="button" class="keu__sec" onclick="KEU.galeria()">' + ico(I.gal) + 'GALERÍA</button>' +
-    '<button type="button" class="keu__sec" onclick="KEU.describir()">' + ico(I.txt) + 'DESCRIBIR SIN FOTO</button></div></div></div>',
+    '<button type="button" class="keu__sec" onclick="KEU.describir()">' + ico(I.txt) + 'DESCRIBIR SIN FOTO</button></div>' +
+    '<button type="button" class="keu__lnk" onclick="KEU.barras()">' + ico(I.bar) + 'CÓDIGO DE BARRAS · ENVASADOS</button></div></div>',
     etiqueta(), plan().comidas.length > 1 ? 'COMIDAS' : null, () => abrir())
   el().classList.add('keu--hud')
 }
@@ -765,6 +767,57 @@ function describir(){ SND('scan-paso', 0, .8)
     cocBotones() + '</div>' +
     '<div class="keu__bt"><button type="button" class="keu__cta" onclick="KEU.analizar()">Calcular mi ' + esc(nomC()) + '</button></div><div class="keu__sts" id="keuSt" role="status"></div></div>', etiqueta(), 'ATRÁS', () => guia())
   el().classList.add('keu--hud')
+}
+/** Envasados: código de barras → etiqueta nutricional real (Open Food Facts + caché KOACH). Sin IA. */
+function barras(){ SND('scan-paso', 0, .8)
+  S.modo = 'codigo'
+  const puedeCam = !!(window.KN && KN.nativo && KN.barras) || 'BarcodeDetector' in window
+  pantalla('<div class="keu__gx"><div class="keu__gh"><span><i class="keu__rec"></i>SCAN · ' + esc(etiqueta()) + '</span><span>ENVASADO</span></div><h2>Escanea el código de barras</h2>' +
+    '<p>Para productos envasados: leemos la etiqueta nutricional del producto, sin estimar. Después ajustas los gramos que comiste.</p>' +
+    '<div class="keu__pp"><b>01 CÓDIGO</b><i>→</i><b class="off">02 ETIQUETA</b><i>→</i><b class="off">03 REGISTRO</b></div>' +
+    '<div class="keu__gf"><label class="keu__lbl" for="keuCod">NÚMEROS BAJO LAS BARRAS</label><input id="keuCod" class="keu__in" type="text" inputmode="numeric" autocomplete="off" maxlength="18" placeholder="Ej: 7802800533104" value="' + esc(S.codigo || '') + '" oninput="KEU._S.codigo=this.value"></div>' +
+    '<p class="keu__nota">Base abierta de productos (Open Food Facts). Si tu producto no está, usa la foto del plato o descríbelo.</p>' +
+    '<div class="keu__bt">' + (puedeCam ? '<button type="button" class="keu__cta" onclick="KEU.barrasCam()">' + ico(I.bar) + 'Escanear con la cámara</button><button type="button" class="keu__sec" onclick="KEU.buscarCodigo()">BUSCAR ESTE CÓDIGO</button>'
+      : '<button type="button" class="keu__cta" onclick="KEU.buscarCodigo()">Buscar producto</button>') + '</div>' +
+    '<div class="keu__sts" id="keuSt" role="status"></div></div>', etiqueta(), 'ATRÁS', () => guia())
+  el().classList.add('keu--hud')
+}
+// Lectura con cámara: app nativa (ML Kit) o, en Chrome Android, BarcodeDetector sobre una foto del código
+async function barrasCam(){
+  if (S.busy) return
+  let c = null
+  try {
+    if (window.KN && KN.nativo && KN.barras) c = await KN.barras()
+    else if ('BarcodeDetector' in window) {
+      const f = await new Promise(ok => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.setAttribute('capture', 'environment')
+        i.addEventListener('change', () => ok(i.files && i.files[0])); i.click() })
+      if (!f) return
+      const det = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] })
+      const r = await det.detect(await createImageBitmap(f)); c = r && r[0] && r[0].rawValue
+      if (!c) { st('No se leyó el código. Acércate, con buena luz, o escribe los números.'); return }
+    }
+  } catch (e) { console.warn('barras', e); st('No pudimos usar la cámara. Escribe los números del código.'); return }
+  if (!c) return
+  S.codigo = String(c); const i = $('keuCod'); if (i) i.value = S.codigo
+  buscarCodigo()
+}
+async function buscarCodigo(){
+  if (S.busy) return
+  const cod = KE.codigoValido(S.codigo)
+  if (!cod) { st('El código tiene entre 8 y 14 números.'); const i = $('keuCod'); if (i) i.focus(); return }
+  const c = comidaN(S.num)
+  S.busy = true; st('Buscando el producto…')
+  try {
+    S.r = await api({ modo: 'codigo', codigo: cod, comida: c ? c.nombre : null, comida_num: S.num })
+    S.al = ((S.r.resultado && S.r.resultado.alimentos) || []).map(a => Object.assign({}, a)); S.sel = 0; S.sucio = false; S.porc = 1; S.noSug = false
+    if (!S.al.length) { st('No encontramos ese código.'); return }
+    recalc(); pintar(true); SND('scan-lista')
+  } catch (e) {
+    SND('scan-error')
+    const m = (e && e.msg) || ''
+    if (e && e.status === 404) aviso({ ico: IC_I, t: m || 'No encontramos ese código', p: 'Este intento no descuenta de tus escaneos del día. Saca una foto del plato o descríbelo.', bt: [['Foto del plato', 'KEU.camara()'], ['Describir sin foto', 'KEU.describir()'], ['Otro código', 'KEU.barras()']] })
+    else st(m || 'No pudimos buscar el producto. Prueba de nuevo.')
+  } finally { S.busy = false }
 }
 // ── Lectura en curso: pantalla negra tipo escáner. Los dígitos que corren son lectura en proceso, no el resultado.
 const HUD_PASOS = ['SEGMENTANDO EL PLATO', 'IDENTIFICANDO ALIMENTOS', 'ESTIMANDO PORCIONES · G', 'CALCULANDO MACROS', 'COMPARANDO CON TU PLAN']
@@ -919,7 +972,7 @@ function pintar(arriba){
   if (S.cmp) S.cmp.items.forEach(it => { porIdx[it.idx] = it })
   h += '<div class="keu__card"><span class="keu__lbl">¿CUÁNTO COMISTE?</span><div class="keu__pc" role="group" aria-label="¿Cuánto comiste?">' +
     [[1, 'TODO'], [0.75, '¾'], [0.5, '½'], [0.25, '¼']].map(([f, t]) => '<button type="button" aria-pressed="' + (S.porc === f) + '" onclick="KEU.porcion(' + f + ')">' + t + '</button>').join('') + '</div></div>'
-  h += '<div class="keu__card"><span class="keu__lbl">REVISA LO QUE ' + (S.modo === 'texto' ? 'CALCULAMOS' : 'DETECTAMOS') + ' · ' + S.al.length + '</span>' +
+  h += '<div class="keu__card"><span class="keu__lbl">REVISA LO QUE ' + (S.modo === 'texto' ? 'CALCULAMOS' : S.modo === 'codigo' ? 'LEÍMOS DE LA ETIQUETA' : 'DETECTAMOS') + ' · ' + S.al.length + '</span>' +
     (nd ? '<div class="keu__rv">' + ico('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.3"/>') + (nd === 1 ? 'Revisa el alimento marcado: no estamos seguros.' : 'Revisa los ' + nd + ' alimentos marcados: no estamos seguros.') + '</div>' : '') +
     S.al.map((a, i) => { const ra = r.alimentos[i] || a, g = Math.round(a.gramos) || 0, md = KE.medida(a.nombre, g), it = porIdx[i], gp = it && it.g_plan
       const eq = gp && Math.abs(gp - g) > Math.max(5, gp * 0.05)
@@ -932,7 +985,7 @@ function pintar(arriba){
         '<div class="keu__mac">' + n0(ra.kcal) + ' KCAL · P ' + n0(ra.proteina_g) + ' · C ' + n0(ra.carbohidrato_g) + ' · G ' + n0(ra.grasa_g) + '</div>' +
         '<button type="button" class="keu__etb' + (S.etq === i ? ' on' : '') + '" onclick="KEU.etq(' + i + ')">' + (a.etiqueta ? '✓ SEGÚN ETIQUETA · EDITAR' : '+ CORREGIR CON ETIQUETA NUTRICIONAL') + '</button>' + (S.etq === i ? etqForm(i, a) : '') + '</div>' }).join('') +
     '<button type="button" class="keu__add" onclick="KEU.agregar()">+ AGREGAR UN ALIMENTO</button>' +
-    '<p class="keu__txt">' + (S.modo === 'texto' ? 'Las cantidades se calcularon desde tu descripción.' : 'Los gramos son una lectura aproximada de la foto.') + ' Si pesaste tu comida, corrígelos: así tu registro queda exacto.</p></div>'
+    '<p class="keu__txt">' + (S.modo === 'texto' ? 'Las cantidades se calcularon desde tu descripción.' : S.modo === 'codigo' ? 'Calorías y macros de la etiqueta del producto, para la porción indicada.' : 'Los gramos son una lectura aproximada de la foto.') + ' Si pesaste tu comida, corrígelos: así tu registro queda exacto.</p></div>'
   h += '<div class="keu__bt" id="keuBt2">' + botones(true) + '</div></details></div>'
   sc.classList.toggle('alerta', !!mala); sc.classList.toggle('valido', !mala)
   S.mala = mala; sc.innerHTML = h; sc.scrollTop = arriba ? 0 : y
@@ -1070,5 +1123,5 @@ function compartir(){
     estado: r.cheat || r.veredicto === 'alerta' ? 'registrada' : r.veredicto === 'adecuado' ? 'plan' : 'completada', fecha: new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Santiago' }) })
 }
 function init(cfg){ S.cfg = Object.assign(S.cfg, cfg || {}); if (!S._rz) { S._rz = 1; window.addEventListener('resize', () => { if ($('keuO') && !$('keuO').hidden) ajustarZonas() }) } }
-window.KEU = { ddCoc, etq, etqAplicar, init, compartir, abrir, guia, extra, elegir: guia, camara, galeria, describir, coc, analizar, preparar, seguir, noSug, porcion, atras, cerrar, otra, sel, comida, nombre, gramos, mas, igualPlan, quitar, agregar, recalcular, confirmar, _S: S }
+window.KEU = { barras, barrasCam, buscarCodigo, ddCoc, etq, etqAplicar, init, compartir, abrir, guia, extra, elegir: guia, camara, galeria, describir, coc, analizar, preparar, seguir, noSug, porcion, atras, cerrar, otra, sel, comida, nombre, gramos, mas, igualPlan, quitar, agregar, recalcular, confirmar, _S: S }
 })()

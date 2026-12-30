@@ -35,6 +35,7 @@
 .krSt span{display:block;margin-top:6px;font:700 8px/1.3 'Space Mono',monospace;letter-spacing:.12em;color:#979C9F}
 .krSem{position:relative;margin-top:12px;font:700 9px/1.5 'Space Mono',monospace;letter-spacing:.12em;color:#B9BCBF}
 .krSem.ok{color:#3EC6B0}
+.krCong{margin-top:6px;color:#8A8F93}
 .krTag{position:relative;margin:10px 0 0;font:700 9px/1.4 'Space Mono',monospace;letter-spacing:.14em;color:#3EC6B0}
 .krNv{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
 .krNv div{border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:10px 8px;background:rgba(0,0,0,.25)}
@@ -178,6 +179,15 @@
   function vez(f) { return f === 1 ? '1 VEZ POR SEMANA' : f + ' VECES POR SEMANA' }
   function sig(n) { return ORDEN[ORDEN.indexOf(n) + 1] }
 
+  /* ── congelamientos de racha: una semana incumplida aislada no corta la racha (máx. 2 por mes, lo calcula la base) ── */
+  function congHTML(c) {
+    if (!c) return ''
+    var sem = (c.semanas || []).slice(0, 2), usados = c.usados_mes || 0, quedan = Math.max(0, (c.max_mes || 2) - usados)
+    var fx = function (d) { var p = String(d).split('-'); return +p[2] + '/' + +p[1] }
+    var t = sem.length ? 'SEMANA DEL ' + sem.map(fx).join(' Y DEL ') + ' PROTEGIDA · ' : ''
+    return '<p class="krSem krCong">' + t + (quedan === 1 ? 'TE QUEDA 1 CONGELAMIENTO' : 'TE QUEDAN ' + quedan + ' CONGELAMIENTOS') + ' ESTE MES</p>'
+  }
+
   /* ── tarjeta dentro de la vista 1% CLUB ── */
   function cardHTML() {
     var s = R.st || {}, racha = s.racha_semanas || 0, nv = NIV[s.nivel], ins = s.inscritos || {}
@@ -194,6 +204,7 @@
         '<div class="krSt"><div><b>' + racha + '<small>SEM</small></b><span>RACHA</span></div><div><b>' + hechas + '/' + nv.f + '</b><span>ESTA SEMANA</span><p class="krMk">' + marcas + '</p></div><div><b>' + km(s.km_total) + '<small>KM</small></b><span>DISTANCIA TOTAL</span></div></div>' +
         (ok ? '<p class="krSem ok">✓ COMPROMISO DE ESTA SEMANA CUMPLIDO</p>'
           : '<p class="krSem">' + (nv.f - hechas === 1 ? 'TE FALTA 1 CARRERA' : 'TE FALTAN ' + (nv.f - hechas) + ' CARRERAS') + ' DE ' + nv.km + ' KM O MÁS ESTA SEMANA' + (racha ? ' PARA LLEVAR TU RACHA A ' + (racha + 1) : '') + '</p>') +
+        congHTML(s.congelamientos) +
         '<button class="kcB kcB--p" type="button" onclick="KRUN.abrir()">INICIAR CARRERA</button>' +
         (s.puede_subir && sig(s.nivel) ? '<button class="kcB kcB--s krSub" type="button" onclick="KRUN._nivel(\'' + sig(s.nivel) + '\')">SUBIR A ' + NIV[sig(s.nivel)].t + '</button>' : '') +
         (salud() ? '<button class="kcB kcB--s krSub" type="button" onclick="KRUN.sincronizar()">SUMAR CARRERAS DE ' + saludNombre() + '</button>' : '') +
@@ -382,13 +393,15 @@
     try {
       if (!(await KN.salud.disponible())) { if (manual) aviso((KN.plataforma === 'ios' ? 'Apple Salud' : 'Health Connect') + ' no está disponible en este teléfono.'); return }
       if (manual && !(await KN.salud.permisos())) { aviso('Sin permiso para leer tus carreras.'); return }
-      var desde = new Date(Date.now() - 30 * 864e5).toISOString()
+      // Primera sincronización con historial (Apple Salud o permiso de historial en Android): último año. Después, 30 días.
+      var largo = false; try { largo = localStorage.getItem('kr_salud_hist') !== '1' && !!(KN.salud.puedeHistorial && KN.salud.puedeHistorial()) } catch (_) {}
+      var desde = new Date(Date.now() - (largo ? 365 : 30) * 864e5).toISOString()
       var L = (await KN.salud.carreras(desde)).map(function (c) {
         var ruta = ''; try { if (c.ruta && c.ruta.length && window.KRuta) ruta = KRuta.polyline(KRuta.limpiar(c.ruta.map(function (p) { return { lat: p.lat, lng: p.lng, t: p.t } }), { precisionMax: 1e9 })) } catch (_) {}
         return { ext_id: c.ext_id, origen: c.origen, fuente: c.fuente, inicio: c.inicio, fin: c.fin, distancia_m: c.distancia_m, duracion_s: c.duracion_s, ruta: ruta }
       })
-      try { localStorage.setItem('kr_salud', '1'); localStorage.setItem('kr_salud_at', String(Date.now())) } catch (_) {}
-      if (!L.length) { if (manual) aviso('No encontramos carreras de los últimos 30 días.'); return }
+      try { localStorage.setItem('kr_salud', '1'); localStorage.setItem('kr_salud_at', String(Date.now())); if (largo) localStorage.setItem('kr_salud_hist', '1') } catch (_) {}
+      if (!L.length) { if (manual) aviso(largo ? 'No encontramos carreras del último año.' : 'No encontramos carreras de los últimos 30 días.'); return }
       var r = await rpc('club_run_importar', { p_carreras: L.slice(-200) })
       R.st = r; repintar()
       if (manual || r.importadas) aviso(r.importadas ? (r.importadas === 1 ? '1 carrera sumada desde ' : r.importadas + ' carreras sumadas desde ') + saludNombre().toLowerCase().replace(/\b\w/g, function (x) { return x.toUpperCase() }) + '.' : 'Tus carreras ya estaban al día.')

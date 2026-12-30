@@ -2,6 +2,7 @@
    En el navegador no hace nada: window.KN.nativo === false.
    Funciones nativas de la v1:
    · QR de sala ........ KN.qr()                → texto del código o null
+   · Envasados ......... KN.barras()            → código EAN/UPC del producto o null
    · Cámara ............ KN.foto({ galeria })   → dataURL JPEG o null
    · Aviso de descanso . notificación local al terminar el descanso con la app en segundo plano
    · Push remoto ....... KN.push.registrar()    → token del dispositivo (evento 'koach:push-token')
@@ -40,6 +41,19 @@ KN.qr = async function () {
     const { barcodes } = await BarcodeScanner.scan({ formats: [BarcodeFormat.QrCode] })
     return (barcodes && barcodes[0] && barcodes[0].rawValue) || null
   } catch (e) { console.warn('[KN.qr]', e); return null }
+}
+
+/* ───────── Código de barras de productos (escáner de comidas · envasados) ───────── */
+KN.barras = async function () {
+  if (!nativo) return null
+  try {
+    if (KN.plataforma === 'android') {
+      const { available } = await BarcodeScanner.isGoogleBarcodeScannerModuleAvailable()
+      if (!available) { await BarcodeScanner.installGoogleBarcodeScannerModule(); }
+    }
+    const { barcodes } = await BarcodeScanner.scan({ formats: [BarcodeFormat.Ean13, BarcodeFormat.Ean8, BarcodeFormat.UpcA, BarcodeFormat.UpcE] })
+    return (barcodes && barcodes[0] && barcodes[0].rawValue) || null
+  } catch (e) { console.warn('[KN.barras]', e); return null }
 }
 
 /* ───────── Cámara ───────── */
@@ -191,6 +205,7 @@ function iniciarSinConexion() {
 /* ───────── RUN CLUB · GPS en segundo plano (pantalla apagada, música sonando) ─────────
    Android: servicio en primer plano con notificación fija mientras dura la carrera. iOS: modo de fondo "location". */
 const BGeo = registerPlugin('BackgroundGeolocation')
+const KoachSalud = registerPlugin('KoachSalud')
 KN.gps = {
   segundoPlano: nativo,
   async iniciar(onPos, onErr) {
@@ -214,8 +229,15 @@ KN.gps = {
 KN.salud = {
   async disponible() { if (!nativo) return false; try { const r = await Health.isHealthAvailable(); return !!(r && r.available) } catch (_) { return false } },
   async permisos() {
-    try { await Health.requestHealthPermissions({ permissions: ['READ_WORKOUTS', 'READ_DISTANCE', 'READ_ROUTE'] }); return true } catch (e) { console.warn('[KN.salud]', e); return false }
+    try { await Health.requestHealthPermissions({ permissions: ['READ_WORKOUTS', 'READ_DISTANCE', 'READ_ROUTE'] }) } catch (e) { console.warn('[KN.salud]', e); return false }
+    // Android: sin el permiso de historial Health Connect solo entrega 30 días antes del primer permiso.
+    // Se pide aparte (KoachSaludPlugin). Si el socio lo rechaza, igual se leen los últimos 30 días.
+    if (KN.plataforma === 'android') { try { const r = await KoachSalud.pedirHistorial(); KN.salud.historial = !!(r && r.otorgado) } catch (e) { console.warn('[KN.salud] historial', e) } }
+    return true
   },
+  // iOS (Apple Salud) no limita el historial. En Android depende del permiso de historial.
+  historial: false,
+  puedeHistorial() { return KN.plataforma === 'ios' || !!KN.salud.historial },
   ajustes() { return (KN.plataforma === 'ios' ? Health.openAppleHealthSettings() : Health.openHealthConnectSettings()).catch(() => {}) },
   async carreras(desdeISO) {
     if (!nativo) return []

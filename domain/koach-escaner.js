@@ -393,7 +393,45 @@ function racha(rs, n, hoy){
   return { dias, hoyOk }
 }
 
-const KE = { VERSION, FOCOS, GRUPOS, ROLES, ESQUEMA, COCCION, COC_GRUPOS, cocLista, prompt, promptTexto, comidaProbable, proxima, coccion, unidad, medida, paso, gramosDe, evaluar, semana, grupoDe, alimentosPauta, metasComida, comparar, inflamatorios, regramar, cumplimiento, racha }
+// ── Producto envasado por código de barras (Open Food Facts, o la caché propia con la misma forma).
+// Los macros salen de la etiqueta (por 100 g/ml) × gramos: no se estima nada con IA.
+// Banderas solo desde datos del producto: azúcar añadida si los ingredientes la nombran; NOVA si OFF la tiene
+// (si no, 3 = procesado, que es lo mínimo para un envasado con etiqueta nutricional).
+function codigoValido(c){ const d = String(c == null ? '' : c).replace(/\D/g, ''); return d.length >= 8 && d.length <= 14 ? d : null }
+function envasado(p, gramos){
+  if (!p || typeof p !== 'object') return null
+  const n = p.nutriments || {}, num = v => { const x = +v; return Number.isFinite(x) && x >= 0 ? x : null }
+  let kcal = num(n['energy-kcal_100g']); if (kcal == null && num(n['energy_100g']) != null) kcal = num(n['energy_100g']) / 4.184
+  if (kcal == null) return null
+  const tags = (p.categories_tags || []).join(' '), ing = String(p.ingredients_text_es || p.ingredients_text || '').toLowerCase()
+  const nombre = String(p.product_name_es || p.product_name || p.generic_name_es || p.generic_name || '').replace(/\s+/g, ' ').trim()
+  const marca = String(p.brands || '').split(',')[0].trim()
+  const porc = num(p.serving_quantity)
+  const g = Math.max(1, Math.min(2000, Math.round(+gramos || porc || 100))), k = g / 100
+  const grupo = /beverages|bebidas/.test(tags) && !/dairies|lacteos/.test(tags) ? 'bebida'
+    : /dairies|lacteos|yogurts|cheeses|milks/.test(tags) ? 'lacteo'
+    : /sweets|confectioner|chocolates|biscuits|cakes|sugary|snacks-dulces|desserts/.test(tags) ? 'dulce'
+    : /legumes|legumbres/.test(tags) ? 'legumbre'
+    : /fruits(?!-juices)|frutas/.test(tags) ? 'fruta'
+    : /meats|fishes|eggs|carnes|pescados/.test(tags) ? 'proteina'
+    : /cereals|breads|pastas|rices|cereales/.test(tags) ? 'carbohidrato'
+    : /fats|oils|aceites|nuts/.test(tags) ? 'grasa' : 'otro'
+  const nova = [1, 2, 3, 4].includes(+p.nova_group) ? +p.nova_group : 3
+  return {
+    nombre: (nombre || 'Producto envasado').slice(0, 50) + (marca && nombre.toLowerCase().indexOf(marca.toLowerCase()) < 0 ? ' · ' + marca.slice(0, 20) : ''),
+    grupo, preparacion: 'procesado', nova,
+    refinado: /white-breads|pan-blanco|refined|harina-blanca/.test(tags),
+    azucar_anadida: /az[uú]car|sugar|jarabe|glucosa|fructosa|sacarosa|dextrosa|miel/.test(ing),
+    carne_procesada: /processed-meats|sausages|hams|cured|embutidos|salchichas|jamones/.test(tags),
+    alcohol: /alcoholic-beverages|bebidas-alcoholicas|beers|wines|spirits/.test(tags),
+    gramos: g, kcal: Math.round(kcal * k),
+    proteina_g: r1((num(n.proteins_100g) || 0) * k), carbohidrato_g: r1((num(n.carbohydrates_100g) || 0) * k), grasa_g: r1((num(n.fat_100g) || 0) * k),
+    confianza: 1, codigo: codigoValido(p.code || p._id), porcion_g: porc,
+    etiqueta: { k: Math.round(kcal), p: num(n.proteins_100g) || 0, c: num(n.carbohydrates_100g) || 0, g: num(n.fat_100g) || 0 }
+  }
+}
+
+const KE = { VERSION, codigoValido, envasado, FOCOS, GRUPOS, ROLES, ESQUEMA, COCCION, COC_GRUPOS, cocLista, prompt, promptTexto, comidaProbable, proxima, coccion, unidad, medida, paso, gramosDe, evaluar, semana, grupoDe, alimentosPauta, metasComida, comparar, inflamatorios, regramar, cumplimiento, racha }
 if (typeof module !== 'undefined' && module.exports) module.exports = KE
 if (typeof window !== 'undefined') window.KE = KE
 })()

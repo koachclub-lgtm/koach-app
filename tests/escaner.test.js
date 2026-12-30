@@ -27,6 +27,19 @@ t('porción muy sobre la pauta baja el puntaje', () => {
   const r = KE.evaluar(d, ctx); assert.ok(r.ratio_comida > 2); assert.ok(r.banderas.some(b => b.tipo === 'porcion')); assert.equal(r.porcentaje_dia, 57)
 })
 t('sin comida', () => { const r = KE.evaluar({ es_comida: false, alimentos: [] }, ctx); assert.equal(r.veredicto, 'no_comida'); assert.equal(r.puntaje, null) })
+t('código de barras: validación', () => { assert.equal(KE.codigoValido('7 802800 533104'), '7802800533104'); assert.equal(KE.codigoValido('123'), null); assert.equal(KE.codigoValido(''), null) })
+t('envasado OFF: macros desde la etiqueta × gramos', () => {
+  const p = { code: '7802800533104', product_name: 'Yogurt protein', brands: 'Soprole', categories_tags: ['en:dairies', 'en:yogurts'], nova_group: 3, serving_quantity: 155,
+    ingredients_text: 'leche descremada, proteína láctea, azúcar', nutriments: { 'energy-kcal_100g': 62, proteins_100g: 10, carbohydrates_100g: 4.8, fat_100g: 0.2 } }
+  const a = KE.envasado(p)
+  assert.equal(a.gramos, 155); assert.equal(a.kcal, 96); assert.equal(a.proteina_g, 15.5); assert.equal(a.grupo, 'lacteo'); assert.equal(a.azucar_anadida, true); assert.equal(a.nova, 3)
+  assert.ok(/Soprole/.test(a.nombre)); assert.equal(KE.envasado(p, 200).kcal, 124)
+  const r = KE.evaluar({ es_comida: true, plato: a.nombre, alimentos: [a] }, ctx); assert.notEqual(r.veredicto, 'no_comida')
+})
+t('envasado sin calorías = null; kJ se convierte', () => {
+  assert.equal(KE.envasado({ product_name: 'x', nutriments: {} }), null)
+  assert.equal(KE.envasado({ product_name: 'x', nutriments: { energy_100g: 418.4 } }, 100).kcal, 100)
+})
 t('entrada sucia no rompe', () => {
   const r = KE.evaluar({ es_comida: true, alimentos: [{ nombre: 'x', grupo: 'raro', nova: 9, kcal: '120', zona: [1, 2] }, null, {}] }, {})
   assert.equal(r.alimentos.length, 1); assert.equal(r.alimentos[0].nova, 4); assert.equal(r.alimentos[0].zona, null); assert.equal(r.foco, 'general')

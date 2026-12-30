@@ -34,6 +34,18 @@ function rm1(peso, reps){
   return r === 1 ? r1(p) : r1(p * (1 + r / 30))
 }
 
+// ── 1RM estimado v2 (en evaluación, NO se muestra al socio): ecuación dependiente del peso,
+// arXiv 2603.17495 (mar-2026, 303.494 series cerca del fallo, w en kg):
+//   1RM = w × (1 + (r − 1)^0,85 / (−2,55 + 4,58·ln w))
+// Con datos de KOACH (dic-2026) bajó la inconsistencia del e1RM ~7,5 % vs Epley, pero infla mucho las cargas
+// livianas (5 kg × 10 → 11,7) y no está validada contra 1RM medido: corre en paralelo (koach_e1rm_comparacion).
+// Bajo 5 kg el denominador se acerca a 0 y la fórmula diverge: null. Válida de 1 a 30 reps.
+function rm1v2(peso, reps){
+  const p = pos(peso), r = repsDe(reps)
+  if (p == null || r == null || p < 5 || r > 30) return null
+  return r === 1 ? r1(p) : r1(p * (1 + Math.pow(r - 1, 0.85) / (-2.55 + 4.58 * Math.log(p))))
+}
+
 // ── Tonelaje de una lista de sets ({peso, reps, completado})
 function tonelaje(sets){
   return r0((sets || []).reduce((s, x) => {
@@ -176,7 +188,7 @@ function adherencia(completadas, planificadas){
   return { pct: r0(Math.min(1, c / p) * 100), completadas: c, planificadas: p, version: VERSION }
 }
 
-const KM = { VERSION, MET, repsDe, rm1, tonelaje, mejor1RM, cargaAC, hrvEstado, fcReposoEstado, sueno, checkinEstado, estadoDia, kcalSesion, energiaNeta, habitos, adherencia }
+const KM = { VERSION, MET, repsDe, rm1, rm1v2, tonelaje, mejor1RM, cargaAC, hrvEstado, fcReposoEstado, sueno, checkinEstado, estadoDia, kcalSesion, energiaNeta, habitos, adherencia }
 if (typeof module !== 'undefined' && module.exports) module.exports = KM
 else root.KM = KM
 })(typeof self !== 'undefined' ? self : this)

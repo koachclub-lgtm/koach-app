@@ -9012,7 +9012,7 @@ function plLineaProgresion(it, esBW, esT){
   if (ult && (ult.peso_kg!=null || ult.reps_realizadas!=null)){
     const h=HIST[it.ejId]||{}, sgx=(!esBW&&!esT)?cgSugerida(it.ejId, it.reps):null
     partes.push('<button class="plUlt" onclick="cgDrawer(\''+it.ejId+'\',\''+it.beId+'\')">↳ <b>REF</b> · '+cgSet(h.ultimo||{peso:ult.peso_kg,reps:ult.reps_realizadas})+(ult.fecha?' · '+cgF(ult.fecha):'')+
-      (h.dias>56?' · <b>ANTIGUA</b>':'')+(sgx!=null?' · SUGERIDA · '+KSET.kg(sgx)+' KG':'')+' →</button>')
+      (h.dias>56?' · <b>ANTIGUA</b>':'')+(h.descarga?' · <b>DESCARGA −10%</b> (BAJÓ 2 SESIONES SEGUIDAS)':'')+(sgx!=null?' · SUGERIDA · '+KSET.kg(sgx)+' KG':'')+' →</button>')
   } else partes.push('<button class="plUlt" onclick="cgDrawer(\''+it.ejId+'\',\''+it.beId+'\')">SIN REGISTROS PREVIOS →</button>')
   if (PL.w>1){
     let prev=null
@@ -9021,7 +9021,8 @@ function plLineaProgresion(it, esBW, esT){
   }
   let prop=''
   const _sug = (!esBW && !esT) ? cgSugerida(it.ejId, it.reps) : null
-  if (_sug!=null && ult && ult.peso_kg!=null && (it.kg==null || (+_sug>+ult.peso_kg && +it.kg<+_sug))){
+  const _desc=!!(HIST[it.ejId]||{}).descarga   // radar 21-dic · dos caídas seguidas del e1RM → la base propone −10%
+  if (_sug!=null && ult && ult.peso_kg!=null && (it.kg==null || (+_sug>+ult.peso_kg && +it.kg<+_sug) || (_desc && +it.kg>+_sug))){
     const sug=_sug, ro=cgSugerida.r||cgRepsObj(it.reps)
     prop='<button class="plProp" onclick="plAplicarKg(\''+it.beId+'\','+sug+')">USAR '+cgKg(sug)+' KG'+(ro?' · OBJETIVO '+ro+' REPS':'')+'</button>'
   } else if (it.kg==null && !esBW && !esT && !(ult && ult.peso_kg!=null)) prop='<span class="plProp plProp--na">SIN REGISTROS: DEFINE LA CARGA EN LA APROXIMACIÓN</span>'
@@ -10834,6 +10835,7 @@ async function cargarHistorialCargas(socioId){
 // Sugerida: solo si el rango de reps objetivo es comparable al último (±2); si no, no se inventa
 // Sugerencia = motor de la base (koach_historial_cargas): mismas reps → carga_sugerida_siguiente; otras (±6) → Epley;
 // referencia de 8+ semanas → conservadora (−10 %); 6+ meses o reps muy distintas → sin sugerencia.
+// Radar 21-dic-2026 · dos caídas seguidas del e1RM (3 últimas sesiones) → descarga −10 % (h.descarga); tope de subida +10 %.
 // c220 · objetivo concreto: con rango (ej. "6-8") la carga se calcula para el TOPE del rango (doble progresión:
 // llegar a 8 reps con esa carga; al lograrlo en todos los sets, sube). Antes "6-8" se leía como 68 y no había sugerencia.
 function cgRepsObj(r){ const n=String(r==null?'':r).match(/\d+/g); if(!n) return null; return parseInt(n[n.length-1],10) }
@@ -13740,7 +13742,7 @@ addEventListener('resize', function(){ if(document.documentElement.classList.con
 
 </script>
 <script src="/domain/koach-diagnostico.js"></script>
-<script src="/domain/koach-escaner.js"></script>
+<script src="/domain/koach-escaner.js?v=2"></script>
 <script src="/domain/koach-shop-admin.js?v=3"></script>
 <script src="/domain/koach-nutri-staff.js"></script>
 <script src="/domain/koach-club-coach.js?v=1"></script>

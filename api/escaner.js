@@ -100,12 +100,65 @@ async function recalcular(token, lista, res) {
   return res.status(200).json({ alimentos: out, modelo: v.modelo })
 }
 
+// Código de barras: caché propia (alimentos_envasados) → Open Food Facts v3. Sin IA: macros de la etiqueta.
+// OFF pide un User-Agent con contacto: se toma de KOACH_OFF_CONTACTO (variable de entorno en Vercel).
+const OFF_UA = 'KOACH/1.0' + (process.env.KOACH_OFF_CONTACTO ? ' (' + process.env.KOACH_OFF_CONTACTO + ')' : '')
+const OFF_CAMPOS = 'code,product_name,product_name_es,generic_name,generic_name_es,brands,categories_tags,nova_group,serving_quantity,ingredients_text,ingredients_text_es,nutriments'
+function offRecortar(p) {
+  if (!p) return null
+  const n = p.nutriments || {}, nut = {}
+  ;['energy-kcal_100g', 'energy_100g', 'proteins_100g', 'carbohydrates_100g', 'fat_100g', 'sugars_100g', 'fiber_100g', 'salt_100g'].forEach(k => { if (n[k] != null) nut[k] = n[k] })
+  const o = {}; OFF_CAMPOS.split(',').forEach(k => { if (p[k] != null && k !== 'nutriments') o[k] = p[k] })
+  if (Array.isArray(o.categories_tags)) o.categories_tags = o.categories_tags.slice(0, 30)
+  ;['ingredients_text', 'ingredients_text_es'].forEach(k => { if (o[k]) o[k] = String(o[k]).slice(0, 1500) })
+  o.nutriments = nut; return o
+}
+async function producto(token, codigo) {
+  const c = await rpc(token, 'koach_envasado_leer', { p_codigo: codigo })
+  if (c.ok && c.d && c.d.vigente) { rpc(token, 'koach_envasado_uso', { p_codigo: codigo }).catch(() => {}); return c.d.encontrado ? { p: c.d.producto, cache: true } : { p: null, cache: true } }
+  const r = await json('https://world.openfoodfacts.org/api/v3/product/' + codigo + '.json?fields=' + OFF_CAMPOS, { headers: { 'User-Agent': OFF_UA, Accept: 'application/json' }, timeout: 8000 })
+  if (r.status === 404 || (r.ok && r.d && !r.d.product)) { await rpc(token, 'koach_envasado_guardar', { p_codigo: codigo, p_encontrado: false, p_producto: null }); return { p: null } }
+  if (!r.ok || !r.d) return { error: true }
+  const p = offRecortar(r.d.product)
+  await rpc(token, 'koach_envasado_guardar', { p_codigo: codigo, p_encontrado: true, p_producto: p })
+  return { p }
+}
+async function porCodigo(token, b, res, t0) {
+  const codigo = KE.codigoValido(b.codigo)
+  if (!codigo) return res.status(400).json({ error: 'El código debe tener entre 8 y 14 números' })
+  const comida = String(b.comida || '').slice(0, 40) || null
+  const num = Number.isInteger(+b.comida_num) && +b.comida_num > 0 ? +b.comida_num : null
+  const rv = await rpc(token, 'koach_escaneo_reservar', { p_comida: comida, p_num: num })
+  if (!rv.ok) {
+    const msg = (rv.d && (rv.d.message || rv.d.msg)) || rv.t || ''
+    if (/limite diario/.test(msg)) return res.status(429).json({ error: 'Llegaste al máximo de escaneos de hoy. Mañana sigues.' })
+    if (/sin acceso/.test(msg)) return res.status(403).json({ error: 'Tu plan no está vigente.' })
+    if (rv.status === 401 || /JWT|no autenticado/i.test(msg)) return res.status(401).json({ error: 'Sesión inválida' })
+    return res.status(502).json({ error: 'No pudimos registrar el escaneo', detalle: msg.slice(0, 200) })
+  }
+  const cx = rv.d || {}
+  const pr = await producto(token, codigo)
+  const a = pr.p ? KE.envasado(pr.p, b.gramos) : null
+  const ms = Date.now() - t0
+  if (!a) {
+    const motivo = pr.error ? 'off_caido' : pr.p ? 'sin_nutrientes' : 'no_encontrado'
+    await rpc(token, 'koach_escaneo_completar', { p_id: cx.id, p_estado: 'error', p_det: { modo: 'codigo', codigo }, p_res: { error: motivo }, p_modelo: 'openfoodfacts', p_ms: ms })
+    return res.status(pr.error ? 502 : 404).json({ error: pr.error ? 'La base de productos no respondió. Prueba de nuevo.' : pr.p ? 'El producto no tiene la información nutricional completa.' : 'No encontramos ese código.', motivo })
+  }
+  const ctx = { foco: cx.foco, comida: comida && { nombre: comida }, kcal_dia: cx.kcal_dia, comidas_dia: cx.comidas_dia }
+  const resultado = KE.evaluar({ es_comida: true, plato: a.nombre, confianza: 1, alimentos: [a] }, ctx)
+  const det = { es_comida: true, plato: a.nombre.slice(0, 80), confianza: 1, modo: 'codigo', codigo, coccion: [], calidad: 'buena', origen: null, fuente: pr.cache ? 'cache' : 'openfoodfacts' }
+  await rpc(token, 'koach_escaneo_completar', { p_id: cx.id, p_estado: 'listo', p_det: det, p_res: resultado, p_modelo: 'openfoodfacts', p_ms: ms })
+  return res.status(200).json({ id: cx.id, deteccion: det, resultado, contexto: { foco: resultado.foco, comida, comida_num: num, comidas_dia: cx.comidas_dia, usados: cx.usados, limite: cx.limite }, modelo: 'openfoodfacts', ms })
+}
+
 module.exports = async (req, res) => {
   const t0 = Date.now()
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ error: 'Método no permitido' }) }
   const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '')
   if (!token) return res.status(401).json({ error: 'Sin sesión' })
   const b = req.body || {}
+  if (b.modo === 'codigo') return porCodigo(token, b, res, t0)
   if (b.modo === 'recalcular') {
     if (!process.env.GEMINI_API_KEY && !process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: 'El escáner aún no está configurado' })
     return recalcular(token, b.alimentos, res)
