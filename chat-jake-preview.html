@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>KOACH · Chat con Jake — Prototipo</title>
+<style>
+@font-face{font-family:'KOACH Display';src:url('/fonts/Archivo-Var.woff2') format('woff2');font-weight:400 900;font-stretch:100% 115%;font-display:swap}
+@font-face{font-family:'Space Mono';src:url('/fonts/SpaceMono-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Space Mono';src:url('/fonts/SpaceMono-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+:root{--negro:#000;--grafito:#434649;--gris:#6F7377;--claro:#979C9F;--plata:#D9DCDE;--blanco:#F4F5F6;--alerta:#FF4200;
+  --display:'KOACH Display',Arial,sans-serif;--mono:'Space Mono','Courier New',monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:var(--display);color:var(--negro);
+  background:linear-gradient(165deg,#C9CCCE 0%,#B1B5B8 45%,#979C9F 100%);
+  display:flex;flex-direction:column;max-width:520px;margin:0 auto;height:100dvh;overflow:hidden}
+.mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.12em}
+/* Cabecera */
+.top{padding:calc(14px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;justify-content:space-between}
+.top img{height:16px;display:block}
+.top .tag{font:700 9px var(--mono);letter-spacing:.16em;text-transform:uppercase;background:var(--negro);color:var(--plata);padding:6px 10px;border-radius:6px}
+.tit{padding:0 16px 10px}
+.tit h1{font-weight:900;font-stretch:110%;font-size:26px;line-height:1;color:var(--negro)}
+.tit h1 span{display:block;font-weight:400;color:var(--grafito);font-size:22px}
+/* Sesión de hoy */
+.ses{margin:0 12px 10px;background:var(--negro);color:var(--blanco);border-radius:14px;padding:12px 14px}
+.ses__h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.ses__p{font:900 13px var(--display);font-stretch:112%;letter-spacing:.04em;display:flex;align-items:center;gap:6px}
+.ses__p i{font-style:normal;font:700 9px var(--mono);color:var(--claro);letter-spacing:.14em}
+.ses__l{list-style:none}
+.ses__l li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #2a2c2e;font-size:13px}
+.ses__l li:first-child{border-top:none}
+.ses__l li b{font-weight:700}
+.ses__l li s{color:var(--gris);font-size:11px;display:block;text-decoration:line-through}
+.ses__l .ex{font:700 8.5px var(--mono);letter-spacing:.12em;color:var(--negro);background:var(--plata);padding:3px 6px;border-radius:4px;white-space:nowrap}
+.ses__l .sr{font:400 10px var(--mono);color:var(--claro);white-space:nowrap}
+/* Chat */
+.chat{flex:1;overflow-y:auto;padding:6px 12px 10px;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
+.msg{max-width:84%;padding:10px 12px;border-radius:14px;font-size:14.5px;line-height:1.42}
+.msg.j{background:var(--blanco);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.s{background:var(--grafito);color:var(--blanco);align-self:flex-end;border-bottom-right-radius:4px}
+.msg .who{display:block;font:700 8.5px var(--mono);letter-spacing:.16em;color:var(--gris);margin-bottom:4px;text-transform:uppercase}
+.msg b{font-weight:800}
+.msg .ficha{margin-top:8px;border-top:1px solid #d5d8da;padding-top:8px;font:400 11px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--grafito);line-height:1.7}
+.costo{align-self:center;font:700 8.5px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--grafito);background:rgba(255,255,255,.35);padding:4px 8px;border-radius:5px}
+.costo.ia{color:var(--blanco);background:var(--negro)}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-self:stretch}
+.ops.tres{grid-template-columns:1fr 1fr 1fr}
+.ops.uno{grid-template-columns:1fr}
+.op{border:1px solid var(--negro);background:transparent;color:var(--negro);border-radius:8px;min-height:42px;padding:8px 6px;
+  font:700 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;text-align:center}
+.op.si{background:var(--negro);color:var(--blanco)}
+.op:disabled{opacity:.35;cursor:default}
+/* Accesos rápidos + entrada */
+.pie{padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(0,0,0,.06);border-top:1px solid rgba(0,0,0,.12)}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.chip{border:none;background:var(--negro);color:var(--plata);border-radius:8px;min-height:38px;font:700 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.in{display:flex;gap:6px}
+.in input{flex:1;min-width:0;border:1px solid var(--grafito);background:var(--blanco);border-radius:8px;padding:0 12px;height:44px;font:400 15px var(--display);outline:none}
+.in button{width:64px;border:none;border-radius:8px;background:var(--negro);color:var(--blanco);font:700 10px var(--mono);letter-spacing:.12em;cursor:pointer}
+.nota{font:400 8.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--grafito);text-align:center;margin-top:6px}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <img src="/img/brand/logotipo-koach.png" alt="KOACH">
+  <span class="tag">Prototipo · sin IA</span>
+</div>
+<div class="tit"><h1>JAKE<span>tu sesión de hoy</span></h1></div>
+
+<div class="ses">
+  <div class="ses__h">
+    <div class="ses__p">STRONG <i>· BLOQUE 2 · DÍA A</i></div>
+    <span class="mono" style="font-size:9px;color:var(--claro)">HOY</span>
+  </div>
+  <ul class="ses__l" id="lista"></ul>
+</div>
+
+<div class="chat" id="chat"></div>
+
+<div class="pie">
+  <div class="chips">
+    <button class="chip" data-i="CAMBIO">Cambiar ejercicio</button>
+    <button class="chip" data-i="TECNICA">Cómo se hace</button>
+    <button class="chip" data-i="PESO">Qué peso uso</button>
+    <button class="chip" data-i="DESCANSO">Descanso y series</button>
+  </div>
+  <form class="in" id="form" autocomplete="off">
+    <input id="txt" placeholder="Escribe: “cambiar press, máquina ocupada”">
+    <button type="submit">ENVIAR</button>
+  </form>
+  <div class="nota" id="nota">IA usada en esta sesión: 0 consultas</div>
+</div>
+
+<script>
+/* ===== Datos de ejemplo (en la app vendrían de la sesión real del socio en Supabase) ===== */
+const SES=[
+ {id:'hack',n:'Sentadilla hack',pat:'Rodilla dominante · cuádriceps',s:4,r:'8',d:120,ult:'80 kg × 8',sug:'82,5 kg',
+  tec:'Espalda completa apoyada, pies a la altura de los hombros. Baja controlado 3 s hasta 90° de rodilla y sube sin bloquear.',
+  alt:['Prensa 45°','Sentadilla goblet con mancuerna','Extensión de rodilla en máquina'],k:['sentadilla','hack','pierna','cuadriceps']},
+ {id:'banca',n:'Press banca con barra',pat:'Empuje horizontal · pectoral',s:4,r:'6-8',d:150,ult:'60 kg × 7',sug:'60 kg × 8',
+  tec:'Escápulas juntas y abajo, pies firmes. La barra baja a la línea del pezón y sube en línea recta.',
+  alt:['Press en máquina convergente','Press con mancuernas','Press inclinado en máquina'],k:['press','banca','pecho','pectoral']},
+ {id:'remo',n:'Remo en polea baja',pat:'Tracción horizontal · espalda',s:3,r:'10',d:90,ult:'55 kg × 10',sug:'57,5 kg',
+  tec:'Pecho alto, tira con los codos pegados hacia la cadera y junta escápulas 1 s al final.',
+  alt:['Remo en máquina con apoyo de pecho','Remo con mancuerna a una mano','Remo en T'],k:['remo','espalda','polea','dorsal']},
+ {id:'fem',n:'Curl femoral sentado',pat:'Flexión de rodilla · isquiotibiales',s:3,r:'12',d:75,ult:'40 kg × 12',sug:'42,5 kg',
+  tec:'Rodilla alineada con el eje de la máquina. Flexiona fuerte y vuelve en 3 s.',
+  alt:['Curl femoral tumbado','Peso muerto rumano con mancuernas'],k:['femoral','isquio','isquiotibiales','curl']}
+];
+const MOT={OCUPADA:'máquina ocupada',MOLESTIA:'molestia',NODISP:'no está disponible'};
+
+/* ===== Diccionario local de palabras clave (0 tokens) ===== */
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const DIC={
+ CAMBIO:['cambiar','cambio','cambia','reemplazar','reemplazo','sustituir','otro ejercicio','otra maquina','no puedo hacer'],
+ TECNICA:['como se hace','como hago','tecnica','video','como lo hago','ejecucion'],
+ PESO:['peso','kilos','kg','carga','cuanto levanto','cuanto subo'],
+ DESCANSO:['descanso','descansar','series','serie','repeticiones','reps','cuantas']
+};
+const DMOT={OCUPADA:['ocupada','ocupado','ocupadas','lleno','esperando','no hay maquina'],
+ MOLESTIA:['duele','dolor','molestia','molesta','lesion','tirón','tiron','me tira'],
+ NODISP:['no la tengo','no tengo','no existe','mala','malograda','rota','no funciona','en mantencion']};
+function leer(t){
+  const x=norm(t);
+  let intent=null;for(const k in DIC) if(DIC[k].some(w=>x.includes(w))){intent=k;break}
+  let mot=null;for(const k in DMOT) if(DMOT[k].some(w=>x.includes(norm(w)))){mot=k;break}
+  if(!intent&&mot) intent='CAMBIO';
+  const ex=SES.find(e=>e.k.some(w=>x.includes(w)))||null;
+  return {intent,mot,ex};
+}
+
+/* ===== Estado y UI ===== */
+const chat=document.getElementById('chat'),lista=document.getElementById('lista');
+let usoIA=0;
+function pintarSesion(){
+  lista.innerHTML=SES.map(e=>`<li><div>${e.cambio?`<s>${e.n0}</s>`:''}<b>${e.n}</b></div>
+   ${e.cambio?'<span class="ex">EXCEPCIÓN</span>':`<span class="sr">${e.s}×${e.r}</span>`}</li>`).join('');
+}
+function bajar(){requestAnimationFrame(()=>chat.scrollTop=chat.scrollHeight)}
+function j(html,ficha){const d=document.createElement('div');d.className='msg j';
+  d.innerHTML=`<span class="who">Jake</span>${html}${ficha?`<div class="ficha">${ficha}</div>`:''}`;chat.appendChild(d);bajar()}
+function s(t){const d=document.createElement('div');d.className='msg s';d.textContent=t;chat.appendChild(d);bajar()}
+function costo(ia){const d=document.createElement('div');d.className='costo'+(ia?' ia':'');
+  d.textContent=ia?'Aquí entraría Jake IA · consulta corta':'Resuelto en la app · 0 tokens';chat.appendChild(d);bajar()}
+function ops(lst,cls){const d=document.createElement('div');d.className='ops '+(cls||'');
+  lst.forEach(([t,fn,si])=>{const b=document.createElement('button');b.className='op'+(si?' si':'');b.textContent=t;
+    b.onclick=()=>{d.querySelectorAll('button').forEach(x=>x.disabled=true);s(t);fn()};d.appendChild(b)});
+  chat.appendChild(d);bajar()}
+function elegirEj(sig){j('¿Qué ejercicio?');ops(SES.map(e=>[e.n,()=>sig(e)]))}
+
+/* ===== Flujos ===== */
+function flujo(intent,ex,mot){
+  if(!ex) return elegirEj(e=>flujo(intent,e,mot));
+  if(intent==='TECNICA'){j(`<b>${ex.n}</b><br>${ex.tec}`,'▶ Ver video del ejercicio');return costo()}
+  if(intent==='PESO'){j(`<b>${ex.n}</b>`,`Último registro: ${ex.ult}<br>Sugerido hoy: ${ex.sug}`);return costo()}
+  if(intent==='DESCANSO'){j(`<b>${ex.n}</b>`,`${ex.s} series × ${ex.r} reps<br>Descanso: ${ex.d} s`);return costo()}
+  if(intent==='CAMBIO'){
+    if(ex.cambio){j(`Ya cambiaste <b>${ex.n0}</b> por <b>${ex.n}</b> hoy. ¿Quieres volver al original?`);
+      return ops([['Sí, volver',()=>{ex.n=ex.n0;ex.cambio=false;pintarSesion();j('Listo, volviste al ejercicio original.');costo()},1],['No',()=>{j('Ok, lo dejamos así.');costo()}]])}
+    if(!mot){j(`¿Por qué quieres cambiar <b>${ex.n}</b>?`);
+      return ops([['Máquina ocupada',()=>flujo('CAMBIO',ex,'OCUPADA')],['Molestia',()=>flujo('CAMBIO',ex,'MOLESTIA')],['No está disponible',()=>flujo('CAMBIO',ex,'NODISP')]],'tres')}
+    return proponer(ex,mot,0);
+  }
+}
+function proponer(ex,mot,i){
+  const alt=ex.alt[i];
+  j(`Entiendo: quieres cambiar <b>${ex.n}</b> por ${MOT[mot]}.<br>Te propongo <b>${alt}</b>, mismo patrón: ${ex.pat.toLowerCase()}.<br><br>¿Lo cambiamos solo por hoy?`);
+  ops([['Sí',()=>aplicar(ex,alt,mot),1],['No',()=>{j('Ok, sigues con el ejercicio original.');costo()}],
+       ['Modificar',()=>{const r=ex.alt.map((a,k)=>[a,()=>aplicarConfirm(ex,a,mot)]);j('Elige otra alternativa equivalente:');ops(r,'uno')}]],'tres');
+}
+function aplicarConfirm(ex,alt,mot){j(`Entonces: <b>${ex.n}</b> → <b>${alt}</b>, solo hoy. ¿Confirmas?`);
+  ops([['Sí',()=>aplicar(ex,alt,mot),1],['No',()=>{j('Ok, sigues con el ejercicio original.');costo()}]])}
+function aplicar(ex,alt,mot){
+  ex.n0=ex.n;ex.n=alt;ex.cambio=true;pintarSesion();
+  let t=`Listo. Hoy haces <b>${alt}</b> con las mismas series y repeticiones. Tu koach lo verá marcado como excepción.`;
+  if(mot==='MOLESTIA') t+='<br><br>Cuéntale de la molestia a tu koach en la sala para que lo revise.';
+  j(t);costo();
+}
+function texto(t){
+  s(t);const r=leer(t);
+  if(r.intent) return flujo(r.intent,r.ex,r.mot);
+  usoIA++;document.getElementById('nota').textContent=`IA usada en esta sesión: ${usoIA} consulta${usoIA>1?'s':''}`;
+  costo(true);
+  j('En la app real, este mensaje iría a Jake para interpretarlo. En este prototipo, usa los botones de abajo.');
+}
+
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{s(c.textContent);flujo(c.dataset.i,null,null)});
+document.getElementById('form').onsubmit=e=>{e.preventDefault();const i=document.getElementById('txt');const v=i.value.trim();if(!v)return;i.value='';texto(v)};
+pintarSesion();
+j('Hola. Puedo ayudarte con tu sesión de hoy: cambiar un ejercicio, ver cómo se hace, qué peso usar o tus series y descansos.');
+</script>
+</body>
+</html>
